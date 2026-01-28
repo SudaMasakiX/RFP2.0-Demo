@@ -1,39 +1,23 @@
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
-import {
-  Search,
-  Filter,
-  Clock,
-  MapPin,
-  Building2,
-  TrendingUp,
-  ChevronRight,
-  Star,
-  FileText,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Search, Filter } from 'lucide-react';
+import { RFPCard } from '@/components/bidding/RFPCard';
+import { RenewalCard } from '@/components/bidding/RenewalCard';
+import { OnboardingCard } from '@/components/bidding/OnboardingCard';
+import { RFPQuoteModal } from '@/components/bidding/RFPQuoteModal';
+import { RenewalModal } from '@/components/bidding/RenewalModal';
+import { OnboardingModal } from '@/components/bidding/OnboardingModal';
+import type { BiddingTask, RFPTask, RenewalTask, OnboardingTask } from '@/types/bidding';
 
-interface RFPInvitation {
-  id: string;
-  enterpriseName: string;
-  projectName: string;
-  distance: string;
-  isNearby: boolean;
-  isHighValue: boolean;
-  potentialNights: number;
-  deadline: string;
-  daysLeft: number;
-  status: 'pending' | 'quoting' | 'quoted' | 'negotiating';
-  lastUpdate?: string;
-}
-
-const rfpList: RFPInvitation[] = [
+// Mock data with all three task types
+const mockTasks: BiddingTask[] = [
   {
     id: '1',
+    type: 'rfp',
     enterpriseName: '华为技术有限公司',
     projectName: '华为2026新签项目',
     distance: '1.2km',
@@ -43,33 +27,42 @@ const rfpList: RFPInvitation[] = [
     deadline: '2026-02-05',
     daysLeft: 7,
     status: 'pending',
+    quoteStatus: 'pending',
   },
   {
     id: '2',
+    type: 'renewal',
     enterpriseName: '字节跳动科技',
-    projectName: '字节2026Q1项目',
+    projectName: '字节2026协议续约',
     distance: '2.8km',
     isNearby: true,
-    isHighValue: true,
-    potentialNights: 890,
-    deadline: '2026-02-03',
-    daysLeft: 5,
+    isHighValue: false,
+    deadline: '2026-02-10',
+    daysLeft: 12,
     status: 'pending',
+    lastYearPrice: 480,
+    suggestedPrice: 500,
+    priceChange: 4.2,
+    lastYearNights: 320,
   },
   {
     id: '3',
+    type: 'onboarding',
     enterpriseName: '腾讯科技',
-    projectName: '腾讯深圳总部续签',
+    projectName: '腾讯深圳托管上架',
     distance: '4.5km',
     isNearby: false,
     isHighValue: false,
-    potentialNights: 450,
-    deadline: '2026-02-10',
-    daysLeft: 12,
-    status: 'quoting',
+    deadline: '2026-02-03',
+    daysLeft: 5,
+    status: 'pending',
+    roomTypesCount: 3,
+    autoEffectHours: 23,
+    tmcName: '携程商旅',
   },
   {
     id: '4',
+    type: 'rfp',
     enterpriseName: '美团点评',
     projectName: '美团2026差旅项目',
     distance: '3.2km',
@@ -78,124 +71,129 @@ const rfpList: RFPInvitation[] = [
     potentialNights: 780,
     deadline: '2026-02-08',
     daysLeft: 10,
-    status: 'quoted',
-    lastUpdate: '已报价，等待企业评审',
+    status: 'processing',
+    quoteStatus: 'quoting',
+    lastUpdate: '草稿已保存，继续填写报价',
   },
   {
     id: '5',
+    type: 'renewal',
     enterpriseName: '阿里巴巴集团',
-    projectName: '阿里杭州项目',
+    projectName: '阿里杭州协议续约',
     distance: '0.8km',
     isNearby: true,
     isHighValue: true,
-    potentialNights: 2100,
     deadline: '2026-02-15',
     daysLeft: 17,
-    status: 'negotiating',
-    lastUpdate: '企业发起议价，待回复',
+    status: 'pending',
+    lastYearPrice: 520,
+    suggestedPrice: 500,
+    priceChange: -3.8,
+    lastYearNights: 890,
+    lastUpdate: '价格下调，建议尽快确认',
+  },
+  {
+    id: '6',
+    type: 'onboarding',
+    enterpriseName: '京东集团',
+    projectName: '京东北京托管上架',
+    distance: '2.1km',
+    isNearby: true,
+    isHighValue: false,
+    deadline: '2026-02-04',
+    daysLeft: 6,
+    status: 'pending',
+    roomTypesCount: 2,
+    autoEffectHours: 48,
+    tmcName: '同程商旅',
+  },
+  {
+    id: '7',
+    type: 'rfp',
+    enterpriseName: '小米科技',
+    projectName: '小米2026新签项目',
+    distance: '5.2km',
+    isNearby: false,
+    isHighValue: false,
+    potentialNights: 450,
+    deadline: '2026-02-20',
+    daysLeft: 22,
+    status: 'completed',
+    quoteStatus: 'quoted',
+    lastUpdate: '已报价，等待企业评审',
   },
 ];
 
-const statusConfig = {
-  pending: { label: '待报价', className: 'bg-warning/10 text-warning border-warning/20' },
-  quoting: { label: '报价中', className: 'bg-info/10 text-info border-info/20' },
-  quoted: { label: '已报价', className: 'bg-success/10 text-success border-success/20' },
-  negotiating: { label: '议价中', className: 'bg-portal-accent/10 text-portal-accent border-portal-accent/20' },
-};
-
-function RFPCard({ rfp }: { rfp: RFPInvitation }) {
-  const status = statusConfig[rfp.status];
-  
-  return (
-    <div className="section-card group hover:border-primary/30 transition-all cursor-pointer">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          {rfp.isNearby && (
-            <Badge variant="outline" className="text-xs bg-success/10 text-success border-success/20">
-              <MapPin className="w-3 h-3 mr-1" />
-              {rfp.distance}
-            </Badge>
-          )}
-          {rfp.isHighValue && (
-            <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20">
-              <Star className="w-3 h-3 mr-1" />
-              高价值
-            </Badge>
-          )}
-          {rfp.daysLeft <= 7 && (
-            <Badge variant="outline" className="text-xs bg-destructive/10 text-destructive border-destructive/20">
-              <Clock className="w-3 h-3 mr-1" />
-              {rfp.daysLeft}天后截止
-            </Badge>
-          )}
-        </div>
-        <span className={cn(
-          'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border',
-          status.className
-        )}>
-          {status.label}
-        </span>
-      </div>
-
-      <div className="mb-3">
-        <h3 className="font-semibold text-base">{rfp.projectName}</h3>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-          <Building2 className="w-3.5 h-3.5" />
-          {rfp.enterpriseName}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
-        <div className="flex items-center gap-1">
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>预估 <span className="font-medium text-foreground">{rfp.potentialNights}</span> 间夜/年</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Clock className="w-3.5 h-3.5" />
-          <span>截止 {rfp.deadline}</span>
-        </div>
-      </div>
-
-      {rfp.lastUpdate && (
-        <div className="text-xs text-muted-foreground bg-muted/50 rounded px-2 py-1.5 mb-3">
-          {rfp.lastUpdate}
-        </div>
-      )}
-
-      <div className="flex items-center gap-2 pt-3 border-t border-border/50">
-        {rfp.status === 'pending' && (
-          <Button size="sm" className="flex-1">
-            <FileText className="w-4 h-4 mr-1" />
-            立即报价
-          </Button>
-        )}
-        {rfp.status === 'quoting' && (
-          <Button size="sm" className="flex-1">
-            继续填写
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        )}
-        {rfp.status === 'quoted' && (
-          <Button size="sm" variant="outline" className="flex-1">
-            查看报价
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        )}
-        {rfp.status === 'negotiating' && (
-          <Button size="sm" className="flex-1">
-            进入议价
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        )}
-        <Button size="sm" variant="ghost">
-          详情
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 export default function BiddingManagement() {
+  const [selectedRFP, setSelectedRFP] = useState<RFPTask | null>(null);
+  const [selectedRenewal, setSelectedRenewal] = useState<RenewalTask | null>(null);
+  const [renewalMode, setRenewalMode] = useState<'confirm' | 'adjust'>('confirm');
+  const [selectedOnboarding, setSelectedOnboarding] = useState<OnboardingTask | null>(null);
+  const [rfpModalOpen, setRfpModalOpen] = useState(false);
+  const [renewalModalOpen, setRenewalModalOpen] = useState(false);
+  const [onboardingModalOpen, setOnboardingModalOpen] = useState(false);
+
+  const handleRFPQuote = (task: RFPTask) => {
+    setSelectedRFP(task);
+    setRfpModalOpen(true);
+  };
+
+  const handleRenewalConfirm = (task: RenewalTask) => {
+    setSelectedRenewal(task);
+    setRenewalMode('confirm');
+    setRenewalModalOpen(true);
+  };
+
+  const handleRenewalAdjust = (task: RenewalTask) => {
+    setSelectedRenewal(task);
+    setRenewalMode('adjust');
+    setRenewalModalOpen(true);
+  };
+
+  const handleOnboardingConfirm = (task: OnboardingTask) => {
+    setSelectedOnboarding(task);
+    setOnboardingModalOpen(true);
+  };
+
+  const renderTaskCard = (task: BiddingTask) => {
+    switch (task.type) {
+      case 'rfp':
+        return (
+          <RFPCard
+            key={task.id}
+            task={task}
+            onQuote={() => handleRFPQuote(task)}
+            onViewDetails={() => {}}
+          />
+        );
+      case 'renewal':
+        return (
+          <RenewalCard
+            key={task.id}
+            task={task}
+            onConfirmRenewal={() => handleRenewalConfirm(task)}
+            onRequestPriceChange={() => handleRenewalAdjust(task)}
+          />
+        );
+      case 'onboarding':
+        return (
+          <OnboardingCard
+            key={task.id}
+            task={task}
+            onConfirm={() => handleOnboardingConfirm(task)}
+          />
+        );
+    }
+  };
+
+  const pendingTasks = mockTasks.filter(t => t.status === 'pending');
+  const processingTasks = mockTasks.filter(t => t.status === 'processing');
+  const completedTasks = mockTasks.filter(t => t.status === 'completed');
+
+  const rfpCount = mockTasks.filter(t => t.type === 'rfp').length;
+  const renewalCount = mockTasks.filter(t => t.type === 'renewal').length;
+  const onboardingCount = mockTasks.filter(t => t.type === 'onboarding').length;
+
   return (
     <>
       <AppLayout>
@@ -205,7 +203,7 @@ export default function BiddingManagement() {
             <div>
               <h1 className="text-2xl font-bold">报价管理</h1>
               <p className="text-muted-foreground text-sm mt-1">
-                管理收到的RFP邀请与报价进度
+                管理新签招标、协议续约与托管上架任务
               </p>
             </div>
           </div>
@@ -213,22 +211,23 @@ export default function BiddingManagement() {
           {/* Stats Row */}
           <div className="grid grid-cols-4 gap-4">
             <div className="stat-card">
-              <div className="text-sm text-muted-foreground">待处理邀请</div>
-              <div className="text-2xl font-bold mt-1">12</div>
-              <div className="text-xs text-warning mt-1">5个即将截止</div>
+              <div className="text-sm text-muted-foreground">待处理任务</div>
+              <div className="text-2xl font-bold mt-1">{pendingTasks.length}</div>
+              <div className="text-xs text-warning mt-1">
+                {pendingTasks.filter(t => t.daysLeft <= 7).length}个即将截止
+              </div>
             </div>
-            <div className="stat-card">
-              <div className="text-sm text-muted-foreground">报价中</div>
-              <div className="text-2xl font-bold mt-1">3</div>
+            <div className="stat-card border-l-4 border-l-success">
+              <div className="text-sm text-muted-foreground">新签招标</div>
+              <div className="text-2xl font-bold mt-1">{rfpCount}</div>
             </div>
-            <div className="stat-card">
-              <div className="text-sm text-muted-foreground">已报价待评审</div>
-              <div className="text-2xl font-bold mt-1">8</div>
+            <div className="stat-card border-l-4 border-l-info">
+              <div className="text-sm text-muted-foreground">协议续约</div>
+              <div className="text-2xl font-bold mt-1">{renewalCount}</div>
             </div>
-            <div className="stat-card">
-              <div className="text-sm text-muted-foreground">议价中</div>
-              <div className="text-2xl font-bold mt-1">4</div>
-              <div className="text-xs text-destructive mt-1">2个待回复</div>
+            <div className="stat-card border-l-4 border-l-warning">
+              <div className="text-sm text-muted-foreground">托管上架</div>
+              <div className="text-2xl font-bold mt-1">{onboardingCount}</div>
             </div>
           </div>
 
@@ -243,17 +242,14 @@ export default function BiddingManagement() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" className="gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  3km内
+                <Button variant="outline" size="sm" className="gap-1 bg-success/10 text-success border-success/20 hover:bg-success/20">
+                  🟢 新签招标
                 </Button>
-                <Button variant="outline" size="sm" className="gap-1">
-                  <Star className="w-3.5 h-3.5" />
-                  高价值
+                <Button variant="outline" size="sm" className="gap-1 bg-info/10 text-info border-info/20 hover:bg-info/20">
+                  🔵 协议续约
                 </Button>
-                <Button variant="outline" size="sm" className="gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  即将截止
+                <Button variant="outline" size="sm" className="gap-1 bg-warning/10 text-warning border-warning/20 hover:bg-warning/20">
+                  🟠 托管上架
                 </Button>
               </div>
               <Button variant="outline" size="icon">
@@ -262,59 +258,61 @@ export default function BiddingManagement() {
             </div>
           </div>
 
-          {/* RFP Tabs */}
+          {/* Task Tabs */}
           <Tabs defaultValue="all" className="w-full">
             <TabsList>
-              <TabsTrigger value="all">全部 (27)</TabsTrigger>
-              <TabsTrigger value="pending">待报价 (12)</TabsTrigger>
-              <TabsTrigger value="quoting">报价中 (3)</TabsTrigger>
-              <TabsTrigger value="quoted">已报价 (8)</TabsTrigger>
-              <TabsTrigger value="negotiating">议价中 (4)</TabsTrigger>
+              <TabsTrigger value="all">全部 ({mockTasks.length})</TabsTrigger>
+              <TabsTrigger value="pending">待处理 ({pendingTasks.length})</TabsTrigger>
+              <TabsTrigger value="processing">处理中 ({processingTasks.length})</TabsTrigger>
+              <TabsTrigger value="completed">已完成 ({completedTasks.length})</TabsTrigger>
             </TabsList>
 
             <TabsContent value="all" className="mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {rfpList.map((rfp) => (
-                  <RFPCard key={rfp.id} rfp={rfp} />
-                ))}
+                {mockTasks.map(renderTaskCard)}
               </div>
             </TabsContent>
 
             <TabsContent value="pending" className="mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {rfpList.filter(r => r.status === 'pending').map((rfp) => (
-                  <RFPCard key={rfp.id} rfp={rfp} />
-                ))}
+                {pendingTasks.map(renderTaskCard)}
               </div>
             </TabsContent>
 
-            <TabsContent value="quoting" className="mt-4">
+            <TabsContent value="processing" className="mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {rfpList.filter(r => r.status === 'quoting').map((rfp) => (
-                  <RFPCard key={rfp.id} rfp={rfp} />
-                ))}
+                {processingTasks.map(renderTaskCard)}
               </div>
             </TabsContent>
 
-            <TabsContent value="quoted" className="mt-4">
+            <TabsContent value="completed" className="mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {rfpList.filter(r => r.status === 'quoted').map((rfp) => (
-                  <RFPCard key={rfp.id} rfp={rfp} />
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="negotiating" className="mt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {rfpList.filter(r => r.status === 'negotiating').map((rfp) => (
-                  <RFPCard key={rfp.id} rfp={rfp} />
-                ))}
+                {completedTasks.map(renderTaskCard)}
               </div>
             </TabsContent>
           </Tabs>
         </div>
       </AppLayout>
+
       <RoleSwitcher />
+
+      {/* Modals */}
+      <RFPQuoteModal
+        open={rfpModalOpen}
+        onOpenChange={setRfpModalOpen}
+        task={selectedRFP}
+      />
+      <RenewalModal
+        open={renewalModalOpen}
+        onOpenChange={setRenewalModalOpen}
+        task={selectedRenewal}
+        mode={renewalMode}
+      />
+      <OnboardingModal
+        open={onboardingModalOpen}
+        onOpenChange={setOnboardingModalOpen}
+        task={selectedOnboarding}
+      />
     </>
   );
 }
