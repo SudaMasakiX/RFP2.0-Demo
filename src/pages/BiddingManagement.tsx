@@ -242,14 +242,17 @@ export default function BiddingManagement() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" className="gap-1 bg-success/10 text-success border-success/20 hover:bg-success/20">
-                  🟢 新签招标
+                <Button variant="outline" size="sm" className="gap-1.5 bg-muted/60 text-foreground border-border hover:bg-muted">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  新签招标
                 </Button>
-                <Button variant="outline" size="sm" className="gap-1 bg-info/10 text-info border-info/20 hover:bg-info/20">
-                  🔵 协议续约
+                <Button variant="outline" size="sm" className="gap-1.5 bg-muted/60 text-foreground border-border hover:bg-muted">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                  协议续约
                 </Button>
-                <Button variant="outline" size="sm" className="gap-1 bg-warning/10 text-warning border-warning/20 hover:bg-warning/20">
-                  🟠 托管上架
+                <Button variant="outline" size="sm" className="gap-1.5 bg-muted/60 text-foreground border-border hover:bg-muted">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  托管上架
                 </Button>
               </div>
               <Button variant="outline" size="icon">
