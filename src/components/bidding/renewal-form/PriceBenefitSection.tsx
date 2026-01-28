@@ -54,11 +54,11 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
       </div>
 
       {/* Header Row */}
-      <div className="grid grid-cols-[160px_1fr_1fr_auto] gap-3 py-2 text-xs font-medium text-muted-foreground border-b">
+      <div className="grid grid-cols-[140px_1fr_1fr_auto] gap-2 py-2 text-xs font-medium text-muted-foreground border-b">
         <div>字段</div>
         <div>2025 协议条款</div>
         <div>2026 续约条款</div>
-        <div className="w-28 text-right">变更状态</div>
+        <div className="w-24 text-right">状态</div>
       </div>
 
       {data.roomTypes.map((room) => (
@@ -68,18 +68,17 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
             <span className="font-medium text-sm">{room.name}</span>
           </div>
 
-          {/* Base Price */}
           <ComparisonRow
             label="基础协议价"
             oldValue={`¥${room.basePrice.old}`}
             newValue={
-              <div className="flex items-center gap-2">
+              <div className="inline-flex items-center gap-1">
                 <span className="text-muted-foreground">¥</span>
                 <Input
                   type="number"
                   value={room.basePrice.new}
                   onChange={(e) => onRoomChange(room.id, 'basePrice', Number(e.target.value))}
-                  className="h-8 text-sm w-24"
+                  className="h-6 text-xs w-16 px-1.5"
                 />
               </div>
             }
@@ -87,18 +86,17 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
             changeLabel={formatPriceDiff(room.basePrice.old, room.basePrice.new) || undefined}
           />
 
-          {/* Season Price */}
           <ComparisonRow
             label="旺季价格"
             oldValue={`¥${room.seasonPrice.old}`}
             newValue={
-              <div className="flex items-center gap-2">
+              <div className="inline-flex items-center gap-1">
                 <span className="text-muted-foreground">¥</span>
                 <Input
                   type="number"
                   value={room.seasonPrice.new}
                   onChange={(e) => onRoomChange(room.id, 'seasonPrice', Number(e.target.value))}
-                  className="h-8 text-sm w-24"
+                  className="h-6 text-xs w-16 px-1.5"
                 />
               </div>
             }
@@ -106,7 +104,6 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
             changeLabel={formatPriceDiff(room.seasonPrice.old, room.seasonPrice.new) || undefined}
           />
 
-          {/* Breakfast */}
           <ComparisonRow
             label="早餐政策"
             oldValue={BREAKFAST_LABELS[room.breakfast.old]}
@@ -115,7 +112,7 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
                 value={room.breakfast.new}
                 onValueChange={(value) => onRoomChange(room.id, 'breakfast', value)}
               >
-                <SelectTrigger className="h-8 w-24">
+                <SelectTrigger className="h-6 w-16 text-xs px-1.5">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -135,17 +132,17 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
             }
           />
 
-          {/* LRA */}
           <ComparisonRow
             label="LRA 保证"
             oldValue={room.lra.old ? '✓ 是' : '✗ 否'}
             newValue={
-              <div className="flex items-center gap-2">
+              <div className="inline-flex items-center gap-1.5">
                 <Switch
                   checked={room.lra.new}
                   onCheckedChange={(checked) => onRoomChange(room.id, 'lra', checked)}
+                  className="scale-75"
                 />
-                <span className="text-sm">{room.lra.new ? '是' : '否'}</span>
+                <span className="text-xs">{room.lra.new ? '是' : '否'}</span>
               </div>
             }
             changeType={
