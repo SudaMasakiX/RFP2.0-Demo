@@ -54,8 +54,12 @@ export function KPICard({
   };
 
   return (
-    <div className={cn('stat-card', variantClasses[variant], className)}>
-      <div className="flex items-start justify-between mb-3">
+    <div className={cn(
+      'stat-card flex flex-col h-full min-h-[120px]',
+      variantClasses[variant],
+      className
+    )}>
+      <div className="flex items-center justify-between mb-auto">
         {icon && iconMap[icon] && (
           <div className={cn('p-2 rounded-lg', iconColorClasses[variant])}>
             {iconMap[icon]}
@@ -71,8 +75,10 @@ export function KPICard({
           </div>
         )}
       </div>
-      <div className="kpi-value">{value}</div>
-      <div className="kpi-label mt-1">{label}</div>
+      <div className="mt-3">
+        <div className="kpi-value">{value}</div>
+        <div className="kpi-label mt-1">{label}</div>
+      </div>
       {changeLabel && (
         <div className="text-xs text-muted-foreground mt-2">{changeLabel}</div>
       )}
