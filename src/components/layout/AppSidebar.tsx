@@ -1,0 +1,150 @@
+import { cn } from '@/lib/utils';
+import { usePortal } from '@/contexts/PortalContext';
+import { NavItem } from '@/types/portal';
+import {
+  LayoutDashboard,
+  FolderKanban,
+  Brain,
+  Bot,
+  Link2,
+  Users,
+  Settings,
+  FileText,
+  PenTool,
+  ShieldCheck,
+  Building2,
+  Search,
+  MapPin,
+  BarChart3,
+  FileSignature,
+  Package,
+  Bell,
+  ChevronDown,
+  ChevronRight,
+} from 'lucide-react';
+import { useState } from 'react';
+
+const iconMap: Record<string, React.ReactNode> = {
+  dashboard: <LayoutDashboard className="w-4 h-4" />,
+  projects: <FolderKanban className="w-4 h-4" />,
+  brain: <Brain className="w-4 h-4" />,
+  robot: <Bot className="w-4 h-4" />,
+  supply: <Link2 className="w-4 h-4" />,
+  clients: <Users className="w-4 h-4" />,
+  settings: <Settings className="w-4 h-4" />,
+  quote: <FileText className="w-4 h-4" />,
+  sign: <PenTool className="w-4 h-4" />,
+  compliance: <ShieldCheck className="w-4 h-4" />,
+  building: <Building2 className="w-4 h-4" />,
+  search: <Search className="w-4 h-4" />,
+  map: <MapPin className="w-4 h-4" />,
+  analytics: <BarChart3 className="w-4 h-4" />,
+  contract: <FileSignature className="w-4 h-4" />,
+  template: <Package className="w-4 h-4" />,
+  notification: <Bell className="w-4 h-4" />,
+};
+
+const tmcNavItems: NavItem[] = [
+  { id: 'dashboard', label: '运营工作台', icon: 'dashboard', href: '/' },
+  { id: 'projects', label: '项目中心', icon: 'projects', href: '/projects', badge: 12 },
+  { id: 'brain', label: 'AI推荐引擎', icon: 'brain', href: '/ai-brain' },
+  { id: 'robot', label: '机器人控制台', icon: 'robot', href: '/robot' },
+  { id: 'supply', label: '供应链管理', icon: 'supply', href: '/supply-chain' },
+  { id: 'clients', label: '客户管理', icon: 'clients', href: '/clients' },
+  { id: 'settings', label: '系统设置', icon: 'settings', href: '/settings' },
+];
+
+const hotelNavItems: NavItem[] = [
+  { id: 'dashboard', label: '商机中心', icon: 'dashboard', href: '/' },
+  { id: 'quote', label: '报价管理', icon: 'quote', href: '/bidding', badge: 5 },
+  { id: 'template', label: '模版库', icon: 'template', href: '/templates' },
+  { id: 'compliance', label: '履约监控', icon: 'compliance', href: '/compliance' },
+  { id: 'contract', label: '合同与支付', icon: 'contract', href: '/contracts' },
+  { id: 'settings', label: '账号管理', icon: 'settings', href: '/settings' },
+];
+
+const enterpriseNavItems: NavItem[] = [
+  { id: 'dashboard', label: '工作台', icon: 'dashboard', href: '/' },
+  { id: 'recommend', label: '签约酒店推荐', icon: 'map', href: '/recommendations' },
+  { id: 'signing', label: '签约管理', icon: 'sign', href: '/signing', badge: 3 },
+  { id: 'contract', label: '合同管理', icon: 'contract', href: '/contracts' },
+  { id: 'monitor', label: '监控中心', icon: 'analytics', href: '/monitoring' },
+  { id: 'org', label: '机构管理', icon: 'building', href: '/organization' },
+];
+
+const navItemsByPortal: Record<string, NavItem[]> = {
+  tmc: tmcNavItems,
+  hotel: hotelNavItems,
+  enterprise: enterpriseNavItems,
+};
+
+const portalTitles: Record<string, string> = {
+  tmc: 'TMC Admin',
+  hotel: 'Supplier Portal',
+  enterprise: 'Enterprise Portal',
+};
+
+export function AppSidebar() {
+  const { currentPortal } = usePortal();
+  const [activeItem, setActiveItem] = useState('dashboard');
+  const navItems = navItemsByPortal[currentPortal];
+
+  return (
+    <aside className="w-60 h-screen bg-sidebar border-r border-sidebar-border flex flex-col">
+      {/* Logo */}
+      <div className="h-16 px-5 flex items-center border-b border-sidebar-border">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg portal-gradient flex items-center justify-center">
+            <span className="text-white font-bold text-sm">SA</span>
+          </div>
+          <div>
+            <div className="font-semibold text-sm">Smart Agreement</div>
+            <div className="text-xs text-muted-foreground">{portalTitles[currentPortal]}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 py-4 px-3 overflow-y-auto">
+        <div className="space-y-1">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveItem(item.id)}
+              className={cn(
+                'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                activeItem === item.id
+                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                  : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
+              )}
+            >
+              <div className="flex items-center gap-3">
+                {iconMap[item.icon]}
+                <span>{item.label}</span>
+              </div>
+              {item.badge && (
+                <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-xs">
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {/* User section */}
+      <div className="p-3 border-t border-sidebar-border">
+        <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent cursor-pointer transition-colors">
+          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+            <span className="text-xs font-medium">管理</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium truncate">运营管理员</div>
+            <div className="text-xs text-muted-foreground truncate">admin@example.com</div>
+          </div>
+          <ChevronDown className="w-4 h-4 text-muted-foreground" />
+        </div>
+      </div>
+    </aside>
+  );
+}

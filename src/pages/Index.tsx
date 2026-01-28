@@ -1,13 +1,33 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { usePortal } from '@/contexts/PortalContext';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
+import { TMCDashboard } from '@/components/portals/TMCDashboard';
+import { HotelDashboard } from '@/components/portals/HotelDashboard';
+import { EnterpriseDashboard } from '@/components/portals/EnterpriseDashboard';
 
 const Index = () => {
+  const { currentPortal } = usePortal();
+
+  const renderDashboard = () => {
+    switch (currentPortal) {
+      case 'tmc':
+        return <TMCDashboard />;
+      case 'hotel':
+        return <HotelDashboard />;
+      case 'enterprise':
+        return <EnterpriseDashboard />;
+      default:
+        return <TMCDashboard />;
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
+    <>
+      <AppLayout>
+        {renderDashboard()}
+      </AppLayout>
+      <RoleSwitcher />
+    </>
   );
 };
 
