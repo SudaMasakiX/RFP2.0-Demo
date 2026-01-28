@@ -8,6 +8,10 @@ import Index from "./pages/Index";
 import ProjectCenter from "./pages/ProjectCenter";
 import BiddingManagement from "./pages/BiddingManagement";
 import SigningManagement from "./pages/SigningManagement";
+import TemplateLibrary from "./pages/hotel/TemplateLibrary";
+import ComplianceMonitoring from "./pages/hotel/ComplianceMonitoring";
+import ContractsPayment from "./pages/hotel/ContractsPayment";
+import AccountManagement from "./pages/hotel/AccountManagement";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -21,8 +25,15 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            {/* TMC Routes */}
             <Route path="/projects" element={<ProjectCenter />} />
+            {/* Hotel Routes */}
             <Route path="/bidding" element={<BiddingManagement />} />
+            <Route path="/templates" element={<TemplateLibrary />} />
+            <Route path="/compliance" element={<ComplianceMonitoring />} />
+            <Route path="/contracts" element={<ContractsPayment />} />
+            <Route path="/account" element={<AccountManagement />} />
+            {/* Enterprise Routes */}
             <Route path="/signing" element={<SigningManagement />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
