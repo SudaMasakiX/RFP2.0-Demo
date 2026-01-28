@@ -45,7 +45,7 @@ const defaultFormData: QuoteFormData = {
     bankName: '',
     bankAccount: '',
     settlementMethod: 'monthly',
-    paymentMethods: ['onsite-corporate'],
+    paymentMethod: 'onsite-corporate',
   },
   blackoutDates: [],
   seasons: [],

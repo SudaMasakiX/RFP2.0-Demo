@@ -5,7 +5,7 @@ export interface PaymentInfo {
   bankAccount: string;     // 收款账号
   // 结算方式
   settlementMethod: 'per-order' | 'weekly' | 'biweekly' | 'monthly';
-  paymentMethods: ('onsite-corporate' | 'vcc')[];
+  paymentMethod: 'onsite-corporate' | 'vcc';
 }
 
 export interface QuoteFormData {
@@ -133,7 +133,7 @@ export const MOCK_TEMPLATES: QuoteTemplate[] = [
         bankName: '中国工商银行上海市南京西路支行',
         bankAccount: '6222 0212 1234 5678 901',
         settlementMethod: 'monthly',
-        paymentMethods: ['onsite-corporate', 'vcc'],
+        paymentMethod: 'onsite-corporate',
       },
       roomTypes: [
         {
@@ -179,7 +179,7 @@ export const MOCK_TEMPLATES: QuoteTemplate[] = [
         bankName: '中国建设银行北京分行',
         bankAccount: '6227 0000 1234 5678',
         settlementMethod: 'biweekly',
-        paymentMethods: ['onsite-corporate'],
+        paymentMethod: 'onsite-corporate',
       },
       roomTypes: [
         {
@@ -214,7 +214,7 @@ export const MOCK_TEMPLATES: QuoteTemplate[] = [
         bankName: '',
         bankAccount: '',
         settlementMethod: 'per-order',
-        paymentMethods: ['onsite-corporate'],
+        paymentMethod: 'onsite-corporate',
       },
       roomTypes: [
         {

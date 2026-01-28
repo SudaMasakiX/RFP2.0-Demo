@@ -3,7 +3,7 @@ import { UseFormReturn } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,
   SelectContent,
@@ -31,10 +31,10 @@ interface QuoteFormStep1Props {
 export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
   const { watch, setValue } = form;
   const servicePromises = watch('servicePromises') || [];
-  const paymentMethods = watch('payment.paymentMethods') || [];
+  const paymentMethod = watch('payment.paymentMethod') || '';
   
   // Check if corporate payment is selected (requires payee info)
-  const requiresPayeeInfo = paymentMethods.includes('onsite-corporate');
+  const requiresPayeeInfo = paymentMethod === 'onsite-corporate';
   
   // Payee accounts state (with add new capability)
   const [payeeAccounts, setPayeeAccounts] = useState<PayeeAccount[]>([...MOCK_PAYEE_ACCOUNTS]);
@@ -85,18 +85,13 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
     }
   };
 
-  const handlePaymentMethodChange = (method: 'onsite-corporate' | 'vcc', checked: boolean) => {
-    const currentMethods = [...paymentMethods];
-    if (checked) {
-      setValue('payment.paymentMethods', [...currentMethods, method]);
-    } else {
-      setValue('payment.paymentMethods', currentMethods.filter(m => m !== method));
-      // Clear payee info when unchecking corporate payment
-      if (method === 'onsite-corporate') {
-        setValue('payment.payeeName', '');
-        setValue('payment.bankName', '');
-        setValue('payment.bankAccount', '');
-      }
+  const handlePaymentMethodChange = (method: 'onsite-corporate' | 'vcc') => {
+    setValue('payment.paymentMethod', method);
+    // Clear payee info when switching to VCC
+    if (method === 'vcc') {
+      setValue('payment.payeeName', '');
+      setValue('payment.bankName', '');
+      setValue('payment.bankAccount', '');
     }
   };
 
@@ -271,24 +266,21 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
           </div>
           
           <div className="space-y-2">
-            <Label className="text-muted-foreground">支付方式 (可多选)</Label>
-            <div className="flex items-center gap-4 h-10">
-              {PAYMENT_METHOD_OPTIONS.map((opt) => {
-                const isChecked = paymentMethods.includes(opt.value);
-                return (
-                  <div key={opt.value} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`payment-${opt.value}`}
-                      checked={isChecked}
-                      onCheckedChange={(checked) => handlePaymentMethodChange(opt.value, !!checked)}
-                    />
-                    <Label htmlFor={`payment-${opt.value}`} className="text-sm font-normal cursor-pointer">
-                      {opt.label}
-                    </Label>
-                  </div>
-                );
-              })}
-            </div>
+            <Label className="text-muted-foreground">对公支付方式</Label>
+            <RadioGroup
+              value={paymentMethod}
+              onValueChange={(v: 'onsite-corporate' | 'vcc') => handlePaymentMethodChange(v)}
+              className="flex items-center gap-4 h-10"
+            >
+              {PAYMENT_METHOD_OPTIONS.map((opt) => (
+                <div key={opt.value} className="flex items-center gap-2">
+                  <RadioGroupItem value={opt.value} id={`payment-${opt.value}`} />
+                  <Label htmlFor={`payment-${opt.value}`} className="text-sm font-normal cursor-pointer">
+                    {opt.label}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
           </div>
         </div>
 
