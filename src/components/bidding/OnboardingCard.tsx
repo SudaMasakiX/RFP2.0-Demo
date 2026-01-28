@@ -10,15 +10,16 @@ interface OnboardingCardProps {
 
 export function OnboardingCard({ task, onConfirm }: OnboardingCardProps) {
   return (
-    <div className="section-card group hover:border-warning/30 transition-all flex flex-col h-full">
+    <div className="section-card group hover:border-primary/20 transition-all flex flex-col h-full">
       {/* Header Tags */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20 font-medium">
-            🟠 托管上架
+          <Badge variant="outline" className="text-xs bg-muted/60 text-foreground border-border font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>
+            托管上架
           </Badge>
         </div>
-        <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20 font-mono shrink-0">
+        <Badge variant="outline" className="text-xs bg-muted/60 text-muted-foreground border-border font-mono shrink-0">
           <Clock className="w-3 h-3 mr-1" />
           {task.autoEffectHours}h 自动生效
         </Badge>
@@ -36,7 +37,7 @@ export function OnboardingCard({ task, onConfirm }: OnboardingCardProps) {
         </div>
 
         {/* Onboarding Info */}
-        <div className="bg-warning/5 border border-warning/20 rounded-lg p-3 space-y-2">
+        <div className="bg-muted/30 border border-border rounded-lg p-3 space-y-2">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground flex items-center gap-1">
               <Package className="w-3.5 h-3.5" />

@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, MapPin, Building2, TrendingUp, TrendingDown, RefreshCw, Calendar, BarChart3 } from 'lucide-react';
+import { Clock, MapPin, Building2, TrendingUp, TrendingDown, RefreshCw, Calendar, BarChart3, Star } from 'lucide-react';
 import type { RenewalTask } from '@/types/bidding';
 
 interface RenewalCardProps {
@@ -14,22 +14,24 @@ export function RenewalCard({ task, onConfirmRenewal, onRequestPriceChange }: Re
   const hasDecrease = task.priceChange < 0;
 
   return (
-    <div className="section-card group hover:border-info/30 transition-all flex flex-col h-full">
+    <div className="section-card group hover:border-primary/20 transition-all flex flex-col h-full">
       {/* Header Tags */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="text-xs bg-info/10 text-info border-info/20 font-medium">
-            🔵 协议续约
+          <Badge variant="outline" className="text-xs bg-muted/60 text-foreground border-border font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span>
+            协议续约
           </Badge>
           {task.isHighValue && (
-            <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20">
+            <Badge variant="outline" className="text-xs bg-muted/60 text-muted-foreground border-border">
+              <Star className="w-3 h-3 mr-1 text-amber-500" />
               优质客户
             </Badge>
           )}
         </div>
         {task.daysLeft <= 7 && (
-          <Badge variant="outline" className="text-xs bg-destructive/10 text-destructive border-destructive/20 shrink-0">
-            <Clock className="w-3 h-3 mr-1" />
+          <Badge variant="outline" className="text-xs bg-muted/60 text-muted-foreground border-border shrink-0">
+            <Clock className="w-3 h-3 mr-1 text-rose-500" />
             {task.daysLeft}天后截止
           </Badge>
         )}
