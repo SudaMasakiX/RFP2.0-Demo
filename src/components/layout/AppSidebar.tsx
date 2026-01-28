@@ -106,7 +106,7 @@ export function AppSidebar() {
             <span className="text-white font-bold text-sm">SA</span>
           </div>
           <div>
-            <div className="font-semibold text-sm">Smart Agreement</div>
+            <div className="font-semibold text-sm">企业协议签约平台</div>
             <div className="text-xs text-muted-foreground">{portalTitles[currentPortal]}</div>
           </div>
         </div>
