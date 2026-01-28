@@ -2,6 +2,7 @@ import { UseFormReturn } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -9,10 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { User, Phone, Mail, UserCheck } from 'lucide-react';
+import { User, Phone, Mail, UserCheck, Building2, Landmark, CreditCard, Wallet } from 'lucide-react';
 import { ServicePromiseBadge } from './ServicePromiseBadge';
 import type { QuoteFormData } from './types';
-import { SERVICE_PROMISE_OPTIONS } from './types';
+import { SERVICE_PROMISE_OPTIONS, SETTLEMENT_METHOD_OPTIONS, PAYMENT_METHOD_OPTIONS } from './types';
 
 interface QuoteFormStep1Props {
   form: UseFormReturn<QuoteFormData>;
@@ -179,6 +180,101 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
                 <SelectItem value="14:00">14:00</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+        </div>
+      </div>
+
+      {/* 结算与收款信息 */}
+      <div className="space-y-4">
+        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <Wallet className="w-4 h-4" />
+          结算与收款
+        </h3>
+        
+        {/* 收款信息 */}
+        <div className="grid grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1.5 text-muted-foreground">
+              <Building2 className="w-3.5 h-3.5" />
+              收款主体
+            </Label>
+            <Input
+              {...form.register('payment.payeeName')}
+              placeholder="公司全称"
+              className={highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1.5 text-muted-foreground">
+              <Landmark className="w-3.5 h-3.5" />
+              收款行
+            </Label>
+            <Input
+              {...form.register('payment.bankName')}
+              placeholder="开户银行名称"
+              className={highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1.5 text-muted-foreground">
+              <CreditCard className="w-3.5 h-3.5" />
+              收款账号
+            </Label>
+            <Input
+              {...form.register('payment.bankAccount')}
+              placeholder="银行账号"
+              className={highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}
+            />
+          </div>
+        </div>
+
+        {/* 结算方式 */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label className="text-muted-foreground">结算周期</Label>
+            <Select
+              value={watch('payment.settlementMethod')}
+              onValueChange={(v: 'per-order' | 'weekly' | 'biweekly' | 'monthly') => 
+                setValue('payment.settlementMethod', v)
+              }
+            >
+              <SelectTrigger className={highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}>
+                <SelectValue placeholder="选择结算周期" />
+              </SelectTrigger>
+              <SelectContent>
+                {SETTLEMENT_METHOD_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label className="text-muted-foreground">支付方式 (可多选)</Label>
+            <div className="flex items-center gap-4 h-10">
+              {PAYMENT_METHOD_OPTIONS.map((opt) => {
+                const currentMethods = watch('payment.paymentMethods') || [];
+                const isChecked = currentMethods.includes(opt.value);
+                return (
+                  <div key={opt.value} className="flex items-center gap-2">
+                    <Checkbox
+                      id={`payment-${opt.value}`}
+                      checked={isChecked}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setValue('payment.paymentMethods', [...currentMethods, opt.value]);
+                        } else {
+                          setValue('payment.paymentMethods', currentMethods.filter(m => m !== opt.value));
+                        }
+                      }}
+                    />
+                    <Label htmlFor={`payment-${opt.value}`} className="text-sm font-normal cursor-pointer">
+                      {opt.label}
+                    </Label>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

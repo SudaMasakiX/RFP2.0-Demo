@@ -1,3 +1,13 @@
+export interface PaymentInfo {
+  // 收款信息
+  payeeName: string;       // 收款主体
+  bankName: string;        // 收款行
+  bankAccount: string;     // 收款账号
+  // 结算方式
+  settlementMethod: 'per-order' | 'weekly' | 'biweekly' | 'monthly';
+  paymentMethods: ('onsite-corporate' | 'vcc')[];
+}
+
 export interface QuoteFormData {
   // Step 1: Basics & Promises
   contactName: string;
@@ -9,6 +19,9 @@ export interface QuoteFormData {
   earliestCheckIn: string;
   latestCheckOut: string;
   
+  // 结算与收款
+  payment: PaymentInfo;
+  
   // Step 2: Dates & Rules
   blackoutDates: DateRange[];
   seasons: Season[];
@@ -16,6 +29,18 @@ export interface QuoteFormData {
   // Step 3: Room Pricing
   roomTypes: RoomTypePricing[];
 }
+
+export const SETTLEMENT_METHOD_OPTIONS = [
+  { value: 'per-order', label: '单结' },
+  { value: 'weekly', label: '周结' },
+  { value: 'biweekly', label: '半月结' },
+  { value: 'monthly', label: '月结' },
+] as const;
+
+export const PAYMENT_METHOD_OPTIONS = [
+  { value: 'onsite-corporate', label: '离店付对公付款' },
+  { value: 'vcc', label: 'VCC支付' },
+] as const;
 
 export interface DateRange {
   id: string;
@@ -79,6 +104,13 @@ export const MOCK_TEMPLATES: QuoteTemplate[] = [
       taxRate: '6',
       earliestCheckIn: '14:00',
       latestCheckOut: '12:00',
+      payment: {
+        payeeName: '上海星辰酒店管理有限公司',
+        bankName: '中国工商银行上海市南京西路支行',
+        bankAccount: '6222 0212 1234 5678 901',
+        settlementMethod: 'monthly',
+        paymentMethods: ['onsite-corporate', 'vcc'],
+      },
       roomTypes: [
         {
           id: '1',
@@ -118,6 +150,13 @@ export const MOCK_TEMPLATES: QuoteTemplate[] = [
       taxRate: '3',
       earliestCheckIn: '15:00',
       latestCheckOut: '11:00',
+      payment: {
+        payeeName: '北京商务酒店有限公司',
+        bankName: '中国建设银行北京分行',
+        bankAccount: '6227 0000 1234 5678',
+        settlementMethod: 'biweekly',
+        paymentMethods: ['onsite-corporate'],
+      },
       roomTypes: [
         {
           id: '1',
@@ -146,6 +185,13 @@ export const MOCK_TEMPLATES: QuoteTemplate[] = [
       taxRate: '3',
       earliestCheckIn: '15:00',
       latestCheckOut: '11:00',
+      payment: {
+        payeeName: '',
+        bankName: '',
+        bankAccount: '',
+        settlementMethod: 'per-order',
+        paymentMethods: ['onsite-corporate'],
+      },
       roomTypes: [
         {
           id: '1',

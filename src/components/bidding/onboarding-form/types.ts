@@ -10,6 +10,16 @@ export interface OnboardingRoomType {
   lra: boolean;
 }
 
+export interface PaymentInfo {
+  // 收款信息
+  payeeName: string;       // 收款主体
+  bankName: string;        // 收款行
+  bankAccount: string;     // 收款账号
+  // 结算方式
+  settlementMethod: 'per-order' | 'weekly' | 'biweekly' | 'monthly';
+  paymentMethods: ('onsite-corporate' | 'vcc')[];
+}
+
 export interface OnboardingFormData {
   // 协议期与规则
   validityPeriod: { from: string; to: string };
@@ -25,7 +35,22 @@ export interface OnboardingFormData {
   hotelPhone: string;
   confirmEmail: string;
   invoiceType: string;
+  
+  // 结算与收款
+  payment: PaymentInfo;
 }
+
+export const SETTLEMENT_METHOD_LABELS: Record<string, string> = {
+  'per-order': '单结',
+  'weekly': '周结',
+  'biweekly': '半月结',
+  'monthly': '月结',
+};
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  'onsite-corporate': '离店付对公付款',
+  'vcc': 'VCC支付',
+};
 
 export const BREAKFAST_LABELS: Record<string, string> = {
   none: '无早',
@@ -77,4 +102,11 @@ export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
   hotelPhone: '021-8888-6666',
   confirmEmail: 'reservation@hotel.com',
   invoiceType: '增值税专用发票 (6%)',
+  payment: {
+    payeeName: '上海星辰酒店管理有限公司',
+    bankName: '中国工商银行上海市南京西路支行',
+    bankAccount: '6222 0212 1234 5678 901',
+    settlementMethod: 'monthly',
+    paymentMethods: ['onsite-corporate', 'vcc'],
+  },
 };
