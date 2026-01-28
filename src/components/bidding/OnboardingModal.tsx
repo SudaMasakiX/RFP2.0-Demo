@@ -4,15 +4,17 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { CheckCircle, AlertTriangle, Package, Coffee, Ban } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Package, Building2 } from 'lucide-react';
 import type { OnboardingTask } from '@/types/bidding';
+import { MOCK_ONBOARDING_DATA } from './onboarding-form/types';
+import { CountdownBadge } from './onboarding-form/CountdownBadge';
+import { ValiditySection } from './onboarding-form/ValiditySection';
+import { RoomTable } from './onboarding-form/RoomTable';
+import { HotelInfoSection } from './onboarding-form/HotelInfoSection';
+import { ErrorReportDialog } from './onboarding-form/ErrorReportDialog';
 
 interface OnboardingModalProps {
   open: boolean;
@@ -20,144 +22,91 @@ interface OnboardingModalProps {
   task: OnboardingTask | null;
 }
 
-// Mock data for room types entered by TMC
-const mockRoomTypes = [
-  { id: '1', name: '标准大床房', price: 458, breakfast: 2, lra: true },
-  { id: '2', name: '豪华双床房', price: 528, breakfast: 2, lra: true },
-  { id: '3', name: '商务套房', price: 788, breakfast: 2, lra: false },
-];
-
 export function OnboardingModal({ open, onOpenChange, task }: OnboardingModalProps) {
-  const [showErrorForm, setShowErrorForm] = useState(false);
-  const [errorDescription, setErrorDescription] = useState('');
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
 
   if (!task) return null;
 
-  if (showErrorForm) {
-    return (
+  return (
+    <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="w-5 h-5" />
-              报告信息错误
-            </DialogTitle>
-            <DialogDescription>
-              请描述您发现的错误，我们将通知 {task.tmcName} 进行修正
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>错误描述</Label>
-              <Textarea
-                value={errorDescription}
-                onChange={(e) => setErrorDescription(e.target.value)}
-                placeholder="请详细描述哪些信息有误，例如：&#10;- 标准大床房价格应为 ¥488 而非 ¥458&#10;- 商务套房应包含双早"
-                rows={5}
-              />
+        <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 gap-0">
+          {/* Sticky Header with Status */}
+          <div className="shrink-0 border-b">
+            {/* Status Bar */}
+            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-warning/20 px-6 py-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Badge className="bg-warning/20 text-warning border-warning/30 hover:bg-warning/20">
+                    <span className="w-1.5 h-1.5 rounded-full bg-warning mr-1.5 animate-pulse"></span>
+                    托管上架待确认
+                  </Badge>
+                  <span className="text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">{task.tmcName}</span> 代录
+                  </span>
+                </div>
+                <CountdownBadge hours={task.autoEffectHours} />
+              </div>
             </div>
+
+            {/* Dialog Header */}
+            <DialogHeader className="px-6 py-4">
+              <DialogTitle className="flex items-center gap-2">
+                <Package className="w-5 h-5" />
+                上架信息确认
+              </DialogTitle>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                <Building2 className="w-4 h-4" />
+                <span className="font-medium text-foreground">{task.projectName}</span>
+                <span>·</span>
+                <span>{task.enterpriseName}</span>
+              </div>
+            </DialogHeader>
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowErrorForm(false)}>
-              返回
-            </Button>
-            <Button 
-              variant="destructive"
-              disabled={!errorDescription.trim()}
-            >
-              提交报错
-            </Button>
-          </DialogFooter>
+          {/* Scrollable Content */}
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+            {/* Section A: 协议期与规则 */}
+            <ValiditySection data={MOCK_ONBOARDING_DATA} />
+
+            {/* Section B: 核心房型与价格 */}
+            <RoomTable rooms={MOCK_ONBOARDING_DATA.roomTypes} />
+
+            {/* Section C: 酒店基础信息 */}
+            <HotelInfoSection data={MOCK_ONBOARDING_DATA} />
+          </div>
+
+          {/* Sticky Footer */}
+          <div className="shrink-0 border-t bg-muted/20 px-6 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-muted-foreground">
+                * 以上信息由 TMC 运营人员代录，请仔细核对。如有误请点击报错退回。
+              </p>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/5 border-destructive/30"
+                  onClick={() => setShowErrorDialog(true)}
+                >
+                  <AlertTriangle className="w-4 h-4 mr-1.5" />
+                  信息有误，一键报错
+                </Button>
+                <Button className="bg-warning hover:bg-warning/90 text-warning-foreground">
+                  <CheckCircle className="w-4 h-4 mr-1.5" />
+                  确认无误，立即上架
+                </Button>
+              </div>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
-    );
-  }
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Package className="w-5 h-5" />
-            上架信息确认
-          </DialogTitle>
-          <DialogDescription>
-            以下信息由 {task.tmcName} 代录，请核对后确认
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4 py-4">
-          {/* Project Info */}
-          <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-            <div>
-              <div className="font-medium">{task.projectName}</div>
-              <div className="text-sm text-muted-foreground">{task.enterpriseName}</div>
-            </div>
-            <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20">
-              剩余 {task.autoEffectHours}小时 自动生效
-            </Badge>
-          </div>
-
-          {/* Room Types List */}
-          <div className="border rounded-lg overflow-hidden">
-            <div className="bg-muted/50 px-4 py-2 text-sm font-medium flex items-center justify-between">
-              <span>房型信息</span>
-              <span className="text-xs text-muted-foreground">{mockRoomTypes.length} 个房型</span>
-            </div>
-            <div className="divide-y">
-              {mockRoomTypes.map((room) => (
-                <div key={room.id} className="p-4 flex items-center justify-between">
-                  <div className="space-y-1">
-                    <div className="font-medium">{room.name}</div>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Coffee className="w-3 h-3" />
-                        {room.breakfast === 0 ? '无早' : room.breakfast === 1 ? '单早' : '双早'}
-                      </span>
-                      {room.lra ? (
-                        <Badge variant="outline" className="text-[10px] h-4 bg-success/10 text-success border-success/20">
-                          LRA
-                        </Badge>
-                      ) : (
-                        <span className="flex items-center gap-1 text-muted-foreground">
-                          <Ban className="w-3 h-3" />
-                          无LRA
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-lg font-semibold">¥{room.price}</div>
-                    <div className="text-xs text-muted-foreground">/晚</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Note */}
-          <div className="p-3 bg-info/5 border border-info/20 rounded-lg text-sm text-info">
-            如不操作，系统将在 {task.autoEffectHours} 小时后自动确认并生效
-          </div>
-        </div>
-
-        <DialogFooter className="flex gap-2">
-          <Button 
-            variant="outline" 
-            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-            onClick={() => setShowErrorForm(true)}
-          >
-            <AlertTriangle className="w-4 h-4 mr-1" />
-            一键报错
-          </Button>
-          <Button className="bg-warning hover:bg-warning/90 text-warning-foreground">
-            <CheckCircle className="w-4 h-4 mr-1" />
-            确认无误并上架
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      {/* Error Report Dialog */}
+      <ErrorReportDialog
+        open={showErrorDialog}
+        onOpenChange={setShowErrorDialog}
+        tmcName={task.tmcName}
+      />
+    </>
   );
 }
