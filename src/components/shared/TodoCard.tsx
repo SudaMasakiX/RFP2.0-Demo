@@ -108,12 +108,12 @@ export function TodoCard({
   return (
     <div
       className={cn(
-        'todo-card group cursor-pointer hover:border-primary/30 transition-all',
+        'todo-card group cursor-pointer hover:border-primary/30 transition-all flex flex-col h-full min-h-[140px]',
         className
       )}
       onClick={onClick}
     >
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between">
         <div className={cn('p-2 rounded-lg', config.bgColor, config.color)}>
           {config.icon}
         </div>
@@ -123,7 +123,7 @@ export function TodoCard({
           </span>
         )}
       </div>
-      <div className="space-y-1">
+      <div className="mt-3 flex-1">
         <div className="text-2xl font-bold">{count}</div>
         <div className="text-sm text-muted-foreground font-medium">{title}</div>
       </div>

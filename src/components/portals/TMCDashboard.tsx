@@ -45,7 +45,7 @@ export function TMCDashboard() {
       <div className="grid grid-cols-12 gap-6">
         {/* Left: Project & Batch Progress */}
         <div className="col-span-8">
-          <div className="bg-card rounded-xl border border-border p-5">
+          <div className="section-card h-full">
             <div className="flex items-center justify-between mb-4">
               <h2 className="section-title">项目&批次推进看板</h2>
             </div>
@@ -81,12 +81,14 @@ export function TMCDashboard() {
         </div>
 
         {/* Right: Todo Cards */}
-        <div className="col-span-4 space-y-4">
-          <h2 className="section-title">待办任务</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {todos.map((todo, index) => (
-              <TodoCard key={index} {...todo} />
-            ))}
+        <div className="col-span-4">
+          <div className="section-card h-full">
+            <h2 className="section-title mb-4">待办任务</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {todos.map((todo, index) => (
+                <TodoCard key={index} {...todo} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -106,7 +108,7 @@ export function TMCDashboard() {
 
         {/* Right: Risk List */}
         <div className="col-span-4">
-          <div className="bg-card rounded-xl border border-border p-5 h-full">
+          <div className="section-card h-full">
             <h3 className="section-title mb-4">Top风险项目</h3>
             <div className="space-y-3">
               {[

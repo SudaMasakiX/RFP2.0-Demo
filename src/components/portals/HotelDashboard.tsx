@@ -41,7 +41,7 @@ export function HotelDashboard() {
 
         {/* Todo Overview */}
         <div className="col-span-4">
-          <div className="bg-card rounded-xl border border-border p-4 h-full">
+          <div className="section-card h-full">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-sm">我的待办</h3>
               <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-xs font-medium">
@@ -77,7 +77,7 @@ export function HotelDashboard() {
 
         {/* Hot Projects */}
         <div className="col-span-4">
-          <div className="bg-card rounded-xl border border-border p-4 h-full">
+          <div className="section-card h-full">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold text-sm flex items-center gap-2">
                 <Flame className="w-4 h-4 text-warning" />
