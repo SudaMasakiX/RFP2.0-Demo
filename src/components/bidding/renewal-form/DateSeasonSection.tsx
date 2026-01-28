@@ -37,11 +37,11 @@ export function DateSeasonSection({
       </div>
 
       {/* Header Row */}
-      <div className="grid grid-cols-[160px_1fr_1fr_auto] gap-3 py-2 text-xs font-medium text-muted-foreground border-b">
+      <div className="grid grid-cols-[140px_1fr_1fr_auto] gap-2 py-2 text-xs font-medium text-muted-foreground border-b">
         <div>字段</div>
         <div>2025 协议条款</div>
         <div>2026 续约条款</div>
-        <div className="w-28 text-right">变更状态</div>
+        <div className="w-24 text-right">状态</div>
       </div>
 
       {/* Validity Period */}
@@ -59,19 +59,19 @@ export function DateSeasonSection({
           label={season.name}
           oldValue={`${season.old.from} ~ ${season.old.to}`}
           newValue={
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Input
                 type="date"
                 value={season.new.from}
                 onChange={(e) => onSeasonChange(season.id, 'from', e.target.value)}
-                className="h-8 text-xs w-32"
+                className="h-6 text-xs w-28 px-2"
               />
-              <span className="text-muted-foreground">~</span>
+              <span className="text-muted-foreground text-xs">~</span>
               <Input
                 type="date"
                 value={season.new.to}
                 onChange={(e) => onSeasonChange(season.id, 'to', e.target.value)}
-                className="h-8 text-xs w-32"
+                className="h-6 text-xs w-28 px-2"
               />
             </div>
           }
@@ -95,31 +95,31 @@ export function DateSeasonSection({
         newValue={
           <div className="flex flex-wrap gap-1 items-center">
             {data.blackoutDates.new.map((date, i) => (
-              <div key={i} className="flex items-center gap-1">
+              <div key={i} className="inline-flex items-center gap-0.5 bg-muted/30 rounded px-1.5 py-0.5">
                 <Input
                   value={date}
                   onChange={(e) => onBlackoutChange(i, e.target.value)}
-                  className="h-7 text-xs w-36"
+                  className="h-5 text-xs w-28 px-1.5 border-0 bg-transparent focus-visible:ring-0"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6"
+                  className="h-4 w-4 hover:bg-destructive/10"
                   onClick={() => onBlackoutRemove(i)}
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-2.5 h-2.5" />
                 </Button>
               </div>
             ))}
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="h-7 text-xs"
+              className="h-5 text-xs px-1.5 text-muted-foreground hover:text-foreground"
               onClick={onBlackoutAdd}
             >
-              <Plus className="w-3 h-3 mr-1" />
+              <Plus className="w-3 h-3 mr-0.5" />
               添加
             </Button>
           </div>
