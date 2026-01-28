@@ -58,7 +58,7 @@ const mockTasks: BiddingTask[] = [
     status: 'pending',
     roomTypesCount: 3,
     autoEffectHours: 23,
-    tmcName: '携程商旅',
+    tmcName: '差旅壹号',
   },
   {
     id: '4',
@@ -105,7 +105,7 @@ const mockTasks: BiddingTask[] = [
     status: 'pending',
     roomTypesCount: 2,
     autoEffectHours: 48,
-    tmcName: '同程商旅',
+    tmcName: '差旅壹号',
   },
   {
     id: '7',
