@@ -40,6 +40,13 @@ const defaultFormData: QuoteFormData = {
   taxRate: '',
   earliestCheckIn: '14:00',
   latestCheckOut: '12:00',
+  payment: {
+    payeeName: '',
+    bankName: '',
+    bankAccount: '',
+    settlementMethod: 'monthly',
+    paymentMethods: ['onsite-corporate'],
+  },
   blackoutDates: [],
   seasons: [],
   roomTypes: [],
