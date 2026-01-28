@@ -99,8 +99,8 @@ export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalPro
   if (mode === 'adjust') {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-          <DialogHeader>
+        <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <FileText className="w-5 h-5" />
               续约条款变更
@@ -113,8 +113,8 @@ export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalPro
             </DialogDescription>
           </DialogHeader>
 
-          <ScrollArea className="flex-1 -mx-6 px-6">
-            <div className="space-y-6 py-4">
+          <div className="flex-1 overflow-y-auto px-6">
+            <div className="space-y-6 py-6">
               <DateSeasonSection
                 data={data}
                 onSeasonChange={handleSeasonChange}
@@ -125,13 +125,15 @@ export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalPro
 
               <PriceBenefitSection data={data} onRoomChange={handleRoomChange} />
             </div>
-          </ScrollArea>
+          </div>
 
-          <StatusFooter
-            result={changeResult}
-            onCancel={() => onOpenChange(false)}
-            onSubmit={handleSubmit}
-          />
+          <div className="shrink-0 px-6 pb-6 bg-background">
+            <StatusFooter
+              result={changeResult}
+              onCancel={() => onOpenChange(false)}
+              onSubmit={handleSubmit}
+            />
+          </div>
         </DialogContent>
       </Dialog>
     );
@@ -140,8 +142,8 @@ export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalPro
   // Confirm mode - show full comparison view
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="w-5 h-5" />
             续约确认函
@@ -154,8 +156,8 @@ export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalPro
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 -mx-6 px-6">
-          <div className="space-y-6 py-4">
+        <div className="flex-1 overflow-y-auto px-6">
+          <div className="space-y-6 py-6">
             <DateSeasonSection
               data={data}
               onSeasonChange={handleSeasonChange}
@@ -166,13 +168,15 @@ export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalPro
 
             <PriceBenefitSection data={data} onRoomChange={handleRoomChange} />
           </div>
-        </ScrollArea>
+        </div>
 
-        <StatusFooter
-          result={changeResult}
-          onCancel={() => onOpenChange(false)}
-          onSubmit={handleSubmit}
-        />
+        <div className="shrink-0 px-6 pb-6 bg-background">
+          <StatusFooter
+            result={changeResult}
+            onCancel={() => onOpenChange(false)}
+            onSubmit={handleSubmit}
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

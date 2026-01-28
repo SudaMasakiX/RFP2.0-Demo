@@ -54,10 +54,11 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
       </div>
 
       {/* Header Row */}
-      <div className="grid grid-cols-[180px_1fr_1fr] gap-4 py-2 text-xs font-medium text-muted-foreground border-b">
+      <div className="grid grid-cols-[160px_1fr_1fr_auto] gap-3 py-2 text-xs font-medium text-muted-foreground border-b">
         <div>字段</div>
         <div>2025 协议条款</div>
         <div>2026 续约条款</div>
+        <div className="w-28 text-right">变更状态</div>
       </div>
 
       {data.roomTypes.map((room) => (
