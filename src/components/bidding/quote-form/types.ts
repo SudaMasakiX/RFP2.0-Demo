@@ -31,16 +31,40 @@ export interface QuoteFormData {
 }
 
 export const SETTLEMENT_METHOD_OPTIONS = [
-  { value: 'per-order', label: '单结' },
+  { value: 'per-order', label: '单结离店付' },
   { value: 'weekly', label: '周结' },
   { value: 'biweekly', label: '半月结' },
   { value: 'monthly', label: '月结' },
 ] as const;
 
 export const PAYMENT_METHOD_OPTIONS = [
-  { value: 'onsite-corporate', label: '离店付对公付款' },
+  { value: 'onsite-corporate', label: '对公付款' },
   { value: 'vcc', label: 'VCC支付' },
 ] as const;
+
+// Payee account interface for dropdown
+export interface PayeeAccount {
+  id: string;
+  payeeName: string;
+  bankName: string;
+  bankAccount: string;
+}
+
+// Mock payee accounts for dropdown selection
+export const MOCK_PAYEE_ACCOUNTS: PayeeAccount[] = [
+  {
+    id: '1',
+    payeeName: '上海星辰酒店管理有限公司',
+    bankName: '中国工商银行上海市南京西路支行',
+    bankAccount: '6222 0212 1234 5678 901',
+  },
+  {
+    id: '2',
+    payeeName: '北京商务酒店有限公司',
+    bankName: '中国建设银行北京分行',
+    bankAccount: '6227 0000 1234 5678',
+  },
+];
 
 export interface DateRange {
   id: string;

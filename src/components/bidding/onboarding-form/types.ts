@@ -41,14 +41,14 @@ export interface OnboardingFormData {
 }
 
 export const SETTLEMENT_METHOD_LABELS: Record<string, string> = {
-  'per-order': '单结',
+  'per-order': '单结离店付',
   'weekly': '周结',
   'biweekly': '半月结',
   'monthly': '月结',
 };
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  'onsite-corporate': '离店付对公付款',
+  'onsite-corporate': '对公付款',
   'vcc': 'VCC支付',
 };
 
