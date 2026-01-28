@@ -77,7 +77,7 @@ export function OnboardingCard({ task, onConfirm }: OnboardingCardProps) {
       <div className="flex items-center gap-2 pt-3 mt-3 border-t border-border/50">
         <Button 
           size="sm" 
-          className="flex-1 h-9 bg-warning hover:bg-warning/90 text-warning-foreground"
+          className="flex-1 h-9 bg-info hover:bg-info/90 text-white"
           onClick={onConfirm}
         >
           <CheckCircle className="w-4 h-4 mr-1" />
