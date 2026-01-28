@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { usePortal } from '@/contexts/PortalContext';
 import { NavItem } from '@/types/portal';
+import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -20,9 +21,8 @@ import {
   Package,
   Bell,
   ChevronDown,
-  ChevronRight,
+  CreditCard,
 } from 'lucide-react';
-import { useState } from 'react';
 
 const iconMap: Record<string, React.ReactNode> = {
   dashboard: <LayoutDashboard className="w-4 h-4" />,
@@ -73,7 +73,6 @@ const enterpriseNavItems: NavItem[] = [
   { id: 'org', label: '机构管理', icon: 'building', href: '/organization' },
 ];
 
-
 const navItemsByPortal: Record<string, NavItem[]> = {
   tmc: tmcNavItems,
   hotel: hotelNavItems,
@@ -88,8 +87,15 @@ const portalTitles: Record<string, string> = {
 
 export function AppSidebar() {
   const { currentPortal } = usePortal();
-  const [activeItem, setActiveItem] = useState('dashboard');
+  const location = useLocation();
   const navItems = navItemsByPortal[currentPortal];
+
+  const isActive = (href: string) => {
+    if (href === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(href);
+  };
 
   return (
     <aside className="w-60 h-screen bg-sidebar border-r border-sidebar-border flex flex-col">
@@ -110,12 +116,12 @@ export function AppSidebar() {
       <nav className="flex-1 py-4 px-3 overflow-y-auto">
         <div className="space-y-1">
           {navItems.map((item) => (
-            <button
+            <RouterNavLink
               key={item.id}
-              onClick={() => setActiveItem(item.id)}
+              to={item.href}
               className={cn(
                 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-                activeItem === item.id
+                isActive(item.href)
                   ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                   : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
               )}
@@ -129,7 +135,7 @@ export function AppSidebar() {
                   {item.badge}
                 </span>
               )}
-            </button>
+            </RouterNavLink>
           ))}
         </div>
       </nav>
