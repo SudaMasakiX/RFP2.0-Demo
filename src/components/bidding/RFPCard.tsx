@@ -21,16 +21,17 @@ export function RFPCard({ task, onQuote, onViewDetails }: RFPCardProps) {
   const status = quoteStatusConfig[task.quoteStatus];
 
   return (
-    <div className="section-card group hover:border-primary/30 transition-all flex flex-col h-full">
+    <div className="section-card group hover:border-primary/20 transition-all flex flex-col h-full">
       {/* Header Tags */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="text-xs bg-success/10 text-success border-success/20 font-medium">
-            🟢 新签招标
+          <Badge variant="outline" className="text-xs bg-muted/60 text-foreground border-border font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+            新签招标
           </Badge>
           {task.isHighValue && (
-            <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20">
-              <Star className="w-3 h-3 mr-1" />
+            <Badge variant="outline" className="text-xs bg-muted/60 text-muted-foreground border-border">
+              <Star className="w-3 h-3 mr-1 text-amber-500" />
               高价值
             </Badge>
           )}
