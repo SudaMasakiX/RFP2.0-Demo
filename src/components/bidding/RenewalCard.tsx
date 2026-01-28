@@ -46,26 +46,24 @@ export function RenewalCard({ task, onConfirmRenewal, onRequestPriceChange }: Re
           </div>
         </div>
 
-        {/* Price Comparison */}
-        <div className="bg-muted/30 rounded-lg p-3 space-y-2">
+        {/* Price Comparison - Compact */}
+        <div className="bg-muted/30 rounded-lg p-2.5 space-y-1.5">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">2025 协议价:</span>
+            <span className="text-muted-foreground text-xs">2025 协议价:</span>
             <span className="font-medium">¥{task.lastYearPrice}</span>
           </div>
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">2026 建议价:</span>
-            <div className="flex items-center gap-2">
+            <span className="text-muted-foreground text-xs">2026 建议价:</span>
+            <div className="flex items-center gap-1.5">
               <span className="font-medium">¥{task.suggestedPrice}</span>
               {hasIncrease && (
                 <span className="inline-flex items-center text-xs text-destructive">
-                  <TrendingUp className="w-3 h-3 mr-0.5" />
-                  +{task.priceChange}%
+                  <TrendingUp className="w-3 h-3" />+{task.priceChange}%
                 </span>
               )}
               {hasDecrease && (
                 <span className="inline-flex items-center text-xs text-success">
-                  <TrendingDown className="w-3 h-3 mr-0.5" />
-                  {task.priceChange}%
+                  <TrendingDown className="w-3 h-3" />{task.priceChange}%
                 </span>
               )}
             </div>
