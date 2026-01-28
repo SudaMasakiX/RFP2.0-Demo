@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Clock, MapPin, Building2, TrendingUp, TrendingDown, RefreshCw, Calendar, BarChart3, Star } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { RenewalTask } from '@/types/bidding';
 
 interface RenewalCardProps {
@@ -29,12 +30,16 @@ export function RenewalCard({ task, onConfirmRenewal, onRequestPriceChange }: Re
             </Badge>
           )}
         </div>
-        {task.daysLeft <= 7 && (
-          <Badge variant="outline" className="text-xs bg-muted/60 text-muted-foreground border-border shrink-0">
-            <Clock className="w-3 h-3 mr-1 text-rose-500" />
-            {task.daysLeft}天后截止
-          </Badge>
-        )}
+        <Badge 
+          variant="outline" 
+          className={cn(
+            "text-xs bg-muted/60 border-border shrink-0",
+            task.daysLeft <= 7 ? "text-destructive border-destructive/30" : "text-muted-foreground"
+          )}
+        >
+          <Clock className={cn("w-3 h-3 mr-1", task.daysLeft <= 7 ? "text-destructive" : "text-warning")} />
+          协议{task.daysLeft}天后到期
+        </Badge>
       </div>
 
       {/* Main Content - Flex Grow */}
