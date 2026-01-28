@@ -3,6 +3,8 @@ import { TodoCard } from '@/components/shared/TodoCard';
 import { ProjectBatchCard } from '@/components/shared/ProjectBatchCard';
 import { MapPlaceholder } from '@/components/shared/MapPlaceholder';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { ChevronRight } from 'lucide-react';
 
 const kpis = [
   { label: '在推进项目/批次', value: '24 / 67', icon: 'projects', change: 12, variant: 'default' as const },
@@ -22,8 +24,11 @@ const todos = [
 
 const projects = [
   { name: '华为2026新签项目', type: 'new' as const, currentStep: 3, totalSteps: 5, status: 'on-track' as const, owner: '张经理', dueDate: '2026-03-15' },
+  { name: '字节跳动2026新签', type: 'new' as const, currentStep: 2, totalSteps: 5, status: 'at-risk' as const, blockedReason: '5家酒店报价超期', owner: '赵经理', dueDate: '2026-04-01' },
   { name: '腾讯2026续签项目', type: 'renewal' as const, currentStep: 2, totalSteps: 5, status: 'at-risk' as const, blockedReason: '3家酒店未响应', owner: '李经理', dueDate: '2026-02-28' },
+  { name: '美团2026续签项目', type: 'renewal' as const, currentStep: 4, totalSteps: 5, status: 'on-track' as const, owner: '孙经理', dueDate: '2026-03-20' },
   { name: '阿里托管项目', type: 'managed' as const, currentStep: 4, totalSteps: 5, status: 'delayed' as const, blockedReason: '合同条款待确认', owner: '王经理', dueDate: '2026-02-15' },
+  { name: '京东托管项目', type: 'managed' as const, currentStep: 3, totalSteps: 5, status: 'on-track' as const, owner: '周经理', dueDate: '2026-03-10' },
 ];
 
 export function TMCDashboard() {
@@ -66,6 +71,12 @@ export function TMCDashboard() {
                 ))}
               </TabsContent>
             </Tabs>
+            <div className="flex justify-center pt-4 border-t border-border/50 mt-4">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                查看更多
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
           </div>
         </div>
 
