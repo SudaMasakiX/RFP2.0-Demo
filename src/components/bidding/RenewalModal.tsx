@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle, FileText, TrendingUp, TrendingDown } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { FileText } from 'lucide-react';
 import type { RenewalTask } from '@/types/bidding';
+import { DateSeasonSection } from './renewal-form/DateSeasonSection';
+import { PriceBenefitSection } from './renewal-form/PriceBenefitSection';
+import { StatusFooter } from './renewal-form/StatusFooter';
+import { useChangeDetection } from './renewal-form/useChangeDetection';
+import { MOCK_RENEWAL_DATA, type RenewalComparisonData } from './renewal-form/types';
+import { toast } from 'sonner';
 
 interface RenewalModalProps {
   open: boolean;
@@ -24,178 +25,154 @@ interface RenewalModalProps {
 }
 
 export function RenewalModal({ open, onOpenChange, task, mode }: RenewalModalProps) {
-  const [agreed, setAgreed] = useState(false);
-  const [newPrice, setNewPrice] = useState('');
-  const [reason, setReason] = useState('');
+  const [data, setData] = useState<RenewalComparisonData>(MOCK_RENEWAL_DATA);
+  const changeResult = useChangeDetection(data);
+
+  const handleSeasonChange = useCallback((seasonId: string, field: 'from' | 'to', value: string) => {
+    setData((prev) => ({
+      ...prev,
+      seasons: prev.seasons.map((s) =>
+        s.id === seasonId ? { ...s, new: { ...s.new, [field]: value } } : s
+      ),
+    }));
+  }, []);
+
+  const handleBlackoutAdd = useCallback(() => {
+    setData((prev) => ({
+      ...prev,
+      blackoutDates: {
+        ...prev.blackoutDates,
+        new: [...prev.blackoutDates.new, '新日期段'],
+      },
+    }));
+  }, []);
+
+  const handleBlackoutRemove = useCallback((index: number) => {
+    setData((prev) => ({
+      ...prev,
+      blackoutDates: {
+        ...prev.blackoutDates,
+        new: prev.blackoutDates.new.filter((_, i) => i !== index),
+      },
+    }));
+  }, []);
+
+  const handleBlackoutChange = useCallback((index: number, value: string) => {
+    setData((prev) => ({
+      ...prev,
+      blackoutDates: {
+        ...prev.blackoutDates,
+        new: prev.blackoutDates.new.map((d, i) => (i === index ? value : d)),
+      },
+    }));
+  }, []);
+
+  const handleRoomChange = useCallback(
+    (roomId: string, field: 'basePrice' | 'seasonPrice' | 'breakfast' | 'lra', value: number | string | boolean) => {
+      setData((prev) => ({
+        ...prev,
+        roomTypes: prev.roomTypes.map((r) =>
+          r.id === roomId
+            ? {
+                ...r,
+                [field]: { ...r[field], new: value },
+              }
+            : r
+        ),
+      }));
+    },
+    []
+  );
+
+  const handleSubmit = () => {
+    if (changeResult.status === 'audit-required') {
+      toast.info('变更申请已提交，等待企业审核');
+    } else {
+      toast.success('续约确认成功，协议已生效');
+    }
+    onOpenChange(false);
+  };
 
   if (!task) return null;
 
-  const hasIncrease = task.priceChange > 0;
-  const hasDecrease = task.priceChange < 0;
-
+  // For adjust mode, show simplified view
   if (mode === 'adjust') {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              申请调价
+              <FileText className="w-5 h-5" />
+              续约条款变更
               <Badge variant="outline" className="text-xs bg-info/10 text-info">
-                续约
+                {task.enterpriseName}
               </Badge>
             </DialogTitle>
             <DialogDescription>
-              请填写您期望的价格及调价原因
+              {task.projectName} · 协议有效期延长至 2026年12月31日
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            <div className="bg-muted/30 rounded-lg p-3 space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">当前建议价:</span>
-                <span className="font-medium">¥{task.suggestedPrice}</span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="newPrice">期望续约价格</Label>
-              <Input
-                id="newPrice"
-                type="number"
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value)}
-                placeholder="¥"
+          <ScrollArea className="flex-1 -mx-6 px-6">
+            <div className="space-y-6 py-4">
+              <DateSeasonSection
+                data={data}
+                onSeasonChange={handleSeasonChange}
+                onBlackoutAdd={handleBlackoutAdd}
+                onBlackoutRemove={handleBlackoutRemove}
+                onBlackoutChange={handleBlackoutChange}
               />
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="reason">调价原因</Label>
-              <Textarea
-                id="reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="请说明调价原因，如：市场行情变化、经营成本上升等..."
-                rows={3}
-              />
+              <PriceBenefitSection data={data} onRoomChange={handleRoomChange} />
             </div>
-          </div>
+          </ScrollArea>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              取消
-            </Button>
-            <Button disabled={!newPrice || !reason}>
-              提交调价申请
-            </Button>
-          </DialogFooter>
+          <StatusFooter
+            result={changeResult}
+            onCancel={() => onOpenChange(false)}
+            onSubmit={handleSubmit}
+          />
         </DialogContent>
       </Dialog>
     );
   }
 
+  // Confirm mode - show full comparison view
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="w-5 h-5" />
             续约确认函
+            <Badge variant="outline" className="text-xs bg-info/10 text-info">
+              {task.enterpriseName}
+            </Badge>
           </DialogTitle>
+          <DialogDescription>
+            {task.projectName} · 协议有效期延长至 2026年12月31日
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
-          {/* Contract Info */}
-          <div className="border rounded-lg p-4 space-y-3">
-            <div className="flex items-center justify-between pb-3 border-b">
-              <span className="font-medium">{task.projectName}</span>
-              <Badge variant="outline" className="text-xs">
-                {task.enterpriseName}
-              </Badge>
-            </div>
-
-            <div className="text-sm text-muted-foreground">
-              协议有效期延长至 2026年12月31日
-            </div>
-          </div>
-
-          {/* Price Comparison */}
-          <div className="border rounded-lg overflow-hidden">
-            <div className="bg-muted/50 px-4 py-2 text-sm font-medium">
-              价格条款对比
-            </div>
-            <div className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <div className="text-xs text-muted-foreground">2025年协议价</div>
-                  <div className="text-lg font-semibold">¥{task.lastYearPrice}</div>
-                </div>
-                <div className="text-2xl text-muted-foreground">→</div>
-                <div className="space-y-1 text-right">
-                  <div className="text-xs text-muted-foreground">2026年续约价</div>
-                  <div className="flex items-center gap-2 justify-end">
-                    <span className="text-lg font-semibold">¥{task.suggestedPrice}</span>
-                    {hasIncrease && (
-                      <span className="inline-flex items-center text-xs text-destructive bg-destructive/10 px-1.5 py-0.5 rounded">
-                        <TrendingUp className="w-3 h-3 mr-0.5" />
-                        +{task.priceChange}%
-                      </span>
-                    )}
-                    {hasDecrease && (
-                      <span className="inline-flex items-center text-xs text-success bg-success/10 px-1.5 py-0.5 rounded">
-                        <TrendingDown className="w-3 h-3 mr-0.5" />
-                        {task.priceChange}%
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Other Terms */}
-          <div className="border rounded-lg overflow-hidden">
-            <div className="bg-muted/50 px-4 py-2 text-sm font-medium">
-              其他条款
-            </div>
-            <div className="p-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">早餐政策</span>
-                <span>含双早 (维持不变)</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">LRA保证</span>
-                <span>继续适用</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">取消政策</span>
-                <span>入住前24小时免费取消</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Agreement Checkbox */}
-          <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-            <Checkbox
-              id="agree"
-              checked={agreed}
-              onCheckedChange={(checked) => setAgreed(!!checked)}
-              className="mt-0.5"
+        <ScrollArea className="flex-1 -mx-6 px-6">
+          <div className="space-y-6 py-4">
+            <DateSeasonSection
+              data={data}
+              onSeasonChange={handleSeasonChange}
+              onBlackoutAdd={handleBlackoutAdd}
+              onBlackoutRemove={handleBlackoutRemove}
+              onBlackoutChange={handleBlackoutChange}
             />
-            <label htmlFor="agree" className="text-sm leading-relaxed cursor-pointer">
-              我已仔细阅读上述续约条款，同意按新价格延续协议一年（至2026年12月31日）
-            </label>
-          </div>
-        </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            取消
-          </Button>
-          <Button disabled={!agreed} className="bg-info hover:bg-info/90">
-            <CheckCircle className="w-4 h-4 mr-1" />
-            电子签署并生效
-          </Button>
-        </DialogFooter>
+            <PriceBenefitSection data={data} onRoomChange={handleRoomChange} />
+          </div>
+        </ScrollArea>
+
+        <StatusFooter
+          result={changeResult}
+          onCancel={() => onOpenChange(false)}
+          onSubmit={handleSubmit}
+        />
       </DialogContent>
     </Dialog>
   );
