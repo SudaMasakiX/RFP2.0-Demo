@@ -44,6 +44,7 @@ const iconMap: Record<string, React.ReactNode> = {
   notification: <Bell className="w-4 h-4" />,
 };
 
+// Portal-specific navigation with proper routes
 const tmcNavItems: NavItem[] = [
   { id: 'dashboard', label: '运营工作台', icon: 'dashboard', href: '/' },
   { id: 'projects', label: '项目中心', icon: 'projects', href: '/projects', badge: 12 },
@@ -60,7 +61,7 @@ const hotelNavItems: NavItem[] = [
   { id: 'template', label: '模版库', icon: 'template', href: '/templates' },
   { id: 'compliance', label: '履约监控', icon: 'compliance', href: '/compliance' },
   { id: 'contract', label: '合同与支付', icon: 'contract', href: '/contracts' },
-  { id: 'settings', label: '账号管理', icon: 'settings', href: '/settings' },
+  { id: 'settings', label: '账号管理', icon: 'settings', href: '/account' },
 ];
 
 const enterpriseNavItems: NavItem[] = [
@@ -71,6 +72,7 @@ const enterpriseNavItems: NavItem[] = [
   { id: 'monitor', label: '监控中心', icon: 'analytics', href: '/monitoring' },
   { id: 'org', label: '机构管理', icon: 'building', href: '/organization' },
 ];
+
 
 const navItemsByPortal: Record<string, NavItem[]> = {
   tmc: tmcNavItems,
