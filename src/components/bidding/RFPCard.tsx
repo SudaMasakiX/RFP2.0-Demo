@@ -93,13 +93,13 @@ export function RFPCard({ task, onQuote, onViewDetails }: RFPCardProps) {
       {/* Fixed Action Footer */}
       <div className="flex items-center gap-2 pt-3 mt-3 border-t border-border/50">
         {task.quoteStatus === 'pending' && (
-          <Button size="sm" className="flex-1 h-9" onClick={onQuote}>
+          <Button size="sm" className="flex-1 h-9 bg-info hover:bg-info/90 text-white" onClick={onQuote}>
             <FileText className="w-4 h-4 mr-1" />
             立即报价
           </Button>
         )}
         {task.quoteStatus === 'quoting' && (
-          <Button size="sm" className="flex-1 h-9" onClick={onQuote}>
+          <Button size="sm" className="flex-1 h-9 bg-info hover:bg-info/90 text-white" onClick={onQuote}>
             继续填写
           </Button>
         )}
@@ -109,7 +109,7 @@ export function RFPCard({ task, onQuote, onViewDetails }: RFPCardProps) {
           </Button>
         )}
         {task.quoteStatus === 'negotiating' && (
-          <Button size="sm" className="flex-1 h-9" onClick={onQuote}>
+          <Button size="sm" className="flex-1 h-9 bg-info hover:bg-info/90 text-white" onClick={onQuote}>
             进入议价
           </Button>
         )}
