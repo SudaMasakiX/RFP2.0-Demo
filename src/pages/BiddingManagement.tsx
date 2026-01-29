@@ -4,13 +4,14 @@ import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter, LayoutGrid, List } from 'lucide-react';
 import { RFPCard } from '@/components/bidding/RFPCard';
 import { RenewalCard } from '@/components/bidding/RenewalCard';
 import { OnboardingCard } from '@/components/bidding/OnboardingCard';
 import { RFPQuoteModal } from '@/components/bidding/RFPQuoteModal';
 import { RenewalModal } from '@/components/bidding/RenewalModal';
 import { OnboardingModal } from '@/components/bidding/OnboardingModal';
+import { BiddingTaskTable } from '@/components/bidding/BiddingTaskTable';
 import type { BiddingTask, RFPTask, RenewalTask, OnboardingTask } from '@/types/bidding';
 
 // Mock data with all three task types
@@ -125,6 +126,7 @@ const mockTasks: BiddingTask[] = [
 ];
 
 export default function BiddingManagement() {
+  const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
   const [selectedRFP, setSelectedRFP] = useState<RFPTask | null>(null);
   const [selectedRenewal, setSelectedRenewal] = useState<RenewalTask | null>(null);
   const [renewalMode, setRenewalMode] = useState<'confirm' | 'adjust'>('confirm');
@@ -258,6 +260,24 @@ export default function BiddingManagement() {
               <Button variant="outline" size="icon">
                 <Filter className="w-4 h-4" />
               </Button>
+              <div className="flex items-center border rounded-md overflow-hidden">
+                <Button
+                  variant={viewMode === 'card' ? 'secondary' : 'ghost'}
+                  size="icon"
+                  className="rounded-none h-9 w-9"
+                  onClick={() => setViewMode('card')}
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant={viewMode === 'list' ? 'secondary' : 'ghost'}
+                  size="icon"
+                  className="rounded-none h-9 w-9"
+                  onClick={() => setViewMode('list')}
+                >
+                  <List className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -271,27 +291,67 @@ export default function BiddingManagement() {
             </TabsList>
 
             <TabsContent value="all" className="mt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {mockTasks.map(renderTaskCard)}
-              </div>
+              {viewMode === 'card' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {mockTasks.map(renderTaskCard)}
+                </div>
+              ) : (
+                <BiddingTaskTable
+                  tasks={mockTasks}
+                  onRFPQuote={handleRFPQuote}
+                  onRenewalConfirm={handleRenewalConfirm}
+                  onRenewalAdjust={handleRenewalAdjust}
+                  onOnboardingConfirm={handleOnboardingConfirm}
+                />
+              )}
             </TabsContent>
 
             <TabsContent value="pending" className="mt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {pendingTasks.map(renderTaskCard)}
-              </div>
+              {viewMode === 'card' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {pendingTasks.map(renderTaskCard)}
+                </div>
+              ) : (
+                <BiddingTaskTable
+                  tasks={pendingTasks}
+                  onRFPQuote={handleRFPQuote}
+                  onRenewalConfirm={handleRenewalConfirm}
+                  onRenewalAdjust={handleRenewalAdjust}
+                  onOnboardingConfirm={handleOnboardingConfirm}
+                />
+              )}
             </TabsContent>
 
             <TabsContent value="processing" className="mt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {processingTasks.map(renderTaskCard)}
-              </div>
+              {viewMode === 'card' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {processingTasks.map(renderTaskCard)}
+                </div>
+              ) : (
+                <BiddingTaskTable
+                  tasks={processingTasks}
+                  onRFPQuote={handleRFPQuote}
+                  onRenewalConfirm={handleRenewalConfirm}
+                  onRenewalAdjust={handleRenewalAdjust}
+                  onOnboardingConfirm={handleOnboardingConfirm}
+                />
+              )}
             </TabsContent>
 
             <TabsContent value="completed" className="mt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {completedTasks.map(renderTaskCard)}
-              </div>
+              {viewMode === 'card' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {completedTasks.map(renderTaskCard)}
+                </div>
+              ) : (
+                <BiddingTaskTable
+                  tasks={completedTasks}
+                  onRFPQuote={handleRFPQuote}
+                  onRenewalConfirm={handleRenewalConfirm}
+                  onRenewalAdjust={handleRenewalAdjust}
+                  onOnboardingConfirm={handleOnboardingConfirm}
+                />
+              )}
             </TabsContent>
           </Tabs>
         </div>
