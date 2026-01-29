@@ -13,6 +13,9 @@ import ComplianceMonitoring from "./pages/hotel/ComplianceMonitoring";
 import ContractsPayment from "./pages/hotel/ContractsPayment";
 import AccountManagement from "./pages/hotel/AccountManagement";
 import NotFound from "./pages/NotFound";
+import RFPQuotePage from "./pages/bidding/RFPQuotePage";
+import RenewalPage from "./pages/bidding/RenewalPage";
+import OnboardingPage from "./pages/bidding/OnboardingPage";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +32,9 @@ const App = () => (
             <Route path="/projects" element={<ProjectCenter />} />
             {/* Hotel Routes */}
             <Route path="/bidding" element={<BiddingManagement />} />
+            <Route path="/bidding/rfp-quote" element={<RFPQuotePage />} />
+            <Route path="/bidding/renewal" element={<RenewalPage />} />
+            <Route path="/bidding/onboarding" element={<OnboardingPage />} />
             <Route path="/templates" element={<TemplateLibrary />} />
             <Route path="/compliance" element={<ComplianceMonitoring />} />
             <Route path="/contracts" element={<ContractsPayment />} />

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +41,7 @@ export function BiddingTaskTable({
   onRenewalAdjust,
   onOnboardingConfirm,
 }: BiddingTaskTableProps) {
+  const navigate = useNavigate();
   const renderTypeCell = (task: BiddingTask) => {
     const config = typeConfig[task.type];
     return (

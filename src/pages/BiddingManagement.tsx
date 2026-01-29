@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
 import { Button } from '@/components/ui/button';
@@ -8,9 +9,6 @@ import { Search, Filter, LayoutGrid, List } from 'lucide-react';
 import { RFPCard } from '@/components/bidding/RFPCard';
 import { RenewalCard } from '@/components/bidding/RenewalCard';
 import { OnboardingCard } from '@/components/bidding/OnboardingCard';
-import { RFPQuoteModal } from '@/components/bidding/RFPQuoteModal';
-import { RenewalModal } from '@/components/bidding/RenewalModal';
-import { OnboardingModal } from '@/components/bidding/OnboardingModal';
 import { BiddingTaskTable } from '@/components/bidding/BiddingTaskTable';
 import type { BiddingTask, RFPTask, RenewalTask, OnboardingTask } from '@/types/bidding';
 
@@ -126,35 +124,23 @@ const mockTasks: BiddingTask[] = [
 ];
 
 export default function BiddingManagement() {
+  const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
-  const [selectedRFP, setSelectedRFP] = useState<RFPTask | null>(null);
-  const [selectedRenewal, setSelectedRenewal] = useState<RenewalTask | null>(null);
-  const [renewalMode, setRenewalMode] = useState<'confirm' | 'adjust'>('confirm');
-  const [selectedOnboarding, setSelectedOnboarding] = useState<OnboardingTask | null>(null);
-  const [rfpModalOpen, setRfpModalOpen] = useState(false);
-  const [renewalModalOpen, setRenewalModalOpen] = useState(false);
-  const [onboardingModalOpen, setOnboardingModalOpen] = useState(false);
 
   const handleRFPQuote = (task: RFPTask) => {
-    setSelectedRFP(task);
-    setRfpModalOpen(true);
+    navigate(`/bidding/rfp-quote?taskId=${task.id}`);
   };
 
   const handleRenewalConfirm = (task: RenewalTask) => {
-    setSelectedRenewal(task);
-    setRenewalMode('confirm');
-    setRenewalModalOpen(true);
+    navigate(`/bidding/renewal?taskId=${task.id}&mode=confirm`);
   };
 
   const handleRenewalAdjust = (task: RenewalTask) => {
-    setSelectedRenewal(task);
-    setRenewalMode('adjust');
-    setRenewalModalOpen(true);
+    navigate(`/bidding/renewal?taskId=${task.id}&mode=adjust`);
   };
 
   const handleOnboardingConfirm = (task: OnboardingTask) => {
-    setSelectedOnboarding(task);
-    setOnboardingModalOpen(true);
+    navigate(`/bidding/onboarding?taskId=${task.id}`);
   };
 
   const renderTaskCard = (task: BiddingTask) => {
@@ -358,24 +344,6 @@ export default function BiddingManagement() {
       </AppLayout>
 
       <RoleSwitcher />
-
-      {/* Modals */}
-      <RFPQuoteModal
-        open={rfpModalOpen}
-        onOpenChange={setRfpModalOpen}
-        task={selectedRFP}
-      />
-      <RenewalModal
-        open={renewalModalOpen}
-        onOpenChange={setRenewalModalOpen}
-        task={selectedRenewal}
-        mode={renewalMode}
-      />
-      <OnboardingModal
-        open={onboardingModalOpen}
-        onOpenChange={setOnboardingModalOpen}
-        task={selectedOnboarding}
-      />
     </>
   );
 }
