@@ -24,31 +24,31 @@ export function ComparisonRow({
 
     const badgeConfig = {
       'date-adjust': {
-        className: 'bg-success/10 text-success border-success/20 text-[10px] px-1.5 py-0.5',
-        icon: <Calendar className="w-2.5 h-2.5" />,
+        className: 'bg-success/10 text-success border-success/20 text-xs px-2 py-1',
+        icon: <Calendar className="w-3 h-3" />,
       },
       'price-increase': {
-        className: 'bg-destructive/10 text-destructive border-destructive/20 text-[10px] px-1.5 py-0.5',
-        icon: <TrendingUp className="w-2.5 h-2.5" />,
+        className: 'bg-destructive/10 text-destructive border-destructive/20 text-xs px-2 py-1',
+        icon: <TrendingUp className="w-3 h-3" />,
       },
       'price-decrease': {
-        className: 'bg-success/10 text-success border-success/20 text-[10px] px-1.5 py-0.5',
-        icon: <TrendingDown className="w-2.5 h-2.5" />,
+        className: 'bg-success/10 text-success border-success/20 text-xs px-2 py-1',
+        icon: <TrendingDown className="w-3 h-3" />,
       },
       'benefit-downgrade': {
-        className: 'bg-warning/10 text-warning border-warning/20 text-[10px] px-1.5 py-0.5',
-        icon: <TrendingDown className="w-2.5 h-2.5" />,
+        className: 'bg-warning/10 text-warning border-warning/20 text-xs px-2 py-1',
+        icon: <TrendingDown className="w-3 h-3" />,
       },
       'benefit-upgrade': {
-        className: 'bg-success/10 text-success border-success/20 text-[10px] px-1.5 py-0.5',
-        icon: <CheckCircle2 className="w-2.5 h-2.5" />,
+        className: 'bg-success/10 text-success border-success/20 text-xs px-2 py-1',
+        icon: <CheckCircle2 className="w-3 h-3" />,
       },
     };
 
     const config = badgeConfig[changeType];
 
     return (
-      <Badge variant="outline" className={cn('gap-0.5 shrink-0 font-normal', config.className)}>
+      <Badge variant="outline" className={cn('gap-1 shrink-0 font-normal', config.className)}>
         {config.icon}
         {changeLabel}
       </Badge>
@@ -89,19 +89,19 @@ export function ComparisonRow({
   };
 
   return (
-    <div className={cn('grid grid-cols-[140px_1fr_1fr_auto] gap-2 py-2.5 border-b border-border/40 items-center', className)}>
-      <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="text-xs text-muted-foreground bg-muted/20 rounded px-2.5 py-1.5">{oldValue}</div>
+    <div className={cn('grid grid-cols-[160px_1fr_1fr_auto] gap-3 py-3.5 border-b border-border/40 items-center', className)}>
+      <div className="text-sm font-medium text-muted-foreground">{label}</div>
+      <div className="text-sm text-muted-foreground bg-muted/20 rounded px-3 py-2.5">{oldValue}</div>
       <div
         className={cn(
-          'text-xs rounded px-2.5 py-1.5 bg-muted/20',
+          'text-sm rounded px-3 py-2.5 bg-muted/20',
           getIndicatorColor(),
           getTextStyles()
         )}
       >
         {newValue}
       </div>
-      <div className="w-24 flex justify-end">
+      <div className="w-28 flex justify-end">
         {getChangeBadge()}
       </div>
     </div>

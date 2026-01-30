@@ -53,29 +53,29 @@ export function QuoteFormStep3({ form, highlighted }: QuoteFormStep3Props) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">房型报价配置</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h3 className="text-base font-semibold text-foreground">房型报价配置</h3>
+          <p className="text-sm text-muted-foreground mt-1">
             {hasSeasons
               ? '已配置旺季，每个房型可设置旺季独立价格'
               : '尚未配置旺季，如需设置旺季价格请返回上一步'}
           </p>
         </div>
-        <Button type="button" variant="outline" onClick={addRoomType} className="gap-1.5">
-          <Plus className="w-4 h-4" />
+        <Button type="button" variant="outline" onClick={addRoomType} className="gap-2 h-10">
+          <Plus className="w-5 h-5" />
           添加房型
         </Button>
       </div>
 
       {/* Room Cards */}
-      <div className="space-y-4">
+      <div className="space-y-5">
         {roomTypes.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg">
-            <p className="text-muted-foreground">暂无房型配置</p>
-            <p className="text-xs text-muted-foreground mt-1">
+          <div className="text-center py-16 border-2 border-dashed rounded-lg">
+            <p className="text-base text-muted-foreground">暂无房型配置</p>
+            <p className="text-sm text-muted-foreground mt-2">
               点击"添加房型"按钮开始配置
             </p>
           </div>

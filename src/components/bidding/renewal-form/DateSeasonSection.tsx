@@ -27,21 +27,21 @@ export function DateSeasonSection({
     data.blackoutDates.old.join(',') !== data.blackoutDates.new.join(',');
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 pb-2 border-b">
-        <Calendar className="w-4 h-4 text-muted-foreground" />
-        <h3 className="font-semibold text-sm">日期与时段</h3>
-        <Badge variant="outline" className="text-xs bg-success/10 text-success border-success/30">
+    <div className="space-y-5">
+      <div className="flex items-center gap-2 pb-3 border-b">
+        <Calendar className="w-5 h-5 text-muted-foreground" />
+        <h3 className="font-semibold text-base">日期与时段</h3>
+        <Badge variant="outline" className="text-sm bg-success/10 text-success border-success/30">
           免审区
         </Badge>
       </div>
 
       {/* Header Row */}
-      <div className="grid grid-cols-[140px_1fr_1fr_auto] gap-2 py-2 text-xs font-medium text-muted-foreground border-b">
+      <div className="grid grid-cols-[160px_1fr_1fr_auto] gap-3 py-3 text-sm font-medium text-muted-foreground border-b">
         <div>字段</div>
         <div>2025 协议条款</div>
         <div>2026 续约条款</div>
-        <div className="w-24 text-right">状态</div>
+        <div className="w-28 text-right">状态</div>
       </div>
 
       {/* Validity Period */}
@@ -59,19 +59,19 @@ export function DateSeasonSection({
           label={season.name}
           oldValue={`${season.old.from} ~ ${season.old.to}`}
           newValue={
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <Input
                 type="date"
                 value={season.new.from}
                 onChange={(e) => onSeasonChange(season.id, 'from', e.target.value)}
-                className="h-6 text-xs w-28 px-2"
+                className="h-9 text-sm w-32 px-2"
               />
-              <span className="text-muted-foreground text-xs">~</span>
+              <span className="text-muted-foreground text-sm">~</span>
               <Input
                 type="date"
                 value={season.new.to}
                 onChange={(e) => onSeasonChange(season.id, 'to', e.target.value)}
-                className="h-6 text-xs w-28 px-2"
+                className="h-9 text-sm w-32 px-2"
               />
             </div>
           }
@@ -84,31 +84,31 @@ export function DateSeasonSection({
       <ComparisonRow
         label="不适用日期"
         oldValue={
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {data.blackoutDates.old.map((date, i) => (
-              <Badge key={i} variant="secondary" className="text-xs">
+              <Badge key={i} variant="secondary" className="text-sm py-1">
                 {date}
               </Badge>
             ))}
           </div>
         }
         newValue={
-          <div className="flex flex-wrap gap-1 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             {data.blackoutDates.new.map((date, i) => (
-              <div key={i} className="inline-flex items-center gap-0.5 bg-muted/30 rounded px-1.5 py-0.5">
+              <div key={i} className="inline-flex items-center gap-1 bg-muted/30 rounded px-2 py-1">
                 <Input
                   value={date}
                   onChange={(e) => onBlackoutChange(i, e.target.value)}
-                  className="h-5 text-xs w-28 px-1.5 border-0 bg-transparent focus-visible:ring-0"
+                  className="h-7 text-sm w-32 px-2 border-0 bg-transparent focus-visible:ring-0"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-4 w-4 hover:bg-destructive/10"
+                  className="h-6 w-6 hover:bg-destructive/10"
                   onClick={() => onBlackoutRemove(i)}
                 >
-                  <X className="w-2.5 h-2.5" />
+                  <X className="w-3.5 h-3.5" />
                 </Button>
               </div>
             ))}
@@ -116,10 +116,10 @@ export function DateSeasonSection({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-5 text-xs px-1.5 text-muted-foreground hover:text-foreground"
+              className="h-7 text-sm px-2 text-muted-foreground hover:text-foreground"
               onClick={onBlackoutAdd}
             >
-              <Plus className="w-3 h-3 mr-0.5" />
+              <Plus className="w-4 h-4 mr-1" />
               添加
             </Button>
           </div>
