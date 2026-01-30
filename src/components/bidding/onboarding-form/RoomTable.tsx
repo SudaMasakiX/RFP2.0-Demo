@@ -18,14 +18,20 @@ interface RoomTableProps {
 
 export function RoomTable({ rooms }: RoomTableProps) {
   return (
-    <div className="space-y-4">
-      <h4 className="text-base font-semibold flex items-center gap-2 text-foreground">
-        <Bed className="w-5 h-5 text-muted-foreground" />
-        核心房型与价格
-        <Badge variant="secondary" className="text-sm h-6 font-medium">
+    <div className="space-y-6">
+      {/* Section Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <Bed className="w-5 h-5 text-muted-foreground" />
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">核心房型与价格</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">房型配置、价格与政策</p>
+          </div>
+        </div>
+        <Badge variant="secondary" className="text-sm h-7 font-medium px-3">
           {rooms.length} 个房型
         </Badge>
-      </h4>
+      </div>
 
       <div className="border rounded-lg overflow-hidden">
         <Table>

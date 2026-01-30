@@ -179,47 +179,20 @@ export default function RFPQuotePage() {
           </Select>
         </div>
 
-        {/* All Form Sections in Single View */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          {/* Section 1: Basics & Promises */}
-          <div className="section-card space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
-                1
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">基础与承诺</h2>
-                <p className="text-xs text-muted-foreground">联系人与服务条款</p>
-              </div>
-            </div>
+        {/* Single Form Container - Best Practice Layout */}
+        <div className="bg-background border border-border rounded-lg">
+          {/* Section 1: 联系人信息 */}
+          <div className="p-6 border-b border-border">
             <QuoteFormStep1 form={form} highlighted={isHighlighted} />
           </div>
 
-          {/* Section 2: Dates & Rules */}
-          <div className="section-card space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
-                2
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">日期与规则</h2>
-                <p className="text-xs text-muted-foreground">不适用日期与旺季</p>
-              </div>
-            </div>
+          {/* Section 2: 日期与规则 */}
+          <div className="p-6 border-b border-border">
             <QuoteFormStep2 form={form} highlighted={isHighlighted} />
           </div>
 
-          {/* Section 3: Room Pricing */}
-          <div className="section-card space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
-                3
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">房型报价</h2>
-                <p className="text-xs text-muted-foreground">价格与政策配置</p>
-              </div>
-            </div>
+          {/* Section 3: 房型报价 */}
+          <div className="p-6">
             <QuoteFormStep3 form={form} highlighted={isHighlighted} />
           </div>
         </div>

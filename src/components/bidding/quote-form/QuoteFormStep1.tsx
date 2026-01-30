@@ -96,7 +96,15 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
+      {/* Section Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-border">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">基础信息与服务承诺</h2>
+          <p className="text-sm text-muted-foreground mt-1">请填写联系人信息、发票政策及结算方式</p>
+        </div>
+      </div>
+
       {/* Contact Information */}
       <div className="space-y-5">
         <div className="flex items-center justify-between">
@@ -113,7 +121,7 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="space-y-2">
             <Label className="flex items-center gap-1.5 text-sm text-foreground font-medium">
               <User className="w-4 h-4 text-muted-foreground" />

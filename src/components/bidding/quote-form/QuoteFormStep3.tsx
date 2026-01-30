@@ -53,15 +53,15 @@ export function QuoteFormStep3({ form, highlighted }: QuoteFormStep3Props) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      {/* Section Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-border">
         <div>
-          <h3 className="text-base font-semibold text-foreground">房型报价配置</h3>
+          <h2 className="text-lg font-semibold text-foreground">房型报价配置</h2>
           <p className="text-sm text-muted-foreground mt-1">
             {hasSeasons
               ? '已配置旺季，每个房型可设置旺季独立价格'
-              : '尚未配置旺季，如需设置旺季价格请返回上一步'}
+              : '尚未配置旺季，如需设置旺季价格请先在上方配置'}
           </p>
         </div>
         <Button type="button" variant="outline" onClick={addRoomType} className="gap-2 h-10">

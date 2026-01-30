@@ -166,19 +166,10 @@ export default function RenewalPage() {
           </div>
         </div>
 
-        {/* Main Content - Two Column Layout */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          {/* Left Column: Dates & Seasons */}
-          <div className="section-card space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
-                1
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">日期与旺季配置</h2>
-                <p className="text-xs text-muted-foreground">调整不适用日期与旺季定义</p>
-              </div>
-            </div>
+        {/* Single Form Container - Best Practice Layout */}
+        <div className="bg-background border border-border rounded-lg">
+          {/* Section 1: 日期与旺季 */}
+          <div className="p-6 border-b border-border">
             <DateSeasonSection
               data={data}
               onSeasonChange={handleSeasonChange}
@@ -188,17 +179,8 @@ export default function RenewalPage() {
             />
           </div>
 
-          {/* Right Column: Price & Benefits */}
-          <div className="section-card space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
-                2
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">价格与权益配置</h2>
-                <p className="text-xs text-muted-foreground">调整房型价格与早餐政策</p>
-              </div>
-            </div>
+          {/* Section 2: 价格与权益 */}
+          <div className="p-6">
             <PriceBenefitSection data={data} onRoomChange={handleRoomChange} />
           </div>
         </div>
