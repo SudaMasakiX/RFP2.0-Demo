@@ -27,10 +27,16 @@ export function DateSeasonSection({
     data.blackoutDates.old.join(',') !== data.blackoutDates.new.join(',');
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-2 pb-3 border-b">
-        <Calendar className="w-5 h-5 text-muted-foreground" />
-        <h3 className="font-semibold text-base">日期与时段</h3>
+    <div className="space-y-6">
+      {/* Section Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <Calendar className="w-5 h-5 text-muted-foreground" />
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">日期与旺季配置</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">调整不适用日期与旺季定义</p>
+          </div>
+        </div>
         <Badge variant="outline" className="text-sm bg-success/10 text-success border-success/30">
           免审区
         </Badge>

@@ -9,10 +9,19 @@ interface HotelInfoSectionProps {
 
 export function HotelInfoSection({ data }: HotelInfoSectionProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Section Header */}
+      <div className="flex items-center gap-3 pb-4 border-b border-border">
+        <Phone className="w-5 h-5 text-muted-foreground" />
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">酒店基础信息</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">联系方式与发票信息</p>
+        </div>
+      </div>
+
       {/* 酒店基础信息 */}
       <div className="space-y-4">
-        <h4 className="text-base font-semibold flex items-center gap-2 text-foreground">
+        <h4 className="text-base font-semibold flex items-center gap-2 text-foreground sr-only">
           <Phone className="w-5 h-5 text-muted-foreground" />
           酒店基础信息
         </h4>

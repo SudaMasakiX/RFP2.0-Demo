@@ -43,10 +43,16 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-2 pb-3 border-b">
-        <DollarSign className="w-5 h-5 text-muted-foreground" />
-        <h3 className="font-semibold text-base">核心权益与价格</h3>
+    <div className="space-y-6">
+      {/* Section Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <DollarSign className="w-5 h-5 text-muted-foreground" />
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">价格与权益配置</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">调整房型价格与早餐政策</p>
+          </div>
+        </div>
         <Badge variant="outline" className="text-sm bg-warning/10 text-warning border-warning/30">
           <AlertTriangle className="w-3.5 h-3.5 mr-1" />
           敏感区

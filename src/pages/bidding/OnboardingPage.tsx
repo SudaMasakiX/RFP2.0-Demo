@@ -107,49 +107,22 @@ export default function OnboardingPage() {
           </p>
         </div>
 
-        {/* Main Content - Three Column Layout */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* Single Form Container - Best Practice Layout */}
+        <div className="bg-background border border-border rounded-lg">
           {/* Section A: 协议期与规则 */}
-          <div className="section-card space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-warning text-warning-foreground flex items-center justify-center text-xs font-semibold">
-                A
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">协议期与规则</h2>
-                <p className="text-xs text-muted-foreground">有效期、旺季与不适用日期</p>
-              </div>
-            </div>
+          <div className="p-6 border-b border-border">
             <ValiditySection data={MOCK_ONBOARDING_DATA} />
           </div>
 
           {/* Section B: 核心房型与价格 */}
-          <div className="section-card space-y-4 xl:col-span-2">
-            <div className="flex items-center gap-2 pb-3 border-b">
-              <div className="w-6 h-6 rounded-full bg-warning text-warning-foreground flex items-center justify-center text-xs font-semibold">
-                B
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold">核心房型与价格</h2>
-                <p className="text-xs text-muted-foreground">房型配置、价格与政策</p>
-              </div>
-            </div>
+          <div className="p-6 border-b border-border">
             <RoomTable rooms={MOCK_ONBOARDING_DATA.roomTypes} />
           </div>
-        </div>
 
-        {/* Section C: 酒店基础信息 */}
-        <div className="section-card space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b">
-            <div className="w-6 h-6 rounded-full bg-warning text-warning-foreground flex items-center justify-center text-xs font-semibold">
-              C
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold">酒店基础信息</h2>
-              <p className="text-xs text-muted-foreground">联系方式与发票信息</p>
-            </div>
+          {/* Section C: 酒店基础信息 */}
+          <div className="p-6">
+            <HotelInfoSection data={MOCK_ONBOARDING_DATA} />
           </div>
-          <HotelInfoSection data={MOCK_ONBOARDING_DATA} />
         </div>
       </div>
 

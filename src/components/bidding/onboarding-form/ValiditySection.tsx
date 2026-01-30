@@ -8,8 +8,17 @@ interface ValiditySectionProps {
 
 export function ValiditySection({ data }: ValiditySectionProps) {
   return (
-    <div className="space-y-4">
-      <h4 className="text-base font-semibold flex items-center gap-2 text-foreground">
+    <div className="space-y-6">
+      {/* Section Header */}
+      <div className="flex items-center gap-3 pb-4 border-b border-border">
+        <Calendar className="w-5 h-5 text-muted-foreground" />
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">协议期与规则</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">有效期、旺季与不适用日期</p>
+        </div>
+      </div>
+      
+      <h4 className="text-base font-semibold flex items-center gap-2 text-foreground sr-only">
         <Calendar className="w-5 h-5 text-muted-foreground" />
         协议期与规则
       </h4>

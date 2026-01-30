@@ -73,7 +73,13 @@ export function QuoteFormStep2({ form, highlighted }: QuoteFormStep2Props) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
+      {/* Section Header */}
+      <div className="pb-4 border-b border-border">
+        <h2 className="text-lg font-semibold text-foreground">日期与规则配置</h2>
+        <p className="text-sm text-muted-foreground mt-1">设置协议价不适用日期及旺季时段</p>
+      </div>
+
       {/* Blackout Dates */}
       <div className="space-y-5">
         <div className="flex items-center gap-2">
