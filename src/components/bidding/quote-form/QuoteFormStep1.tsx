@@ -96,72 +96,72 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Section Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-border">
+      <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>
-          <h2 className="text-lg font-semibold text-foreground">基础信息与服务承诺</h2>
-          <p className="text-sm text-muted-foreground mt-1">请填写联系人信息、发票政策及结算方式</p>
+          <h2 className="text-base font-semibold text-foreground">基础信息与服务承诺</h2>
+          <p className="text-sm text-muted-foreground">请填写联系人信息、发票政策及结算方式</p>
         </div>
       </div>
 
       {/* Contact Information */}
-      <div className="space-y-5">
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">联系人信息</h3>
+          <h3 className="text-sm font-medium text-foreground">联系人信息</h3>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={fillCurrentUser}
-            className="gap-1.5"
+            className="gap-1.5 h-7 text-xs"
           >
-            <UserCheck className="w-4 h-4" />
+            <UserCheck className="w-3.5 h-3.5" />
             导入当前账号
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="space-y-2">
-            <Label className="flex items-center gap-1.5 text-sm text-foreground font-medium">
-              <User className="w-4 h-4 text-muted-foreground" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-1.5">
+            <Label className="flex items-center gap-1 text-sm text-muted-foreground">
+              <User className="w-3.5 h-3.5" />
               联系人姓名
             </Label>
             <Input
               {...form.register('contactName')}
               placeholder="请输入姓名"
-              className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
+              className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
             />
           </div>
-          <div className="space-y-2">
-            <Label className="flex items-center gap-1.5 text-sm text-foreground font-medium">
-              <Phone className="w-4 h-4 text-muted-foreground" />
+          <div className="space-y-1.5">
+            <Label className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Phone className="w-3.5 h-3.5" />
               联系电话
             </Label>
             <Input
               {...form.register('contactPhone')}
               placeholder="请输入电话"
-              className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
+              className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
             />
           </div>
-          <div className="space-y-2">
-            <Label className="flex items-center gap-1.5 text-sm text-foreground font-medium">
-              <Mail className="w-4 h-4 text-muted-foreground" />
+          <div className="space-y-1.5">
+            <Label className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Mail className="w-3.5 h-3.5" />
               电子邮箱
             </Label>
             <Input
               {...form.register('contactEmail')}
               placeholder="请输入邮箱"
-              className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
+              className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
             />
           </div>
         </div>
       </div>
 
       {/* Service Promises */}
-      <div className="space-y-4">
-        <h3 className="text-base font-semibold text-foreground">服务承诺</h3>
-        <div className="grid grid-cols-1 gap-3">
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium text-foreground">服务承诺</h3>
+        <div className="flex flex-wrap gap-2">
           {SERVICE_PROMISE_OPTIONS.map((option) => (
             <ServicePromiseBadge
               key={option.id}
@@ -177,16 +177,16 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
       </div>
 
       {/* Invoice & Check-in Policy */}
-      <div className="space-y-5">
-        <h3 className="text-base font-semibold text-foreground">发票与入离政策</h3>
-        <div className="grid grid-cols-2 gap-5">
-          <div className="space-y-2">
-            <Label className="text-sm text-foreground font-medium">发票类型</Label>
+      <div className="space-y-3">
+        <h3 className="text-sm font-medium text-foreground">发票与入离政策</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-sm text-muted-foreground">发票类型</Label>
             <Select
               value={watch('invoiceType')}
               onValueChange={(v: 'regular' | 'special') => setValue('invoiceType', v)}
             >
-              <SelectTrigger className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
+              <SelectTrigger className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
                 <SelectValue placeholder="选择发票类型" />
               </SelectTrigger>
               <SelectContent>
@@ -197,23 +197,23 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
           </div>
 
           {watch('invoiceType') === 'special' && (
-            <div className="space-y-2">
-              <Label className="text-sm text-foreground font-medium">税点 (%)</Label>
+            <div className="space-y-1.5">
+              <Label className="text-sm text-muted-foreground">税点 (%)</Label>
               <Input
                 {...form.register('taxRate')}
                 placeholder="6"
-                className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
+                className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}
               />
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label className="text-sm text-foreground font-medium">最早入住时间</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm text-muted-foreground">最早入住时间</Label>
             <Select
               value={watch('earliestCheckIn')}
               onValueChange={(v) => setValue('earliestCheckIn', v)}
             >
-              <SelectTrigger className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
+              <SelectTrigger className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
                 <SelectValue placeholder="选择时间" />
               </SelectTrigger>
               <SelectContent>
@@ -225,13 +225,13 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm text-foreground font-medium">最晚退房时间</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm text-muted-foreground">最晚退房时间</Label>
             <Select
               value={watch('latestCheckOut')}
               onValueChange={(v) => setValue('latestCheckOut', v)}
             >
-              <SelectTrigger className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
+              <SelectTrigger className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
                 <SelectValue placeholder="选择时间" />
               </SelectTrigger>
               <SelectContent>
@@ -246,23 +246,23 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
       </div>
 
       {/* 结算与收款信息 */}
-      <div className="space-y-5">
-        <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-          <Wallet className="w-5 h-5" />
+      <div className="space-y-3">
+        <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
+          <Wallet className="w-4 h-4" />
           结算与收款
         </h3>
         
         {/* 结算方式 & 支付方式 */}
-        <div className="grid grid-cols-1 gap-5">
-          <div className="space-y-2">
-            <Label className="text-sm text-foreground font-medium">结算方式</Label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-sm text-muted-foreground">结算方式</Label>
             <Select
               value={watch('payment.settlementMethod')}
               onValueChange={(v: 'per-order' | 'weekly' | 'biweekly' | 'monthly') => 
                 setValue('payment.settlementMethod', v)
               }
             >
-              <SelectTrigger className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
+              <SelectTrigger className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
                 <SelectValue placeholder="选择结算方式" />
               </SelectTrigger>
               <SelectContent>
@@ -273,17 +273,17 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
             </Select>
           </div>
           
-          <div className="space-y-2">
-            <Label className="text-sm text-foreground font-medium">对公支付方式</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm text-muted-foreground">对公支付方式</Label>
             <RadioGroup
               value={paymentMethod}
               onValueChange={(v: 'onsite-corporate' | 'vcc') => handlePaymentMethodChange(v)}
-              className="flex items-center gap-6 h-11"
+              className="flex items-center gap-4 h-9"
             >
               {PAYMENT_METHOD_OPTIONS.map((opt) => (
-                <div key={opt.value} className="flex items-center gap-2">
-                  <RadioGroupItem value={opt.value} id={`payment-${opt.value}`} className="h-5 w-5" />
-                  <Label htmlFor={`payment-${opt.value}`} className="text-base font-normal cursor-pointer">
+                <div key={opt.value} className="flex items-center gap-1.5">
+                  <RadioGroupItem value={opt.value} id={`payment-${opt.value}`} className="h-4 w-4" />
+                  <Label htmlFor={`payment-${opt.value}`} className="text-sm font-normal cursor-pointer">
                     {opt.label}
                   </Label>
                 </div>
@@ -294,34 +294,34 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
 
         {/* 收款信息 - 仅当选择对公付款时显示 */}
         {requiresPayeeInfo && (
-          <div className="p-5 bg-muted/30 rounded-lg border border-border/50 space-y-5">
+          <div className="p-4 bg-muted/30 rounded-md border border-border/50 space-y-3 mt-3">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-semibold text-foreground">收款账户信息</Label>
-              <span className="text-sm text-muted-foreground">选择对公付款时必填</span>
+              <Label className="text-sm font-medium text-foreground">收款账户信息</Label>
+              <span className="text-xs text-muted-foreground">选择对公付款时必填</span>
             </div>
             
             {/* Payee Selector */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-1.5 text-sm text-foreground font-medium">
-                <Building2 className="w-4 h-4 text-muted-foreground" />
+            <div className="space-y-1.5">
+              <Label className="flex items-center gap-1 text-sm text-muted-foreground">
+                <Building2 className="w-3.5 h-3.5" />
                 选择收款主体
               </Label>
               <Select onValueChange={handlePayeeSelect}>
-                <SelectTrigger className={`h-11 text-base ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
+                <SelectTrigger className={`h-9 ${highlighted ? 'animate-pulse ring-2 ring-primary/50' : ''}`}>
                   <SelectValue placeholder="选择已有收款账户或新增..." />
                 </SelectTrigger>
                 <SelectContent>
                   {payeeAccounts.map((account) => (
                     <SelectItem key={account.id} value={account.id}>
                       <div className="flex flex-col">
-                        <span className="text-base">{account.payeeName}</span>
-                        <span className="text-sm text-muted-foreground">{account.bankName}</span>
+                        <span>{account.payeeName}</span>
+                        <span className="text-xs text-muted-foreground">{account.bankName}</span>
                       </div>
                     </SelectItem>
                   ))}
                   <SelectItem value="add-new">
-                    <div className="flex items-center gap-2 text-primary text-base">
-                      <Plus className="w-4 h-4" />
+                    <div className="flex items-center gap-1.5 text-primary">
+                      <Plus className="w-3.5 h-3.5" />
                       新增收款账户
                     </div>
                   </SelectItem>
@@ -331,27 +331,27 @@ export function QuoteFormStep1({ form, highlighted }: QuoteFormStep1Props) {
 
             {/* Display selected payee info */}
             {watch('payment.payeeName') && (
-              <div className="grid grid-cols-1 gap-4 pt-4 border-t border-border/50">
-                <div className="space-y-1.5">
-                  <div className="text-sm text-muted-foreground flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4" />
+              <div className="grid grid-cols-3 gap-4 pt-3 border-t border-border/50">
+                <div className="space-y-1">
+                  <div className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Building2 className="w-3 h-3" />
                     收款主体
                   </div>
-                  <div className="text-base font-medium">{watch('payment.payeeName')}</div>
+                  <div className="text-sm font-medium">{watch('payment.payeeName')}</div>
                 </div>
-                <div className="space-y-1.5">
-                  <div className="text-sm text-muted-foreground flex items-center gap-1.5">
-                    <Landmark className="w-4 h-4" />
+                <div className="space-y-1">
+                  <div className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Landmark className="w-3 h-3" />
                     收款行
                   </div>
-                  <div className="text-base font-medium">{watch('payment.bankName')}</div>
+                  <div className="text-sm font-medium">{watch('payment.bankName')}</div>
                 </div>
-                <div className="space-y-1.5">
-                  <div className="text-sm text-muted-foreground flex items-center gap-1.5">
-                    <CreditCard className="w-4 h-4" />
+                <div className="space-y-1">
+                  <div className="text-xs text-muted-foreground flex items-center gap-1">
+                    <CreditCard className="w-3 h-3" />
                     收款账号
                   </div>
-                  <div className="text-base font-medium font-mono">{watch('payment.bankAccount')}</div>
+                  <div className="text-sm font-medium font-mono">{watch('payment.bankAccount')}</div>
                 </div>
               </div>
             )}
