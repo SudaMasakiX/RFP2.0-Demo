@@ -43,29 +43,29 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 pb-2 border-b">
-        <DollarSign className="w-4 h-4 text-muted-foreground" />
-        <h3 className="font-semibold text-sm">核心权益与价格</h3>
-        <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/30">
-          <AlertTriangle className="w-3 h-3 mr-1" />
+    <div className="space-y-5">
+      <div className="flex items-center gap-2 pb-3 border-b">
+        <DollarSign className="w-5 h-5 text-muted-foreground" />
+        <h3 className="font-semibold text-base">核心权益与价格</h3>
+        <Badge variant="outline" className="text-sm bg-warning/10 text-warning border-warning/30">
+          <AlertTriangle className="w-3.5 h-3.5 mr-1" />
           敏感区
         </Badge>
       </div>
 
       {/* Header Row */}
-      <div className="grid grid-cols-[140px_1fr_1fr_auto] gap-2 py-2 text-xs font-medium text-muted-foreground border-b">
+      <div className="grid grid-cols-[160px_1fr_1fr_auto] gap-3 py-3 text-sm font-medium text-muted-foreground border-b">
         <div>字段</div>
         <div>2025 协议条款</div>
         <div>2026 续约条款</div>
-        <div className="w-24 text-right">状态</div>
+        <div className="w-28 text-right">状态</div>
       </div>
 
       {data.roomTypes.map((room) => (
         <div key={room.id} className="space-y-0">
           {/* Room Header */}
-          <div className="bg-muted/50 rounded-t-lg px-4 py-2 mt-4">
-            <span className="font-medium text-sm">{room.name}</span>
+          <div className="bg-muted/50 rounded-t-lg px-5 py-3 mt-4">
+            <span className="font-semibold text-base">{room.name}</span>
           </div>
 
           <ComparisonRow
@@ -78,7 +78,7 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
                   type="number"
                   value={room.basePrice.new}
                   onChange={(e) => onRoomChange(room.id, 'basePrice', Number(e.target.value))}
-                  className="h-6 text-xs w-16 px-1.5"
+                  className="h-9 text-sm w-20 px-2"
                 />
               </div>
             }
@@ -96,7 +96,7 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
                   type="number"
                   value={room.seasonPrice.new}
                   onChange={(e) => onRoomChange(room.id, 'seasonPrice', Number(e.target.value))}
-                  className="h-6 text-xs w-16 px-1.5"
+                  className="h-9 text-sm w-20 px-2"
                 />
               </div>
             }
@@ -112,7 +112,7 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
                 value={room.breakfast.new}
                 onValueChange={(value) => onRoomChange(room.id, 'breakfast', value)}
               >
-                <SelectTrigger className="h-6 w-16 text-xs px-1.5">
+                <SelectTrigger className="h-9 w-24 text-sm px-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -136,13 +136,12 @@ export function PriceBenefitSection({ data, onRoomChange }: PriceBenefitSectionP
             label="LRA 保证"
             oldValue={room.lra.old ? '✓ 是' : '✗ 否'}
             newValue={
-              <div className="inline-flex items-center gap-1.5">
+              <div className="inline-flex items-center gap-2">
                 <Switch
                   checked={room.lra.new}
                   onCheckedChange={(checked) => onRoomChange(room.id, 'lra', checked)}
-                  className="scale-75"
                 />
-                <span className="text-xs">{room.lra.new ? '是' : '否'}</span>
+                <span className="text-sm">{room.lra.new ? '是' : '否'}</span>
               </div>
             }
             changeType={

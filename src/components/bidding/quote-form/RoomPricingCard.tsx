@@ -43,7 +43,7 @@ export function RoomPricingCard({
   return (
     <div
       className={cn(
-        'border rounded-lg p-4 space-y-4 transition-all duration-300',
+        'border rounded-lg p-5 space-y-5 transition-all duration-300',
         hasConflict
           ? 'border-destructive bg-destructive/5'
           : 'border-border',
@@ -52,22 +52,22 @@ export function RoomPricingCard({
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Bed className="w-5 h-5 text-primary" />
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Bed className="w-6 h-6 text-primary" />
           </div>
-          <div>
+          <div className="space-y-1">
             <Input
               value={room.name}
               onChange={(e) => onUpdate({ name: e.target.value })}
-              className="h-8 text-base font-semibold border-0 p-0 focus-visible:ring-0"
+              className="h-10 text-lg font-semibold border-0 p-0 focus-visible:ring-0"
               placeholder="房型名称"
             />
             <Select
               value={room.physicalRoomType}
               onValueChange={(v) => onUpdate({ physicalRoomType: v })}
             >
-              <SelectTrigger className="h-6 text-xs border-0 p-0 w-auto text-muted-foreground">
+              <SelectTrigger className="h-8 text-sm border-0 p-0 w-auto text-muted-foreground">
                 <SelectValue placeholder="绑定物理房型" />
               </SelectTrigger>
               <SelectContent>
@@ -79,10 +79,10 @@ export function RoomPricingCard({
             </Select>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {hasConflict && (
-            <Badge variant="destructive" className="gap-1">
-              <AlertTriangle className="w-3 h-3" />
+            <Badge variant="destructive" className="gap-1.5 text-sm py-1">
+              <AlertTriangle className="w-4 h-4" />
               不达标
             </Badge>
           )}
@@ -90,26 +90,26 @@ export function RoomPricingCard({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+            className="h-10 w-10 text-muted-foreground hover:text-destructive"
             onClick={onRemove}
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-5 h-5" />
           </Button>
         </div>
       </div>
 
       {/* Pricing Matrix */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {/* Base Price Row */}
-        <div className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
-          <Label className="w-24 text-sm font-medium">基础协议价</Label>
+        <div className="flex items-center gap-5 p-4 bg-muted/30 rounded-lg">
+          <Label className="w-28 text-sm font-semibold">基础协议价</Label>
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">¥</span>
+            <span className="text-muted-foreground text-base">¥</span>
             <Input
               type="number"
               value={room.basePrice}
               onChange={(e) => onUpdate({ basePrice: e.target.value })}
-              className="w-24 h-8"
+              className="w-28 h-11 text-base"
               placeholder="500"
             />
           </div>
@@ -117,7 +117,7 @@ export function RoomPricingCard({
             value={room.baseBreakfast}
             onValueChange={(v: 'none' | 'single' | 'double') => onUpdate({ baseBreakfast: v })}
           >
-            <SelectTrigger className="w-24 h-8">
+            <SelectTrigger className="w-28 h-11 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -130,17 +130,17 @@ export function RoomPricingCard({
 
         {/* Season Price Row (only show if seasons exist) */}
         {hasSeasons && (
-          <div className="flex items-center gap-4 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-900">
-            <Label className="w-24 text-sm font-medium text-amber-700 dark:text-amber-400">
+          <div className="flex items-center gap-5 p-4 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-900">
+            <Label className="w-28 text-sm font-semibold text-amber-700 dark:text-amber-400">
               旺季价格
             </Label>
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">¥</span>
+              <span className="text-muted-foreground text-base">¥</span>
               <Input
                 type="number"
                 value={room.seasonPrice}
                 onChange={(e) => onUpdate({ seasonPrice: e.target.value })}
-                className="w-24 h-8"
+                className="w-28 h-11 text-base"
                 placeholder="680"
               />
             </div>
@@ -150,7 +150,7 @@ export function RoomPricingCard({
                 onUpdate({ seasonBreakfast: v })
               }
             >
-              <SelectTrigger className="w-24 h-8">
+              <SelectTrigger className="w-28 h-11 text-base">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -164,27 +164,28 @@ export function RoomPricingCard({
       </div>
 
       {/* Toggles & Policies */}
-      <div className="flex flex-wrap items-center gap-6 pt-2 border-t">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-8 pt-4 border-t">
+        <div className="flex items-center gap-4">
           <Switch
             checked={room.lraEnabled}
             onCheckedChange={(checked) => onUpdate({ lraEnabled: checked })}
+            className="scale-110"
           />
-          <Label className="text-sm cursor-pointer">LRA 承诺</Label>
+          <Label className="text-base cursor-pointer">LRA 承诺</Label>
           {room.lraEnabled && (
-            <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+            <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-sm py-1">
               最后一间房保证
             </Badge>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Label className="text-sm text-muted-foreground">退改政策</Label>
           <Select
             value={room.cancellationPolicy}
             onValueChange={(v) => onUpdate({ cancellationPolicy: v })}
           >
-            <SelectTrigger className="w-48 h-8">
+            <SelectTrigger className="w-56 h-11 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

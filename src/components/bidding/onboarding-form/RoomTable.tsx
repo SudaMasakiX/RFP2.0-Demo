@@ -18,11 +18,11 @@ interface RoomTableProps {
 
 export function RoomTable({ rooms }: RoomTableProps) {
   return (
-    <div className="space-y-3">
-      <h4 className="text-sm font-medium flex items-center gap-2 text-foreground">
-        <Bed className="w-4 h-4 text-muted-foreground" />
+    <div className="space-y-4">
+      <h4 className="text-base font-semibold flex items-center gap-2 text-foreground">
+        <Bed className="w-5 h-5 text-muted-foreground" />
         核心房型与价格
-        <Badge variant="secondary" className="text-[10px] h-4 font-normal">
+        <Badge variant="secondary" className="text-sm h-6 font-medium">
           {rooms.length} 个房型
         </Badge>
       </h4>
@@ -31,77 +31,77 @@ export function RoomTable({ rooms }: RoomTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/30 hover:bg-muted/30">
-              <TableHead className="text-xs font-medium w-[140px]">房型名称</TableHead>
-              <TableHead className="text-xs font-medium w-[100px]">床型</TableHead>
-              <TableHead className="text-xs font-medium w-[60px] text-center">早餐</TableHead>
-              <TableHead className="text-xs font-medium w-[80px]">宽带</TableHead>
-              <TableHead className="text-xs font-medium w-[120px]">退改政策</TableHead>
-              <TableHead className="text-xs font-medium w-[90px] text-right">协议价</TableHead>
-              <TableHead className="text-xs font-medium w-[90px] text-right">旺季价</TableHead>
-              <TableHead className="text-xs font-medium w-[60px] text-center">LRA</TableHead>
+              <TableHead className="text-sm font-semibold w-[160px]">房型名称</TableHead>
+              <TableHead className="text-sm font-semibold w-[120px]">床型</TableHead>
+              <TableHead className="text-sm font-semibold w-[80px] text-center">早餐</TableHead>
+              <TableHead className="text-sm font-semibold w-[100px]">宽带</TableHead>
+              <TableHead className="text-sm font-semibold w-[140px]">退改政策</TableHead>
+              <TableHead className="text-sm font-semibold w-[100px] text-right">协议价</TableHead>
+              <TableHead className="text-sm font-semibold w-[100px] text-right">旺季价</TableHead>
+              <TableHead className="text-sm font-semibold w-[70px] text-center">LRA</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rooms.map((room) => (
               <TableRow key={room.id} className="hover:bg-muted/20">
-                <TableCell className="font-medium text-sm py-3">{room.name}</TableCell>
-                <TableCell className="text-sm text-muted-foreground py-3">{room.bedType}</TableCell>
-                <TableCell className="py-3 text-center">
+                <TableCell className="font-semibold text-base py-4">{room.name}</TableCell>
+                <TableCell className="text-base text-muted-foreground py-4">{room.bedType}</TableCell>
+                <TableCell className="py-4 text-center">
                   <Badge
                     variant="outline"
                     className={cn(
-                      'text-[10px] h-5 font-normal',
+                      'text-sm h-7 font-medium',
                       room.breakfast === 'double' && 'bg-green-50 text-green-700 border-green-200',
                       room.breakfast === 'single' && 'bg-amber-50 text-amber-700 border-amber-200',
                       room.breakfast === 'none' && 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <Coffee className="w-3 h-3 mr-0.5" />
+                    <Coffee className="w-3.5 h-3.5 mr-1" />
                     {BREAKFAST_LABELS[room.breakfast]}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground py-3">
-                  <span className="flex items-center gap-1">
-                    <Wifi className="w-3 h-3" />
+                <TableCell className="text-sm text-muted-foreground py-4">
+                  <span className="flex items-center gap-1.5">
+                    <Wifi className="w-4 h-4" />
                     {room.wifi}
                   </span>
                 </TableCell>
-                <TableCell className="py-3">
+                <TableCell className="py-4">
                   <span
                     className={cn(
-                      'text-xs',
+                      'text-sm',
                       room.cancelPolicy === '不可取消'
-                        ? 'text-destructive font-medium'
+                        ? 'text-destructive font-semibold'
                         : 'text-muted-foreground'
                     )}
                   >
                     {room.cancelPolicy}
                   </span>
                 </TableCell>
-                <TableCell className="text-right py-3">
-                  <span className="text-sm font-semibold text-foreground">¥{room.basePrice}</span>
+                <TableCell className="text-right py-4">
+                  <span className="text-base font-bold text-foreground">¥{room.basePrice}</span>
                 </TableCell>
-                <TableCell className="text-right py-3">
+                <TableCell className="text-right py-4">
                   {room.seasonPrice ? (
-                    <span className="text-sm font-semibold text-amber-600">¥{room.seasonPrice}</span>
+                    <span className="text-base font-bold text-amber-600">¥{room.seasonPrice}</span>
                   ) : (
-                    <span className="text-xs text-muted-foreground">--</span>
+                    <span className="text-sm text-muted-foreground">--</span>
                   )}
                 </TableCell>
-                <TableCell className="text-center py-3">
+                <TableCell className="text-center py-4">
                   {room.lra ? (
                     <Badge
                       variant="outline"
-                      className="bg-green-50 text-green-600 border-green-200 text-[10px] h-5"
+                      className="bg-green-50 text-green-600 border-green-200 text-sm h-7"
                     >
-                      <Check className="w-3 h-3" />
+                      <Check className="w-4 h-4" />
                     </Badge>
                   ) : (
                     <Badge
                       variant="outline"
-                      className="bg-muted text-muted-foreground border-border text-[10px] h-5"
+                      className="bg-muted text-muted-foreground border-border text-sm h-7"
                     >
-                      <X className="w-3 h-3" />
+                      <X className="w-4 h-4" />
                     </Badge>
                   )}
                 </TableCell>
