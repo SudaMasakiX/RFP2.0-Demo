@@ -48,15 +48,15 @@ const iconMap: Record<string, React.ReactNode> = {
 const tmcNavItems: NavItem[] = [
   { id: 'dashboard', label: '运营工作台', icon: 'dashboard', href: '/' },
   { id: 'projects', label: '项目中心', icon: 'projects', href: '/projects', badge: 12 },
-  { id: 'brain', label: 'AI推荐引擎', icon: 'brain', href: '/ai-brain' },
-  { id: 'robot', label: '机器人控制台', icon: 'robot', href: '/robot' },
-  { id: 'supply', label: '供应链管理', icon: 'supply', href: '/supply-chain' },
+  { id: 'suppliers', label: '供应商管理', icon: 'building', href: '/suppliers' },
   { id: 'clients', label: '客户管理', icon: 'clients', href: '/clients' },
+  { id: 'outbound', label: '外呼管理', icon: 'notification', href: '/outbound' },
   { id: 'settings', label: '系统设置', icon: 'settings', href: '/settings' },
 ];
 
 const hotelNavItems: NavItem[] = [
   { id: 'dashboard', label: '商机中心', icon: 'dashboard', href: '/' },
+  { id: 'onboarding', label: '入驻管理', icon: 'building', href: '/onboarding-setup' },
   { id: 'quote', label: '报价管理', icon: 'quote', href: '/bidding', badge: 5 },
   { id: 'template', label: '模版库', icon: 'template', href: '/templates' },
   { id: 'compliance', label: '履约监控', icon: 'compliance', href: '/compliance' },
@@ -66,10 +66,11 @@ const hotelNavItems: NavItem[] = [
 
 const enterpriseNavItems: NavItem[] = [
   { id: 'dashboard', label: '工作台', icon: 'dashboard', href: '/' },
+  { id: 'projects', label: '项目管理', icon: 'projects', href: '/projects' },
   { id: 'recommend', label: '签约酒店推荐', icon: 'map', href: '/recommendations' },
   { id: 'signing', label: '签约管理', icon: 'sign', href: '/signing', badge: 3 },
   { id: 'contract', label: '合同管理', icon: 'contract', href: '/contracts' },
-  { id: 'monitor', label: '监控中心', icon: 'analytics', href: '/monitoring' },
+  { id: 'monitor', label: '履约监控', icon: 'analytics', href: '/monitoring' },
   { id: 'org', label: '机构管理', icon: 'building', href: '/organization' },
 ];
 
