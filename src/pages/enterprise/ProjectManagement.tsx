@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { CreateProjectWizard } from '@/components/enterprise/CreateProjectWizard';
 import { 
   Plus, 
   Search, 
@@ -61,6 +63,8 @@ const typeLabels: Record<string, { label: string; color: string }> = {
 };
 
 export default function ProjectManagement() {
+  const [wizardOpen, setWizardOpen] = useState(false);
+
   return (
     <>
       <AppLayout>
@@ -70,7 +74,7 @@ export default function ProjectManagement() {
               <h1 className="text-2xl font-bold">项目管理</h1>
               <p className="text-muted-foreground">创建和管理协议签约项目</p>
             </div>
-            <Button>
+            <Button onClick={() => setWizardOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />
               新建项目
             </Button>
@@ -224,6 +228,7 @@ export default function ProjectManagement() {
           </Tabs>
         </div>
       </AppLayout>
+      <CreateProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} />
       <RoleSwitcher />
     </>
   );
