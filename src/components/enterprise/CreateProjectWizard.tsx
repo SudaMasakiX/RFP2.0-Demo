@@ -23,20 +23,24 @@ const steps = [
 export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
-    // Step 1
+    // Step 1: Project Basics
     projectName: '',
     year: '2026',
     projectType: 'new',
     description: '',
-    // Step 2
-    template: 'recommended',
-    weightStrategy: 'balanced',
-    selectedRedlines: ['lra', 'price_cap'],
-    // Step 3
-    hotelSource: 'poi',
-    radius: '3',
-    inviteDeadline: '',
-    quoteDeadline: '',
+    // Step 2: Template Selection
+    template: 'quick',
+    // Step 3: Rules & Evaluation
+    redlineBreakfast: true,
+    redlineLRA: true,
+    redlineNoDeposit: false,
+    weightPrice: 40,
+    weightService: 30,
+    weightFacility: 30,
+    requireApproval: false,
+    allowNegotiation: true,
+    // Step 4: Hotel Scope
+    hotelSources: ['poi'],
   });
 
   const updateFormData = (field: string, value: any) => {
@@ -62,9 +66,11 @@ export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardP
       case 1:
         return formData.projectName.trim().length > 0;
       case 2:
-        return formData.template && formData.weightStrategy;
+        return !!formData.template;
       case 3:
-        return formData.hotelSource;
+        return true;
+      case 4:
+        return formData.hotelSources.length > 0;
       default:
         return true;
     }
@@ -125,7 +131,7 @@ export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardP
             <WizardStep3 formData={formData} updateFormData={updateFormData} />
           )}
           {currentStep === 4 && (
-            <WizardStep4 formData={formData} />
+            <WizardStep4 formData={formData} updateFormData={updateFormData} />
           )}
         </div>
 
