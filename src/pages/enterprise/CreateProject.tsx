@@ -10,30 +10,34 @@ import { WizardStep3 } from '@/components/enterprise/wizard/WizardStep3';
 import { WizardStep4 } from '@/components/enterprise/wizard/WizardStep4';
 
 const steps = [
-  { id: 1, title: '项目基础信息', subtitle: '项目是什么' },
-  { id: 2, title: '规则与评标方式', subtitle: '怎么选酒店' },
-  { id: 3, title: '酒店范围与批次', subtitle: '找谁来参与' },
-  { id: 4, title: '确认与启动', subtitle: '让项目跑起来' },
+  { id: 1, title: '项目基础信息', subtitle: '立项起点' },
+  { id: 2, title: '报价模板选择', subtitle: 'RFP问卷定义' },
+  { id: 3, title: '规则与评标要点', subtitle: '企业决策层' },
+  { id: 4, title: '酒店范围与创建', subtitle: '完成立项' },
 ];
 
 export default function CreateProject() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
-    // Step 1
+    // Step 1: Project Basics
     projectName: '',
     year: '2026',
     projectType: 'new',
     description: '',
-    // Step 2
-    template: 'recommended',
-    weightStrategy: 'balanced',
-    selectedRedlines: ['lra', 'price_cap'],
-    // Step 3
-    hotelSource: 'poi',
-    radius: '3',
-    inviteDeadline: '',
-    quoteDeadline: '',
+    // Step 2: Template Selection
+    template: 'quick',
+    // Step 3: Rules & Evaluation
+    redlineBreakfast: true,
+    redlineLRA: true,
+    redlineNoDeposit: false,
+    weightPrice: 40,
+    weightService: 30,
+    weightFacility: 30,
+    requireApproval: false,
+    allowNegotiation: true,
+    // Step 4: Hotel Scope
+    hotelSources: ['poi'],
   });
 
   const updateFormData = (field: string, value: any) => {
@@ -62,9 +66,12 @@ export default function CreateProject() {
       case 1:
         return formData.projectName.trim().length > 0;
       case 2:
-        return formData.template && formData.weightStrategy;
+        return !!formData.template;
       case 3:
-        return formData.hotelSource;
+        // At least one redline selected is optional, weights just need to be set
+        return true;
+      case 4:
+        return formData.hotelSources.length > 0;
       default:
         return true;
     }
@@ -77,7 +84,7 @@ export default function CreateProject() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">新建签约项目</h1>
-            <p className="text-muted-foreground">按步骤完成项目立项配置</p>
+            <p className="text-muted-foreground">3分钟完成立项，后续所有规则、模板、报价都将绑定在这个项目下</p>
           </div>
           <Button variant="ghost" size="icon" onClick={handleCancel}>
             <X className="w-5 h-5" />
@@ -131,7 +138,7 @@ export default function CreateProject() {
             <WizardStep3 formData={formData} updateFormData={updateFormData} />
           )}
           {currentStep === 4 && (
-            <WizardStep4 formData={formData} />
+            <WizardStep4 formData={formData} updateFormData={updateFormData} />
           )}
         </div>
 
@@ -161,9 +168,13 @@ export default function CreateProject() {
                 <ChevronRight className="w-4 h-4" />
               </Button>
             ) : (
-              <Button onClick={handleSubmit} className="gap-2 bg-primary hover:bg-primary/90">
+              <Button 
+                onClick={handleSubmit} 
+                disabled={!canProceed()}
+                className="gap-2 bg-primary hover:bg-primary/90"
+              >
                 <Rocket className="w-4 h-4" />
-                确认并启动项目
+                创建项目
               </Button>
             )}
           </div>

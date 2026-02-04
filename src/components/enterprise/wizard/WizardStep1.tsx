@@ -26,9 +26,9 @@ export function WizardStep1({ formData, updateFormData }: WizardStep1Props) {
       <div className="flex items-start gap-3 p-4 bg-primary/5 border border-primary/20 rounded-lg">
         <Info className="w-5 h-5 text-primary mt-0.5 shrink-0" />
         <div>
-          <p className="font-medium text-primary">这一步只是在创建项目，不会触达酒店</p>
+          <p className="font-medium text-primary">后续所有规则、模板、报价都将绑定在这个项目下</p>
           <p className="text-sm text-muted-foreground mt-1">
-            完成基础信息后，您可以继续配置规则和酒店范围
+            填完即可进入下一步，不做复杂校验
           </p>
         </div>
       </div>
