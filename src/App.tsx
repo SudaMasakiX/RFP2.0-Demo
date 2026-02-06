@@ -30,6 +30,7 @@ import OnboardingPage from "./pages/bidding/OnboardingPage";
 import EnterpriseDashboard from "./pages/enterprise/Dashboard";
 import EnterpriseProjectManagement from "./pages/enterprise/ProjectManagement";
 import EnterpriseCreateProject from "./pages/enterprise/CreateProject";
+import EnterpriseProjectDetail from "./pages/enterprise/ProjectDetail";
 import HotelRecommendation from "./pages/enterprise/HotelRecommendation";
 import EnterpriseContractManagement from "./pages/enterprise/ContractManagement";
 import EnterpriseComplianceMonitoring from "./pages/enterprise/ComplianceMonitoring";
@@ -69,6 +70,7 @@ const App = () => (
             <Route path="/enterprise" element={<EnterpriseDashboard />} />
             <Route path="/enterprise/projects" element={<EnterpriseProjectManagement />} />
             <Route path="/enterprise/projects/create" element={<EnterpriseCreateProject />} />
+            <Route path="/enterprise/projects/:id" element={<EnterpriseProjectDetail />} />
             <Route path="/recommendations" element={<HotelRecommendation />} />
             <Route path="/signing" element={<SigningManagement />} />
             <Route path="/enterprise/contracts" element={<EnterpriseContractManagement />} />
