@@ -17,7 +17,8 @@ import {
   Clock,
   CheckCircle2,
   FileText,
-  RefreshCw
+  RefreshCw,
+  Plus
 } from 'lucide-react';
 import { AdmissionStatsCards } from '@/components/enterprise/admission/AdmissionStatsCards';
 import { HotelAdmissionTable } from '@/components/enterprise/admission/HotelAdmissionTable';
@@ -26,7 +27,10 @@ import { CompletionProgressPanel } from '@/components/enterprise/admission/Compl
 import { PassthroughConfirmDialog } from '@/components/enterprise/admission/PassthroughConfirmDialog';
 import { RejectionDialog } from '@/components/enterprise/admission/RejectionDialog';
 import { SpecialApprovalDialog } from '@/components/enterprise/admission/SpecialApprovalDialog';
+import { BatchListPanel } from '@/components/enterprise/batch/BatchListPanel';
+import { CreateBatchWizard } from '@/components/enterprise/batch/CreateBatchWizard';
 import { HotelAdmission, AdmissionStats, CompletionTask } from '@/types/admission';
+import { ProjectBatch } from '@/types/batch';
 import { toast } from 'sonner';
 
 // Mock data
@@ -218,13 +222,58 @@ const mockCompletionTasks: CompletionTask[] = [
 const projectInfo = {
   id: 'PRJ-2026-001',
   name: '2026年度酒店协议新签项目',
-  type: 'new',
+  type: 'new' as const,
   year: 2026,
   status: 'admission',
   owner: '张三',
   createdAt: '2025-01-15',
   deadline: '2025-12-31',
 };
+
+const mockBatches: ProjectBatch[] = [
+  {
+    id: 'b1',
+    projectId: 'PRJ-2026-001',
+    batchNumber: 'BATCH-2026-R01',
+    type: 'renewal',
+    track: 'standard',
+    status: 'in-progress',
+    name: '2026年Q1续约批次',
+    hotelCount: 45,
+    quickTrackCount: 18,
+    standardTrackCount: 27,
+    frozenAt: '2025-02-01',
+    listVersion: 'v1.2',
+    previousAgreementVersion: 'AGR-2025',
+    managerName: '李四',
+    milestones: [
+      { id: 'm1', name: '触达截止', type: 'reach-out', deadline: '2025-02-15', status: 'in-progress' },
+      { id: 'm2', name: '变更提交', type: 'change-submit', deadline: '2025-02-28', status: 'pending' },
+    ],
+    createdAt: '2025-02-01',
+    updatedAt: '2025-02-05',
+  },
+  {
+    id: 'b2',
+    projectId: 'PRJ-2026-001',
+    batchNumber: 'BATCH-2026-M01',
+    type: 'managed',
+    track: 'standard',
+    status: 'pending-validation',
+    name: '托管酒店上架批次',
+    hotelCount: 23,
+    quickTrackCount: 15,
+    standardTrackCount: 8,
+    listVersion: 'v1.0',
+    importFileVersion: 'v1.0',
+    cleaningVersion: 'v1.0',
+    milestones: [
+      { id: 'm3', name: '资料补齐截止', type: 'data-completion', deadline: '2025-02-20', status: 'pending' },
+    ],
+    createdAt: '2025-02-03',
+    updatedAt: '2025-02-03',
+  },
+];
 
 export default function ProjectDetail() {
   const navigate = useNavigate();
@@ -238,6 +287,8 @@ export default function ProjectDetail() {
   const [passthroughDialogOpen, setPassthroughDialogOpen] = useState(false);
   const [rejectionDialogOpen, setRejectionDialogOpen] = useState(false);
   const [approvalDialogOpen, setApprovalDialogOpen] = useState(false);
+  const [createBatchOpen, setCreateBatchOpen] = useState(false);
+  const [batches, setBatches] = useState<ProjectBatch[]>(mockBatches);
 
   const stats: AdmissionStats = useMemo(() => ({
     total: hotels.length,
@@ -386,10 +437,11 @@ export default function ProjectDetail() {
           <div className="grid grid-cols-12 gap-6">
             {/* Main Content */}
             <div className="col-span-9 space-y-4">
-              <Tabs defaultValue="list" className="space-y-4">
+              <Tabs defaultValue="admission" className="space-y-4">
                 <div className="flex items-center justify-between">
                   <TabsList>
-                    <TabsTrigger value="list">酒店清单</TabsTrigger>
+                    <TabsTrigger value="admission">准入判定</TabsTrigger>
+                    <TabsTrigger value="batches">批次管理</TabsTrigger>
                     <TabsTrigger value="timeline">处理时间线</TabsTrigger>
                   </TabsList>
                   <div className="flex items-center gap-2">
@@ -405,15 +457,27 @@ export default function ProjectDetail() {
                     <Button variant="outline" size="icon">
                       <Filter className="w-4 h-4" />
                     </Button>
+                    <Button onClick={() => setCreateBatchOpen(true)} className="gap-1">
+                      <Plus className="w-4 h-4" />
+                      新建批次
+                    </Button>
                   </div>
                 </div>
 
-                <TabsContent value="list">
+                <TabsContent value="admission">
                   <HotelAdmissionTable 
                     hotels={filteredHotels}
                     selectedIds={selectedIds}
                     onSelectionChange={setSelectedIds}
                     onViewDetail={(hotel) => toast.info(`查看 ${hotel.hotelName} 详情`)}
+                  />
+                </TabsContent>
+
+                <TabsContent value="batches">
+                  <BatchListPanel 
+                    batches={batches}
+                    onViewBatch={(batch) => toast.info(`查看批次 ${batch.name}`)}
+                    onCreateBatch={() => setCreateBatchOpen(true)}
                   />
                 </TabsContent>
 
@@ -506,6 +570,13 @@ export default function ProjectDetail() {
           onOpenChange={setApprovalDialogOpen}
           hotels={selectedHotels.filter(h => h.status === 'blocked' || h.status === 'risk')}
           onConfirm={handleConfirmApproval}
+        />
+
+        <CreateBatchWizard 
+          open={createBatchOpen}
+          onOpenChange={setCreateBatchOpen}
+          projectId={projectInfo.id}
+          projectType={projectInfo.type}
         />
       </AppLayout>
       <RoleSwitcher />
