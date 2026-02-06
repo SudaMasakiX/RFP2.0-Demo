@@ -190,7 +190,11 @@ export default function ProjectManagement() {
                         <div className="flex items-center gap-3">
                           <Progress value={project.progress} className="flex-1 h-2" />
                           <span className="text-sm font-medium w-12">{project.progress}%</span>
-                          <Button variant="ghost" size="sm">
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => navigate(`/enterprise/projects/${project.id}`)}
+                          >
                             进入项目 <ArrowRight className="w-4 h-4 ml-1" />
                           </Button>
                         </div>
