@@ -35,6 +35,7 @@ import HotelRecommendation from "./pages/enterprise/HotelRecommendation";
 import EnterpriseContractManagement from "./pages/enterprise/ContractManagement";
 import EnterpriseComplianceMonitoring from "./pages/enterprise/ComplianceMonitoring";
 import OrganizationManagement from "./pages/enterprise/OrganizationManagement";
+import AgreementHotels from "./pages/enterprise/AgreementHotels";
 
 const queryClient = new QueryClient();
 
@@ -71,6 +72,7 @@ const App = () => (
             <Route path="/enterprise/projects" element={<EnterpriseProjectManagement />} />
             <Route path="/enterprise/projects/create" element={<EnterpriseCreateProject />} />
             <Route path="/enterprise/projects/:id" element={<EnterpriseProjectDetail />} />
+            <Route path="/enterprise/agreement-hotels" element={<AgreementHotels />} />
             <Route path="/recommendations" element={<HotelRecommendation />} />
             <Route path="/signing" element={<SigningManagement />} />
             <Route path="/enterprise/contracts" element={<EnterpriseContractManagement />} />
