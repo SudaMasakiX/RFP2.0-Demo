@@ -10,6 +10,8 @@ export interface HotelAdmission {
   district: string;
   starRating: number;
   roomCount: number;
+  latitude?: number;
+  longitude?: number;
   status: AdmissionStatus;
   riskTags?: string[];
   blockReason?: string;

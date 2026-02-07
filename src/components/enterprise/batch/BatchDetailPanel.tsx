@@ -27,6 +27,8 @@ import { CompletionProgressPanel } from '@/components/enterprise/admission/Compl
 import { PassthroughConfirmDialog } from '@/components/enterprise/admission/PassthroughConfirmDialog';
 import { RejectionDialog } from '@/components/enterprise/admission/RejectionDialog';
 import { SpecialApprovalDialog } from '@/components/enterprise/admission/SpecialApprovalDialog';
+import { HotelMapView } from '@/components/shared/HotelMapView';
+import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -45,6 +47,8 @@ const mockBatchHotels: HotelAdmission[] = [
     district: '朝阳区',
     starRating: 5,
     roomCount: 320,
+    latitude: 39.9087,
+    longitude: 116.4605,
     status: 'passed',
     signingEntity: '北京万豪酒店管理有限公司',
     signingEntityConfirmed: true,
@@ -63,6 +67,8 @@ const mockBatchHotels: HotelAdmission[] = [
     district: '浦东新区',
     starRating: 5,
     roomCount: 285,
+    latitude: 31.2361,
+    longitude: 121.5070,
     status: 'risk',
     riskTags: ['去年投诉2次', '价格偏高'],
     signingEntity: '上海丽思卡尔顿酒店有限公司',
@@ -82,6 +88,8 @@ const mockBatchHotels: HotelAdmission[] = [
     district: '福田区',
     starRating: 5,
     roomCount: 250,
+    latitude: 22.5350,
+    longitude: 114.0555,
     status: 'blocked',
     blockReason: '黑名单酒店',
     signingEntity: '深圳希尔顿酒店管理有限公司',
@@ -100,6 +108,8 @@ const mockBatchHotels: HotelAdmission[] = [
     district: '天河区',
     starRating: 4,
     roomCount: 180,
+    latitude: 23.1291,
+    longitude: 113.2644,
     status: 'pending',
     pendingItems: ['签署主体', '联系人'],
     signingEntityConfirmed: false,
@@ -154,6 +164,7 @@ export function BatchDetailPanel({ batch, onBack }: BatchDetailPanelProps) {
   const [passthroughDialogOpen, setPassthroughDialogOpen] = useState(false);
   const [rejectionDialogOpen, setRejectionDialogOpen] = useState(false);
   const [approvalDialogOpen, setApprovalDialogOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
 
   const stats: AdmissionStats = useMemo(() => ({
     total: hotels.length,
@@ -341,6 +352,7 @@ export function BatchDetailPanel({ batch, onBack }: BatchDetailPanelProps) {
                 <TabsTrigger value="timeline">处理时间线</TabsTrigger>
               </TabsList>
               <div className="flex items-center gap-2">
+                <ViewModeToggle mode={viewMode} onModeChange={setViewMode} />
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input 
@@ -357,12 +369,20 @@ export function BatchDetailPanel({ batch, onBack }: BatchDetailPanelProps) {
             </div>
 
             <TabsContent value="admission">
-              <HotelAdmissionTable 
-                hotels={filteredHotels}
-                selectedIds={selectedIds}
-                onSelectionChange={setSelectedIds}
-                onViewDetail={(hotel) => toast.info(`查看 ${hotel.hotelName} 详情`)}
-              />
+              {viewMode === 'list' ? (
+                <HotelAdmissionTable 
+                  hotels={filteredHotels}
+                  selectedIds={selectedIds}
+                  onSelectionChange={setSelectedIds}
+                  onViewDetail={(hotel) => toast.info(`查看 ${hotel.hotelName} 详情`)}
+                />
+              ) : (
+                <HotelMapView
+                  hotels={filteredHotels}
+                  selectedHotelId={selectedIds[0] || null}
+                  onSelectHotel={(hotel) => toast.info(`查看 ${hotel.hotelName} 详情`)}
+                />
+              )}
             </TabsContent>
 
             <TabsContent value="milestones">
