@@ -22,8 +22,12 @@
   <body>
     <div id="root"></div>
     <!-- 高德地图 AMap Web JS API 2.0 -->
-    <!-- 请替换 key 为你在 https://lbs.amap.com/ 申请的 Key -->
-    <script src="https://webapi.amap.com/maps?v=2.0&key=52f88c03b24ef37b9042c951c862a831&plugin=AMap.Scale,AMap.ToolBar"></script>
+    <script>
+      window._AMapSecurityConfig = {
+        securityJsCode: 'dc33a81245bd7a3cfad228990f456098',
+      };
+    </script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=c02717f82d1c86a3497de0264b82977a&plugin=AMap.Scale,AMap.ToolBar"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
