@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
-import { MAPBOX_ACCESS_TOKEN, MAP_STYLE, DEFAULT_CENTER, DEFAULT_ZOOM } from '@/config/mapbox';
+import { DEFAULT_CENTER, DEFAULT_ZOOM } from '@/config/amap';
 import { Badge } from '@/components/ui/badge';
-import { Building2, Star, MapPin, Phone, X } from 'lucide-react';
+import { Building2, Star, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface MapHotel {
@@ -91,34 +89,46 @@ function HotelListCard({ hotel, isSelected, onClick }: {
   );
 }
 
-function HotelPopupContent({ hotel }: { hotel: MapHotel }) {
-  return (
-    <div className="min-w-[220px]">
-      <div className="font-semibold text-sm mb-1">{hotel.hotelName}</div>
-      <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-        <span className="flex items-center gap-0.5">
-          <span>⭐</span> {hotel.starRating}星
-        </span>
-        <span>{hotel.roomCount}间房</span>
+function createMarkerContent(hotel: MapHotel, isActive: boolean): HTMLElement {
+  const color = statusColors[hotel.status || 'passed'] || '#10b981';
+  const el = document.createElement('div');
+  el.style.cssText = `
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: ${color};
+    border-radius: 20px;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+    border: 2px solid white;
+    transform: ${isActive ? 'scale(1.2)' : 'scale(1)'};
+    z-index: ${isActive ? '10' : '1'};
+  `;
+  el.innerHTML = `${hotel.starRating}.0`;
+  return el;
+}
+
+function createInfoWindowContent(hotel: MapHotel): string {
+  return `
+    <div style="min-width:200px; padding: 4px;">
+      <div style="font-weight:600; font-size:14px; margin-bottom:4px;">${hotel.hotelName}</div>
+      <div style="font-size:12px; color:#666; margin-bottom:4px;">
+        ⭐ ${hotel.starRating}星 · ${hotel.roomCount}间房
       </div>
-      <div className="text-xs text-gray-500 mb-1">
-        📍 {hotel.city} · {hotel.district}
+      <div style="font-size:12px; color:#666; margin-bottom:2px;">
+        📍 ${hotel.city} · ${hotel.district}
       </div>
-      {hotel.hotelGroup && (
-        <div className="text-xs text-gray-500 mb-1">🏨 {hotel.hotelGroup}</div>
-      )}
-      {hotel.contactName && (
-        <div className="text-xs text-gray-500">
-          👤 {hotel.contactName} {hotel.contactPhone || ''}
-        </div>
-      )}
-      {hotel.lastYearNights && (
-        <div className="text-xs text-gray-500 mt-1">
-          去年间夜: {hotel.lastYearNights}晚
-        </div>
-      )}
+      ${hotel.hotelGroup ? `<div style="font-size:12px; color:#666;">🏨 ${hotel.hotelGroup}</div>` : ''}
+      ${hotel.contactName ? `<div style="font-size:12px; color:#666; margin-top:4px;">👤 ${hotel.contactName} ${hotel.contactPhone || ''}</div>` : ''}
+      ${hotel.lastYearNights ? `<div style="font-size:12px; color:#666; margin-top:2px;">去年间夜: ${hotel.lastYearNights}晚</div>` : ''}
     </div>
-  );
+  `;
 }
 
 export function HotelMapView({ 
@@ -129,9 +139,9 @@ export function HotelMapView({
   showList = true,
 }: HotelMapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<mapboxgl.Marker[]>([]);
-  const popupRef = useRef<mapboxgl.Popup | null>(null);
+  const mapRef = useRef<AMap.Map | null>(null);
+  const markersRef = useRef<AMap.Marker[]>([]);
+  const infoWindowRef = useRef<AMap.InfoWindow | null>(null);
   const [activeHotelId, setActiveHotelId] = useState<string | null>(selectedHotelId || null);
 
   const hotelsWithCoords = hotels.filter(h => h.latitude && h.longitude);
@@ -141,32 +151,33 @@ export function HotelMapView({
     onSelectHotel?.(hotel);
 
     if (mapRef.current && hotel.latitude && hotel.longitude) {
-      mapRef.current.flyTo({
-        center: [hotel.longitude, hotel.latitude],
-        zoom: 14,
-        duration: 800,
-      });
+      mapRef.current.setZoomAndCenter(14, [hotel.longitude, hotel.latitude], false, 800);
     }
   }, [onSelectHotel]);
 
-  // Initialize map
+  // Initialize AMap
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
+    if (typeof window.AMap === 'undefined') {
+      console.warn('AMap JS API not loaded. Please check index.html for the AMap script tag.');
+      return;
+    }
 
-    mapboxgl.accessToken = MAPBOX_ACCESS_TOKEN;
-
-    const map = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: MAP_STYLE,
-      center: DEFAULT_CENTER,
+    const map = new window.AMap.Map(mapContainer.current, {
       zoom: DEFAULT_ZOOM,
+      center: DEFAULT_CENTER,
+      viewMode: '2D',
+      mapStyle: 'amap://styles/light',
     });
 
-    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    // Add controls
+    map.addControl(new window.AMap.Scale());
+    map.addControl(new window.AMap.ToolBar({ position: { top: '10px', right: '10px' } }));
+
     mapRef.current = map;
 
     return () => {
-      map.remove();
+      map.destroy();
       mapRef.current = null;
     };
   }, []);
@@ -177,117 +188,77 @@ export function HotelMapView({
     if (!map) return;
 
     // Clear existing markers
-    markersRef.current.forEach(m => m.remove());
+    markersRef.current.forEach(m => {
+      map.remove(m);
+    });
     markersRef.current = [];
+
+    if (infoWindowRef.current) {
+      infoWindowRef.current.close();
+    }
 
     if (hotelsWithCoords.length === 0) return;
 
+    // Create shared InfoWindow
+    const infoWindow = new window.AMap.InfoWindow({
+      isCustom: false,
+      autoMove: true,
+      closeWhenClickMap: true,
+      offset: new window.AMap.Pixel(0, -20),
+    });
+    infoWindowRef.current = infoWindow;
+
     // Add markers
     hotelsWithCoords.forEach((hotel) => {
-      const color = statusColors[hotel.status || 'passed'] || '#10b981';
-      
-      // Create custom marker element
-      const el = document.createElement('div');
-      el.className = 'hotel-map-marker';
-      el.style.cssText = `
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 10px;
-        background: ${color};
-        border-radius: 20px;
-        color: white;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        transition: transform 0.2s, box-shadow 0.2s;
-        white-space: nowrap;
-        border: 2px solid white;
-      `;
-      el.innerHTML = `${hotel.starRating}.0`;
-      
-      el.addEventListener('mouseenter', () => {
+      const content = createMarkerContent(hotel, activeHotelId === hotel.id);
+
+      const marker = new window.AMap.Marker({
+        position: [hotel.longitude!, hotel.latitude!],
+        content: content,
+        offset: new window.AMap.Pixel(-20, -20),
+        extData: hotel,
+        zIndex: activeHotelId === hotel.id ? 10 : 1,
+      });
+
+      marker.on('click', () => {
+        setActiveHotelId(hotel.id);
+        onSelectHotel?.(hotel);
+
+        infoWindow.setContent(createInfoWindowContent(hotel));
+        infoWindow.open(map, [hotel.longitude!, hotel.latitude!]);
+      });
+
+      marker.on('mouseover', () => {
+        const el = marker.getExtData()?._el || content;
         el.style.transform = 'scale(1.15)';
         el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
-        el.style.zIndex = '10';
       });
-      el.addEventListener('mouseleave', () => {
+
+      marker.on('mouseout', () => {
         if (activeHotelId !== hotel.id) {
+          const el = marker.getExtData()?._el || content;
           el.style.transform = 'scale(1)';
           el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.2)';
-          el.style.zIndex = '1';
         }
       });
 
-      const popup = new mapboxgl.Popup({
-        offset: 25,
-        closeButton: true,
-        closeOnClick: false,
-        maxWidth: '280px',
-      });
-
-      const popupContent = document.createElement('div');
-      popupContent.innerHTML = `
-        <div style="min-width:200px; padding: 4px;">
-          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">${hotel.hotelName}</div>
-          <div style="font-size:12px; color:#666; margin-bottom:4px;">
-            ⭐ ${hotel.starRating}星 · ${hotel.roomCount}间房
-          </div>
-          <div style="font-size:12px; color:#666; margin-bottom:2px;">
-            📍 ${hotel.city} · ${hotel.district}
-          </div>
-          ${hotel.hotelGroup ? `<div style="font-size:12px; color:#666;">🏨 ${hotel.hotelGroup}</div>` : ''}
-          ${hotel.contactName ? `<div style="font-size:12px; color:#666; margin-top:4px;">👤 ${hotel.contactName} ${hotel.contactPhone || ''}</div>` : ''}
-          ${hotel.lastYearNights ? `<div style="font-size:12px; color:#666; margin-top:2px;">去年间夜: ${hotel.lastYearNights}晚</div>` : ''}
-        </div>
-      `;
-      popup.setDOMContent(popupContent);
-
-      const marker = new mapboxgl.Marker({ element: el })
-        .setLngLat([hotel.longitude!, hotel.latitude!])
-        .setPopup(popup)
-        .addTo(map);
-
-      el.addEventListener('click', () => {
-        setActiveHotelId(hotel.id);
-        onSelectHotel?.(hotel);
-      });
-
+      map.add(marker);
       markersRef.current.push(marker);
     });
 
-    // Fit bounds to show all markers
-    if (hotelsWithCoords.length > 1) {
-      const bounds = new mapboxgl.LngLatBounds();
-      hotelsWithCoords.forEach(h => {
-        bounds.extend([h.longitude!, h.latitude!]);
-      });
-      map.fitBounds(bounds, { padding: 60, maxZoom: 13, duration: 500 });
-    } else if (hotelsWithCoords.length === 1) {
-      map.flyTo({
-        center: [hotelsWithCoords[0].longitude!, hotelsWithCoords[0].latitude!],
-        zoom: 13,
-        duration: 500,
-      });
+    // Fit view to show all markers
+    if (hotelsWithCoords.length > 0) {
+      map.setFitView(markersRef.current, false, [60, 60, 60, 60], 13);
     }
-  }, [hotelsWithCoords, onSelectHotel]);
+  }, [hotelsWithCoords, onSelectHotel, activeHotelId]);
 
   // Highlight active marker
   useEffect(() => {
     markersRef.current.forEach((marker, idx) => {
       const hotel = hotelsWithCoords[idx];
       if (!hotel) return;
-      const el = marker.getElement();
-      if (hotel.id === activeHotelId) {
-        el.style.transform = 'scale(1.2)';
-        el.style.boxShadow = '0 4px 16px rgba(0,0,0,0.35)';
-        el.style.zIndex = '10';
-      } else {
-        el.style.transform = 'scale(1)';
-        el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.2)';
-        el.style.zIndex = '1';
-      }
+      const content = createMarkerContent(hotel, hotel.id === activeHotelId);
+      marker.setContent(content);
     });
   }, [activeHotelId, hotelsWithCoords]);
 
