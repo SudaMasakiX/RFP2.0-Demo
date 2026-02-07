@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { KPICard } from '@/components/shared/KPICard';
 import { TodoCard } from '@/components/shared/TodoCard';
 import { ProjectBatchCard } from '@/components/shared/ProjectBatchCard';
 import { StatusBadge } from '@/components/shared/StatusBadge';
+import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
+import { HotelMapView, type MapHotel } from '@/components/shared/HotelMapView';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ChevronRight, TrendingUp, Building2, AlertCircle, Calendar } from 'lucide-react';
@@ -14,18 +18,34 @@ const kpis = [
   { label: '即将到期协议', value: '15', icon: 'overdue', variant: 'warning' as const },
 ];
 
+const assetHotels: { name: string; city: string; district: string; starRating: number; roomCount: number; status: string; healthScore: number; risk?: string; latitude: number; longitude: number; lastYearNights?: number }[] = [
+  { name: '北京国贸大酒店', city: '北京', district: '朝阳区', starRating: 5, roomCount: 320, status: 'active', healthScore: 95, latitude: 39.9087, longitude: 116.4605, lastYearNights: 1200 },
+  { name: '上海浦东丽思卡尔顿', city: '上海', district: '浦东新区', starRating: 5, roomCount: 285, status: 'active', healthScore: 78, risk: '价格不一致', latitude: 31.2361, longitude: 121.5070, lastYearNights: 890 },
+  { name: '深圳福田希尔顿', city: '深圳', district: '福田区', starRating: 5, roomCount: 250, status: 'expiring', healthScore: 80, risk: 'LRA达成率低', latitude: 22.5350, longitude: 114.0555, lastYearNights: 650 },
+  { name: '广州天河万怡酒店', city: '广州', district: '天河区', starRating: 4, roomCount: 180, status: 'active', healthScore: 92, latitude: 23.1291, longitude: 113.2644, lastYearNights: 450 },
+  { name: '成都太古里博舍', city: '成都', district: '锦江区', starRating: 5, roomCount: 100, status: 'active', healthScore: 88, latitude: 30.6500, longitude: 104.0800, lastYearNights: 320 },
+];
+
+const assetMapHotels: MapHotel[] = assetHotels.map((h, i) => ({
+  id: `asset-${i}`,
+  hotelName: h.name,
+  city: h.city,
+  district: h.district,
+  starRating: h.starRating,
+  roomCount: h.roomCount,
+  latitude: h.latitude,
+  longitude: h.longitude,
+  status: h.status === 'expiring' ? 'risk' : 'passed',
+  riskTags: h.risk ? [h.risk] : undefined,
+  lastYearNights: h.lastYearNights,
+}));
+
 const assetStats = {
   total: 156,
   active: 141,
   expiring: 12,
   expired: 3,
 };
-
-const riskHotels = [
-  { name: '北京朝阳万豪酒店', risk: '拒单率偏高', score: 72 },
-  { name: '上海浦东希尔顿', risk: '价格不一致', score: 78 },
-  { name: '深圳福田凯悦', risk: 'LRA达成率低', score: 80 },
-];
 
 const projects = [
   { name: '2026年度新签项目', type: 'new' as const, currentStep: 2, totalSteps: 5, status: 'on-track' as const, owner: '采购部张总', dueDate: '2026-03-31' },
@@ -39,6 +59,9 @@ const pendingApprovals = [
 ];
 
 export function EnterpriseDashboard() {
+  const navigate = useNavigate();
+  const [assetViewMode, setAssetViewMode] = useState<ViewMode>('list');
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* KPI Row */}
@@ -58,10 +81,13 @@ export function EnterpriseDashboard() {
                 <Building2 className="w-5 h-5 text-primary" />
                 协议酒店资产
               </h3>
-              <Button variant="ghost" size="sm">
-                查看全部
-                <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <ViewModeToggle mode={assetViewMode} onModeChange={setAssetViewMode} />
+                <Button variant="ghost" size="sm" onClick={() => navigate('/enterprise/agreement-hotels')}>
+                  查看全部
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
             </div>
 
             {/* Stats Grid */}
@@ -84,26 +110,35 @@ export function EnterpriseDashboard() {
               </div>
             </div>
 
-            {/* Risk Hotels */}
-            <div>
-              <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-warning" />
-                风险酒店 Top3
-              </h4>
-              <div className="space-y-2">
-                {riskHotels.map((hotel, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 rounded-lg border border-border">
-                    <div>
-                      <span className="text-sm font-medium">{hotel.name}</span>
-                      <span className="text-xs text-muted-foreground ml-2">{hotel.risk}</span>
+            {/* List or Map View */}
+            {assetViewMode === 'list' ? (
+              <div>
+                <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-warning" />
+                  风险酒店 Top3
+                </h4>
+                <div className="space-y-2">
+                  {assetHotels.filter(h => h.risk).map((hotel, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 rounded-lg border border-border">
+                      <div>
+                        <span className="text-sm font-medium">{hotel.name}</span>
+                        <span className="text-xs text-muted-foreground ml-2">{hotel.risk}</span>
+                      </div>
+                      <span className={`text-sm font-medium ${
+                        hotel.healthScore >= 80 ? 'text-warning' : 'text-destructive'
+                      }`}>{hotel.healthScore}分</span>
                     </div>
-                    <span className={`text-sm font-medium ${
-                      hotel.score >= 80 ? 'text-warning' : 'text-destructive'
-                    }`}>{hotel.score}分</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <HotelMapView
+                hotels={assetMapHotels}
+                showList={false}
+                onSelectHotel={() => {}}
+                className="h-[220px] rounded-lg overflow-hidden"
+              />
+            )}
           </div>
         </div>
 
