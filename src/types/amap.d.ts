@@ -98,6 +98,26 @@ declare namespace AMap {
     offset(w: number, s: number): LngLat;
   }
 
+  class Circle {
+    constructor(opts?: CircleOptions);
+    setCenter(center: [number, number]): void;
+    setRadius(radius: number): void;
+    setMap(map: Map | null): void;
+    on(event: string, handler: (...args: any[]) => void): void;
+  }
+
+  interface CircleOptions {
+    center?: [number, number];
+    radius?: number;
+    strokeColor?: string;
+    strokeWeight?: number;
+    strokeOpacity?: number;
+    fillColor?: string;
+    fillOpacity?: number;
+    strokeStyle?: string;
+    map?: Map;
+  }
+
   class Scale {
     constructor(opts?: any);
   }
