@@ -38,17 +38,19 @@ export function ValiditySection({ data }: ValiditySectionProps) {
           </div>
         </div>
 
-        {/* 旺季定义 */}
+        {/* Season 定义 */}
         <div className="space-y-2">
           <div className="text-sm text-muted-foreground flex items-center gap-1.5">
             <Sun className="w-4 h-4" />
-            旺季定义
+            Season
           </div>
-          <div className="text-base font-semibold">
-            {data.season ? (
-              <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 font-medium text-sm py-1 px-3">
-                {data.season.from} ~ {data.season.to}
-              </Badge>
+          <div className="flex flex-wrap gap-2">
+            {data.seasons.length > 0 ? (
+              data.seasons.map((s, idx) => (
+                <Badge key={idx} variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 font-medium text-sm py-1 px-3">
+                  {s.name}：{s.from} ~ {s.to}
+                </Badge>
+              ))
             ) : (
               <span className="text-muted-foreground">无</span>
             )}

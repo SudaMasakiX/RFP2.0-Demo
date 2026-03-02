@@ -23,7 +23,7 @@ export interface PaymentInfo {
 export interface OnboardingFormData {
   // 协议期与规则
   validityPeriod: { from: string; to: string };
-  season: { from: string; to: string } | null;
+  seasons: { name: string; from: string; to: string }[];
   blackoutDates: string[];
   checkInTime: string;
   checkOutTime: string;
@@ -63,7 +63,12 @@ export const BREAKFAST_LABELS: Record<string, string> = {
 
 export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
   validityPeriod: { from: '2026-01-01', to: '2026-12-31' },
-  season: { from: '07-15', to: '08-20' },
+  seasons: [
+    { name: '旺季', from: '07-01', to: '08-31' },
+    { name: '淡季', from: '11-15', to: '02-28' },
+    { name: '寒假', from: '01-15', to: '02-15' },
+    { name: '暑假', from: '07-10', to: '08-25' },
+  ],
   blackoutDates: ['春节 (02-10~02-17)', '国庆 (10-01~10-07)'],
   checkInTime: '14:00',
   checkOutTime: '12:00',
