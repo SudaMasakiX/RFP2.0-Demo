@@ -17,6 +17,7 @@ import {
   LRA_OPTIONS,
   CANCEL_POLICY_OPTIONS,
   SEASON_OPTIONS,
+  SERVICE_PROMISE_OPTIONS,
 } from './types';
 
 interface HotelBranchGroupProps {
@@ -79,10 +80,18 @@ export function HotelBranchGroup({
 function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Partial<RoomTypeEntry>) => void }) {
   const isFilled = !!room.agreementPrice;
 
+  const togglePromise = (value: string) => {
+    const current = room.servicePromises || [];
+    const next = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    onUpdate({ servicePromises: next });
+  };
+
   return (
-    <div className={`px-6 py-4 ${isFilled ? 'bg-emerald-50/30 dark:bg-emerald-950/10' : 'bg-background'}`}>
+    <div className={`px-6 py-4 space-y-3 ${isFilled ? 'bg-emerald-50/30 dark:bg-emerald-950/10' : 'bg-background'}`}>
+      {/* Row 1: Core fields */}
       <div className="flex items-end gap-4 flex-wrap">
-        {/* Room type label */}
         <div className="flex items-center gap-2 w-40 shrink-0">
           <div className={`w-1.5 h-8 rounded-full ${isFilled ? 'bg-emerald-400' : 'bg-muted-foreground/20'}`} />
           <div>
@@ -91,7 +100,6 @@ function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Pa
           </div>
         </div>
 
-        {/* Agreement Price */}
         <div className="space-y-1">
           <label className="text-xs text-muted-foreground">协议价 (¥)</label>
           <Input
@@ -102,7 +110,6 @@ function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Pa
           />
         </div>
 
-        {/* Breakfast */}
         <div className="space-y-1">
           <label className="text-xs text-muted-foreground">早餐</label>
           <Select value={room.breakfast} onValueChange={(v) => onUpdate({ breakfast: v as any })}>
@@ -113,7 +120,6 @@ function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Pa
           </Select>
         </div>
 
-        {/* LRA */}
         <div className="space-y-1">
           <label className="text-xs text-muted-foreground">LRA</label>
           <Select value={room.lra} onValueChange={(v) => onUpdate({ lra: v as any })}>
@@ -124,7 +130,6 @@ function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Pa
           </Select>
         </div>
 
-        {/* Cancel Policy */}
         <div className="space-y-1">
           <label className="text-xs text-muted-foreground">取消政策</label>
           <Select value={room.cancelPolicy} onValueChange={(v) => onUpdate({ cancelPolicy: v as any })}>
@@ -135,7 +140,6 @@ function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Pa
           </Select>
         </div>
 
-        {/* Season */}
         <div className="space-y-1">
           <label className="text-xs text-muted-foreground">季节</label>
           <Select value={room.season} onValueChange={(v) => onUpdate({ season: v as any })}>
@@ -144,6 +148,40 @@ function RoomTypeRow({ room, onUpdate }: { room: RoomTypeEntry; onUpdate: (u: Pa
               {SEASON_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
             </SelectContent>
           </Select>
+        </div>
+      </div>
+
+      {/* Row 2: Blackout dates + Service promises */}
+      <div className="flex items-start gap-4 flex-wrap pl-8">
+        <div className="space-y-1 shrink-0">
+          <label className="text-xs text-muted-foreground">不适用日期</label>
+          <Input
+            value={room.blackoutDates}
+            onChange={(e) => onUpdate({ blackoutDates: e.target.value })}
+            placeholder="如: 春节/国庆/展会期"
+            className="h-9 w-48 text-sm"
+          />
+        </div>
+
+        <div className="space-y-1.5 flex-1 min-w-[200px]">
+          <label className="text-xs text-muted-foreground">服务承诺</label>
+          <div className="flex flex-wrap gap-1.5">
+            {SERVICE_PROMISE_OPTIONS.map((opt) => {
+              const active = (room.servicePromises || []).includes(opt.value);
+              return (
+                <Badge
+                  key={opt.value}
+                  variant={active ? 'default' : 'outline'}
+                  className={`cursor-pointer text-xs transition-colors ${
+                    active ? '' : 'opacity-60 hover:opacity-100'
+                  }`}
+                  onClick={() => togglePromise(opt.value)}
+                >
+                  {opt.label}
+                </Badge>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
