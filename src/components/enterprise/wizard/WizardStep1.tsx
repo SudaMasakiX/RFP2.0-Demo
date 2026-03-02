@@ -2,14 +2,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
+
 import { AlertCircle, Info, Sparkles } from 'lucide-react';
 
 interface WizardStep1Props {
   formData: {
     projectName: string;
     year: string;
-    projectType: string;
     description: string;
   };
   updateFormData: (field: string, value: any) => void;
@@ -51,43 +50,21 @@ export function WizardStep1({ formData, updateFormData }: WizardStep1Props) {
           </p>
         </div>
 
-        {/* Year & Type Row */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label className="text-base">
-              项目年度 <span className="text-destructive">*</span>
-            </Label>
-            <Select value={formData.year} onValueChange={v => updateFormData('year', v)}>
-              <SelectTrigger className="h-11">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="2025">2025年</SelectItem>
-                <SelectItem value="2026">2026年</SelectItem>
-                <SelectItem value="2027">2027年</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-base">
-              项目类型 <span className="text-destructive">*</span>
-            </Label>
-            <Select value={formData.projectType} onValueChange={v => updateFormData('projectType', v)}>
-              <SelectTrigger className="h-11">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="new">
-                  <div className="flex items-center gap-2">
-                    <span>新签项目</span>
-                    <Badge variant="secondary" className="text-xs">推荐</Badge>
-                  </div>
-                </SelectItem>
-                <SelectItem value="renewal">续签项目</SelectItem>
-                <SelectItem value="managed">托管上架</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        {/* Year */}
+        <div className="space-y-2">
+          <Label className="text-base">
+            项目年度 <span className="text-destructive">*</span>
+          </Label>
+          <Select value={formData.year} onValueChange={v => updateFormData('year', v)}>
+            <SelectTrigger className="h-11 max-w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="2025">2025年</SelectItem>
+              <SelectItem value="2026">2026年</SelectItem>
+              <SelectItem value="2027">2027年</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Description - Optional */}

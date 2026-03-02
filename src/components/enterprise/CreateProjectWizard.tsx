@@ -16,8 +16,8 @@ interface CreateProjectWizardProps {
 const steps = [
   { id: 1, title: '项目基础信息', subtitle: '项目是什么' },
   { id: 2, title: '规则与评标方式', subtitle: '怎么选酒店' },
-  { id: 3, title: '酒店范围与批次', subtitle: '找谁来参与' },
-  { id: 4, title: '确认与启动', subtitle: '让项目跑起来' },
+  { id: 3, title: '规则与评标要点', subtitle: '企业决策层' },
+  { id: 4, title: '确认项目信息', subtitle: '预览并创建' },
 ];
 
 export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardProps) {
@@ -26,7 +26,7 @@ export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardP
     // Step 1: Project Basics
     projectName: '',
     year: '2026',
-    projectType: 'new',
+    
     description: '',
     // Step 2: Template Selection
     template: 'quick',
@@ -39,8 +39,6 @@ export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardP
     weightFacility: 30,
     requireApproval: false,
     allowNegotiation: true,
-    // Step 4: Hotel Scope
-    hotelSources: ['poi'],
   });
 
   const updateFormData = (field: string, value: any) => {
@@ -70,7 +68,7 @@ export function CreateProjectWizard({ open, onOpenChange }: CreateProjectWizardP
       case 3:
         return true;
       case 4:
-        return formData.hotelSources.length > 0;
+        return true;
       default:
         return true;
     }

@@ -14,7 +14,7 @@ const steps = [
   { id: 1, title: '项目基础信息', subtitle: '立项起点' },
   { id: 2, title: '报价模板选择', subtitle: 'RFP问卷定义' },
   { id: 3, title: '规则与评标要点', subtitle: '企业决策层' },
-  { id: 4, title: '酒店范围与创建', subtitle: '完成立项' },
+  { id: 4, title: '确认项目信息', subtitle: '完成立项' },
 ];
 
 export default function CreateProject() {
@@ -24,7 +24,7 @@ export default function CreateProject() {
     // Step 1: Project Basics
     projectName: '',
     year: '2026',
-    projectType: 'new',
+    
     description: '',
     // Step 2: Template Selection
     template: 'quick',
@@ -37,8 +37,6 @@ export default function CreateProject() {
     weightFacility: 30,
     requireApproval: false,
     allowNegotiation: true,
-    // Step 4: Hotel Scope
-    hotelSources: ['poi'],
   });
 
   const updateFormData = (field: string, value: any) => {
@@ -72,7 +70,7 @@ export default function CreateProject() {
         // At least one redline selected is optional, weights just need to be set
         return true;
       case 4:
-        return formData.hotelSources.length > 0;
+        return true;
       default:
         return true;
     }
