@@ -34,6 +34,7 @@ import {
   BREAKFAST_OPTIONS,
   LRA_OPTIONS,
   CANCEL_POLICY_OPTIONS,
+  PRICE_TYPE_OPTIONS,
   SERVICE_PROMISE_OPTIONS,
 } from '@/components/hotel/group-rfp/types';
 
@@ -46,6 +47,7 @@ export default function GroupRFPQuote() {
   const [batchLra, setBatchLra] = useState('');
   const [batchCancel, setBatchCancel] = useState('');
   const [batchBlackout, setBatchBlackout] = useState('');
+  const [batchPriceType, setBatchPriceType] = useState('');
   const [batchPromises, setBatchPromises] = useState<string[]>([]);
   const [cityFilter, setCityFilter] = useState('all');
 
@@ -115,6 +117,7 @@ export default function GroupRFPQuote() {
             breakfast: (batchBreakfast as any) || r.breakfast,
             lra: (batchLra as any) || r.lra,
             cancelPolicy: (batchCancel as any) || r.cancelPolicy,
+            priceType: (batchPriceType as any) || r.priceType,
             blackoutDates: batchBlackout || r.blackoutDates,
             servicePromises: batchPromises.length > 0 ? batchPromises : r.servicePromises,
             filled: !!(batchPrice || r.agreementPrice),
@@ -132,6 +135,7 @@ export default function GroupRFPQuote() {
     setBatchBreakfast('');
     setBatchLra('');
     setBatchCancel('');
+    setBatchPriceType('');
     setBatchBlackout('');
     setBatchPromises([]);
   };
@@ -271,6 +275,21 @@ export default function GroupRFPQuote() {
                   onChange={(e) => setBatchPrice(e.target.value)}
                   className="h-9"
                 />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs text-muted-foreground">价格类型</label>
+                <Select value={batchPriceType} onValueChange={setBatchPriceType}>
+                  <SelectTrigger className="h-9">
+                    <SelectValue placeholder="固定价/折扣价" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PRICE_TYPE_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <label className="text-xs text-muted-foreground">统一早餐</label>

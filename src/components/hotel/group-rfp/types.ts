@@ -3,6 +3,7 @@ export type LRAType = 'lra' | 'nlra';
 export type CancelPolicy = 'free_24h' | 'free_48h' | 'non_refundable' | 'flexible';
 
 export type SeasonType = 'peak' | 'normal' | 'low';
+export type PriceType = 'fixed' | 'discount';
 
 export interface RoomTypeEntry {
   id: string;
@@ -13,6 +14,7 @@ export interface RoomTypeEntry {
   lra: LRAType;
   cancelPolicy: CancelPolicy;
   season: SeasonType;
+  priceType: PriceType;
   blackoutDates: string;
   servicePromises: string[];
   filled: boolean;
@@ -59,4 +61,9 @@ export const CANCEL_POLICY_OPTIONS = [
   { value: 'free_48h', label: '48h免费取消' },
   { value: 'non_refundable', label: '不可取消' },
   { value: 'flexible', label: '弹性取消' },
+];
+
+export const PRICE_TYPE_OPTIONS = [
+  { value: 'fixed', label: '固定价' },
+  { value: 'discount', label: '折扣价' },
 ];

@@ -17,6 +17,7 @@ import {
   LRA_OPTIONS,
   CANCEL_POLICY_OPTIONS,
   SEASON_OPTIONS,
+  PRICE_TYPE_OPTIONS,
   SERVICE_PROMISE_OPTIONS,
 } from './types';
 
@@ -79,9 +80,10 @@ export function HotelBranchGroup({
       {expanded && (
         <div className="border-t">
           {/* Column Headers */}
-          <div className="grid grid-cols-[160px_repeat(5,1fr)] gap-3 px-6 py-2 bg-muted/40 text-xs text-muted-foreground font-medium border-b">
+          <div className="grid grid-cols-[160px_repeat(6,1fr)] gap-3 px-6 py-2 bg-muted/40 text-xs text-muted-foreground font-medium border-b">
             <div>房型</div>
             <div>协议价 (¥)</div>
+            <div>价格类型</div>
             <div>早餐</div>
             <div>LRA</div>
             <div>取消政策</div>
@@ -126,7 +128,7 @@ function RoomTypeRow({
       }`}
     >
       {/* Row 1: Core fields — aligned grid */}
-      <div className="grid grid-cols-[160px_repeat(5,1fr)] gap-3 items-center">
+      <div className="grid grid-cols-[160px_repeat(6,1fr)] gap-3 items-center">
         {/* Room type */}
         <div className="flex items-center gap-2">
           <div
@@ -153,6 +155,18 @@ function RoomTypeRow({
               : 'border-dashed'
           }`}
         />
+
+        {/* Price Type */}
+        <Select value={room.priceType} onValueChange={(v) => onUpdate({ priceType: v as any })}>
+          <SelectTrigger className="h-9 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PRICE_TYPE_OPTIONS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         {/* Breakfast */}
         <Select value={room.breakfast} onValueChange={(v) => onUpdate({ breakfast: v as any })}>
