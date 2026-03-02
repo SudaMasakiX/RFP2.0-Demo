@@ -5,211 +5,209 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
+  ChartContainer, ChartTooltip, ChartTooltipContent,
 } from '@/components/ui/chart';
-import { LineChart, Line } from 'recharts';
+import { AreaChart, Area } from 'recharts';
 import {
-  BedDouble,
-  XCircle,
-  TrendingDown,
-  Building2,
-  AlertTriangle,
-  FolderKanban,
-  Hotel,
-  CalendarDays,
+  BedDouble, XCircle, TrendingDown, Building2, AlertTriangle,
+  FolderKanban, Hotel, CalendarDays, Clock, Shield, Percent,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-// --- 项目维度数据 ---
-interface ProjectData {
-  id: string;
-  name: string;
-  hotelCount: number;
-  period: string;
-  noRoomRate: number;
-  noRoomStatus: 'success' | 'warning' | 'danger';
-  rejectRate: number;
-  rejectStatus: 'success' | 'warning' | 'danger';
-  priceDevRate: number;
-  priceDevStatus: 'success' | 'warning' | 'danger';
-  noRoomTrend: { d: string; v: number }[];
-  rejectTrend: { d: string; v: number }[];
-  priceTrend: { d: string; v: number }[];
-  hotels: HotelRow[];
+// ========== Types ==========
+type MetricStatus = 'success' | 'warning' | 'danger';
+
+interface KpiDef {
+  key: string;
+  title: string;
+  threshold: string;
+  icon: React.ReactNode;
 }
 
 interface HotelRow {
   id: string;
   name: string;
   city: string;
+  lra: number;
   noRoom: number;
   reject: number;
-  priceDiff: number;
-  grade: 'A' | 'B' | 'C' | 'D';
+  timeout: number;
+  priceDev: number;
+  saving: number;
+  satisfaction: number;
+  score: number;
   alert: boolean;
+  alertLabel?: string;
 }
 
+interface ProjectData {
+  id: string;
+  name: string;
+  hotelCount: number;
+  period: string;
+  kpis: {
+    lra: { value: number; status: MetricStatus };
+    noRoom: { value: number; status: MetricStatus };
+    reject: { value: number; status: MetricStatus };
+    timeout: { value: number; status: MetricStatus };
+    priceDev: { value: number; status: MetricStatus };
+    saving: { value: number; status: MetricStatus };
+  };
+  trends: Record<string, { d: string; v: number }[]>;
+  hotels: HotelRow[];
+}
+
+// ========== KPI definitions ==========
+const kpiDefs: KpiDef[] = [
+  { key: 'lra', title: 'LRA遵守率', threshold: '≥ 92%', icon: <Shield className="w-4 h-4" /> },
+  { key: 'noRoom', title: '到店无房率', threshold: '≤ 2%', icon: <BedDouble className="w-4 h-4" /> },
+  { key: 'reject', title: '拒单率', threshold: '≤ 3%', icon: <XCircle className="w-4 h-4" /> },
+  { key: 'timeout', title: '确认超时率', threshold: '≤ 2%', icon: <Clock className="w-4 h-4" /> },
+  { key: 'priceDev', title: '价格偏差率', threshold: '≤ 2%', icon: <TrendingDown className="w-4 h-4" /> },
+  { key: 'saving', title: '协议价节省率', threshold: '≥ 15%', icon: <Percent className="w-4 h-4" /> },
+];
+
+// ========== Helpers ==========
+const mkTrend = (base: number, variance: number) =>
+  Array.from({ length: 7 }, (_, i) => ({
+    d: String((i + 1) * 4),
+    v: +(base + (Math.random() - 0.5) * variance).toFixed(1),
+  }));
+
+const statusColor: Record<MetricStatus, string> = {
+  success: 'hsl(142,71%,45%)',
+  warning: 'hsl(45,93%,47%)',
+  danger: 'hsl(0,84%,60%)',
+};
+const statusBar: Record<MetricStatus, string> = {
+  success: 'bg-green-500',
+  warning: 'bg-yellow-500',
+  danger: 'bg-red-500',
+};
+const statusBadge: Record<MetricStatus, { label: string; cls: string }> = {
+  success: { label: '达标', cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
+  warning: { label: '预警', cls: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' },
+  danger: { label: '超标', cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
+};
+
+function scoreColor(s: number) {
+  if (s >= 85) return 'bg-green-500';
+  if (s >= 70) return 'bg-blue-500';
+  if (s >= 60) return 'bg-orange-500';
+  return 'bg-red-500';
+}
+
+function valueColor(v: number, goodHigh: boolean, warnThreshold: number, alertThreshold: number) {
+  if (goodHigh) {
+    if (v >= warnThreshold) return '';
+    if (v >= alertThreshold) return 'text-yellow-600 dark:text-yellow-400 font-medium';
+    return 'text-destructive font-medium';
+  }
+  if (v <= warnThreshold) return '';
+  if (v <= alertThreshold) return 'text-yellow-600 dark:text-yellow-400 font-medium';
+  return 'text-destructive font-medium';
+}
+
+// ========== Mock data ==========
 const projectsData: ProjectData[] = [
   {
-    id: 'p1',
-    name: '2026年度协议酒店项目',
-    hotelCount: 328,
-    period: '2026.01 - 2026.12',
-    noRoomRate: 0.8,
-    noRoomStatus: 'success',
-    rejectRate: 1.5,
-    rejectStatus: 'success',
-    priceDevRate: 2.3,
-    priceDevStatus: 'warning',
-    noRoomTrend: [
-      { d: '1', v: 1.2 }, { d: '5', v: 1.0 }, { d: '10', v: 0.9 },
-      { d: '15', v: 1.1 }, { d: '20', v: 0.7 }, { d: '25', v: 0.8 }, { d: '30', v: 0.8 },
-    ],
-    rejectTrend: [
-      { d: '1', v: 2.1 }, { d: '5', v: 1.8 }, { d: '10', v: 1.6 },
-      { d: '15', v: 1.9 }, { d: '20', v: 1.4 }, { d: '25', v: 1.5 }, { d: '30', v: 1.5 },
-    ],
-    priceTrend: [
-      { d: '1', v: 1.8 }, { d: '5', v: 2.0 }, { d: '10', v: 2.5 },
-      { d: '15', v: 2.1 }, { d: '20', v: 2.6 }, { d: '25', v: 2.4 }, { d: '30', v: 2.3 },
-    ],
+    id: 'p1', name: '2026年度协议酒店项目', hotelCount: 328, period: '2026.01 - 2026.12',
+    kpis: {
+      lra: { value: 93.6, status: 'success' },
+      noRoom: { value: 0.8, status: 'success' },
+      reject: { value: 1.5, status: 'success' },
+      timeout: { value: 3.2, status: 'warning' },
+      priceDev: { value: 2.3, status: 'warning' },
+      saving: { value: 18.5, status: 'success' },
+    },
+    trends: {
+      lra: mkTrend(93.5, 2), noRoom: mkTrend(0.8, 0.6), reject: mkTrend(1.5, 0.8),
+      timeout: mkTrend(3.2, 1), priceDev: mkTrend(2.3, 0.8), saving: mkTrend(18.5, 2),
+    },
     hotels: [
-      { id: '1', name: '北京国贸大酒店', city: '北京', noRoom: 0.3, reject: 0.5, priceDiff: 1.2, grade: 'A', alert: false },
-      { id: '2', name: '上海外滩华尔道夫', city: '上海', noRoom: 0.5, reject: 0.8, priceDiff: 1.5, grade: 'A', alert: false },
-      { id: '3', name: '广州天河希尔顿', city: '广州', noRoom: 2.8, reject: 4.2, priceDiff: 5.1, grade: 'D', alert: true },
-      { id: '4', name: '深圳福田香格里拉', city: '深圳', noRoom: 0.6, reject: 1.0, priceDiff: 2.0, grade: 'B', alert: false },
-      { id: '5', name: '成都锦江宾馆', city: '成都', noRoom: 1.2, reject: 1.8, priceDiff: 2.5, grade: 'B', alert: false },
-      { id: '6', name: '杭州西湖国宾馆', city: '杭州', noRoom: 3.5, reject: 5.0, priceDiff: 6.8, grade: 'D', alert: true },
-      { id: '7', name: '南京金陵饭店', city: '南京', noRoom: 0.9, reject: 1.2, priceDiff: 1.8, grade: 'A', alert: false },
+      { id: '1', name: '北京国贸大酒店', city: '北京', lra: 96.2, noRoom: 0.3, reject: 0.5, timeout: 1.2, priceDev: 1.0, saving: 21.3, satisfaction: 4.6, score: 92, alert: false },
+      { id: '2', name: '上海外滩华尔道夫', city: '上海', lra: 95.1, noRoom: 0.5, reject: 0.8, timeout: 1.5, priceDev: 1.3, saving: 19.8, satisfaction: 4.5, score: 89, alert: false },
+      { id: '3', name: '广州天河希尔顿', city: '广州', lra: 82.5, noRoom: 3.8, reject: 5.2, timeout: 6.1, priceDev: 5.5, saving: 12.1, satisfaction: 3.2, score: 42, alert: true, alertLabel: 'LRA违约·高拒单' },
+      { id: '4', name: '深圳福田香格里拉', city: '深圳', lra: 94.8, noRoom: 0.6, reject: 1.0, timeout: 1.8, priceDev: 1.8, saving: 17.5, satisfaction: 4.3, score: 85, alert: false },
+      { id: '5', name: '成都锦江宾馆', city: '成都', lra: 93.2, noRoom: 1.2, reject: 1.8, timeout: 2.5, priceDev: 2.1, saving: 16.2, satisfaction: 4.1, score: 78, alert: false },
+      { id: '6', name: '杭州西湖国宾馆', city: '杭州', lra: 78.3, noRoom: 4.5, reject: 6.0, timeout: 7.8, priceDev: 7.2, saving: 9.8, satisfaction: 2.8, score: 35, alert: true, alertLabel: '到店无房·超时严重' },
+      { id: '7', name: '南京金陵饭店', city: '南京', lra: 95.5, noRoom: 0.9, reject: 1.2, timeout: 1.6, priceDev: 1.5, saving: 20.1, satisfaction: 4.4, score: 88, alert: false },
+      { id: '8', name: '武汉光谷万豪', city: '武汉', lra: 92.8, noRoom: 1.5, reject: 2.0, timeout: 2.8, priceDev: 2.5, saving: 15.8, satisfaction: 4.0, score: 75, alert: false },
+      { id: '9', name: '重庆解放碑威斯汀', city: '重庆', lra: 85.2, noRoom: 2.8, reject: 3.5, timeout: 4.2, priceDev: 4.8, saving: 11.5, satisfaction: 3.5, score: 52, alert: true, alertLabel: '价格严重偏差' },
+      { id: '10', name: '天津瑞吉酒店', city: '天津', lra: 94.0, noRoom: 0.7, reject: 1.1, timeout: 1.9, priceDev: 1.6, saving: 18.2, satisfaction: 4.2, score: 83, alert: false },
     ],
   },
   {
-    id: 'p2',
-    name: '华东区域续签项目',
-    hotelCount: 86,
-    period: '2026.03 - 2026.12',
-    noRoomRate: 1.2,
-    noRoomStatus: 'success',
-    rejectRate: 2.8,
-    rejectStatus: 'warning',
-    priceDevRate: 1.5,
-    priceDevStatus: 'success',
-    noRoomTrend: [
-      { d: '1', v: 1.5 }, { d: '5', v: 1.3 }, { d: '10', v: 1.4 },
-      { d: '15', v: 1.1 }, { d: '20', v: 1.3 }, { d: '25', v: 1.2 }, { d: '30', v: 1.2 },
-    ],
-    rejectTrend: [
-      { d: '1', v: 3.2 }, { d: '5', v: 3.0 }, { d: '10', v: 2.8 },
-      { d: '15', v: 3.1 }, { d: '20', v: 2.9 }, { d: '25', v: 2.7 }, { d: '30', v: 2.8 },
-    ],
-    priceTrend: [
-      { d: '1', v: 1.8 }, { d: '5', v: 1.6 }, { d: '10', v: 1.7 },
-      { d: '15', v: 1.4 }, { d: '20', v: 1.6 }, { d: '25', v: 1.5 }, { d: '30', v: 1.5 },
-    ],
+    id: 'p2', name: '华东区域续签项目', hotelCount: 86, period: '2026.03 - 2026.12',
+    kpis: {
+      lra: { value: 91.2, status: 'warning' },
+      noRoom: { value: 1.2, status: 'success' },
+      reject: { value: 2.8, status: 'success' },
+      timeout: { value: 1.8, status: 'success' },
+      priceDev: { value: 1.5, status: 'success' },
+      saving: { value: 16.2, status: 'success' },
+    },
+    trends: {
+      lra: mkTrend(91.2, 2), noRoom: mkTrend(1.2, 0.5), reject: mkTrend(2.8, 1),
+      timeout: mkTrend(1.8, 0.6), priceDev: mkTrend(1.5, 0.5), saving: mkTrend(16.2, 1.5),
+    },
     hotels: [
-      { id: '1', name: '上海浦东丽思卡尔顿', city: '上海', noRoom: 0.8, reject: 1.2, priceDiff: 1.0, grade: 'A', alert: false },
-      { id: '2', name: '杭州柏悦酒店', city: '杭州', noRoom: 3.2, reject: 4.5, priceDiff: 3.8, grade: 'D', alert: true },
-      { id: '3', name: '南京涵碧楼', city: '南京', noRoom: 1.0, reject: 1.5, priceDiff: 1.2, grade: 'B', alert: false },
-      { id: '4', name: '苏州金鸡湖凯宾斯基', city: '苏州', noRoom: 0.5, reject: 0.8, priceDiff: 0.9, grade: 'A', alert: false },
-      { id: '5', name: '无锡太湖华邑', city: '无锡', noRoom: 2.5, reject: 3.8, priceDiff: 4.2, grade: 'D', alert: true },
-    ],
-  },
-  {
-    id: 'p3',
-    name: '新增城市拓展项目',
-    hotelCount: 44,
-    period: '2026.04 - 2026.12',
-    noRoomRate: 0.5,
-    noRoomStatus: 'success',
-    rejectRate: 0.9,
-    rejectStatus: 'success',
-    priceDevRate: 1.1,
-    priceDevStatus: 'success',
-    noRoomTrend: [
-      { d: '1', v: 0.8 }, { d: '5', v: 0.7 }, { d: '10', v: 0.6 },
-      { d: '15', v: 0.5 }, { d: '20', v: 0.6 }, { d: '25', v: 0.5 }, { d: '30', v: 0.5 },
-    ],
-    rejectTrend: [
-      { d: '1', v: 1.2 }, { d: '5', v: 1.0 }, { d: '10', v: 0.9 },
-      { d: '15', v: 1.1 }, { d: '20', v: 1.0 }, { d: '25', v: 0.9 }, { d: '30', v: 0.9 },
-    ],
-    priceTrend: [
-      { d: '1', v: 1.5 }, { d: '5', v: 1.3 }, { d: '10', v: 1.2 },
-      { d: '15', v: 1.1 }, { d: '20', v: 1.2 }, { d: '25', v: 1.1 }, { d: '30', v: 1.1 },
-    ],
-    hotels: [
-      { id: '1', name: '长沙万达文华', city: '长沙', noRoom: 0.4, reject: 0.6, priceDiff: 0.8, grade: 'A', alert: false },
-      { id: '2', name: '昆明洲际酒店', city: '昆明', noRoom: 0.6, reject: 1.0, priceDiff: 1.2, grade: 'A', alert: false },
-      { id: '3', name: '贵阳凯悦酒店', city: '贵阳', noRoom: 0.5, reject: 0.9, priceDiff: 1.5, grade: 'B', alert: false },
+      { id: '1', name: '上海浦东丽思卡尔顿', city: '上海', lra: 95.0, noRoom: 0.8, reject: 1.2, timeout: 1.0, priceDev: 1.0, saving: 19.5, satisfaction: 4.5, score: 90, alert: false },
+      { id: '2', name: '杭州柏悦酒店', city: '杭州', lra: 80.5, noRoom: 3.2, reject: 4.5, timeout: 5.5, priceDev: 3.8, saving: 10.2, satisfaction: 3.0, score: 38, alert: true, alertLabel: 'LRA违约·高拒单' },
+      { id: '3', name: '南京涵碧楼', city: '南京', lra: 93.8, noRoom: 1.0, reject: 1.5, timeout: 1.5, priceDev: 1.2, saving: 17.8, satisfaction: 4.2, score: 82, alert: false },
+      { id: '4', name: '苏州金鸡湖凯宾斯基', city: '苏州', lra: 96.0, noRoom: 0.5, reject: 0.8, timeout: 0.9, priceDev: 0.9, saving: 20.5, satisfaction: 4.6, score: 93, alert: false },
+      { id: '5', name: '无锡太湖华邑', city: '无锡', lra: 83.2, noRoom: 2.5, reject: 3.8, timeout: 4.2, priceDev: 4.2, saving: 11.0, satisfaction: 3.3, score: 45, alert: true, alertLabel: '到店无房·超时严重' },
     ],
   },
 ];
 
-// --- 指标卡片组件 ---
-interface MetricCardProps {
-  title: string;
-  value: number;
-  status: 'success' | 'warning' | 'danger';
-  threshold: string;
-  icon: React.ReactNode;
-  trend: { d: string; v: number }[];
-  color: string;
-}
-
-const statusConfig = {
-  success: { label: '达标', className: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-  warning: { label: '预警', className: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' },
-  danger: { label: '超标', className: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
-};
-
-function MetricCard({ title, value, status, threshold, icon, trend, color }: MetricCardProps) {
+// ========== MetricCard component ==========
+function MetricCard({ kpi, value, status, trend }: {
+  kpi: KpiDef; value: number; status: MetricStatus; trend: { d: string; v: number }[];
+}) {
+  const color = statusColor[status];
   return (
-    <Card>
-      <CardContent className="pt-5 pb-4">
-        <div className="flex items-start justify-between mb-3">
+    <Card className="relative overflow-hidden">
+      {/* left color bar */}
+      <div className={cn('absolute left-0 top-0 bottom-0 w-1 rounded-l-lg', statusBar[status])} />
+      <CardContent className="pt-4 pb-3 pl-5">
+        <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">{icon}</div>
-            <span className="text-sm font-medium text-muted-foreground">{title}</span>
+            <div className="w-7 h-7 rounded-md bg-muted flex items-center justify-center">{kpi.icon}</div>
+            <span className="text-xs font-medium text-muted-foreground">{kpi.title}</span>
           </div>
-          <Badge className={statusConfig[status].className}>{statusConfig[status].label}</Badge>
+          <Badge className={cn('text-[10px] px-1.5 py-0', statusBadge[status].cls)}>
+            {statusBadge[status].label}
+          </Badge>
         </div>
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-3xl font-bold">{value}%</p>
-            <p className="text-xs text-muted-foreground mt-1">阈值: {threshold}</p>
-          </div>
-          <div className="w-28 h-12">
-            <ChartContainer config={{ v: { label: title, color } }} className="w-full h-full !aspect-auto">
-              <LineChart data={trend} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
-                <Line type="monotone" dataKey="v" stroke={color} strokeWidth={2} dot={false} />
-                <ChartTooltip content={<ChartTooltipContent hideLabel formatter={(val) => `${val}%`} />} />
-              </LineChart>
-            </ChartContainer>
-          </div>
+        <p className="text-2xl font-bold">{value}%</p>
+        <p className="text-[10px] text-muted-foreground">阈值: {kpi.threshold}</p>
+        {/* sparkline with area fill */}
+        <div className="w-full h-10 mt-1">
+          <ChartContainer config={{ v: { label: kpi.title, color } }} className="w-full h-full !aspect-auto">
+            <AreaChart data={trend} margin={{ top: 2, right: 2, bottom: 0, left: 2 }}>
+              <defs>
+                <linearGradient id={`fill-${kpi.key}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={color} stopOpacity={0.3} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0.05} />
+                </linearGradient>
+              </defs>
+              <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} fill={`url(#fill-${kpi.key})`} dot={false} />
+              <ChartTooltip content={<ChartTooltipContent hideLabel formatter={(val) => `${val}%`} />} />
+            </AreaChart>
+          </ChartContainer>
         </div>
       </CardContent>
     </Card>
   );
 }
 
-// --- 评级颜色 ---
-const gradeColors: Record<string, string> = {
-  A: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  B: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  C: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  D: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-};
-
+// ========== Page ==========
 export default function EnterpriseComplianceMonitoring() {
   const [activeProjectId, setActiveProjectId] = useState(projectsData[0].id);
   const project = projectsData.find((p) => p.id === activeProjectId)!;
@@ -224,7 +222,7 @@ export default function EnterpriseComplianceMonitoring() {
             <p className="text-muted-foreground">协议酒店履约健康度与风险预警</p>
           </div>
 
-          {/* 项目切换 Tabs — 突出项目维度 */}
+          {/* Project selector */}
           <Card className="border-primary/20 bg-primary/[0.02]">
             <CardContent className="py-4">
               <div className="flex items-center gap-3 mb-3">
@@ -234,68 +232,37 @@ export default function EnterpriseComplianceMonitoring() {
               <Tabs value={activeProjectId} onValueChange={setActiveProjectId}>
                 <TabsList className="h-auto flex-wrap gap-1 bg-transparent p-0">
                   {projectsData.map((p) => (
-                    <TabsTrigger
-                      key={p.id}
-                      value={p.id}
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 rounded-md border data-[state=active]:border-primary border-border"
-                    >
+                    <TabsTrigger key={p.id} value={p.id}
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 rounded-md border data-[state=active]:border-primary border-border">
                       {p.name}
                     </TabsTrigger>
                   ))}
                 </TabsList>
               </Tabs>
-              {/* 项目概要信息 */}
               <div className="flex items-center gap-6 mt-3 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <Hotel className="w-3.5 h-3.5" />
-                  协议酒店 {project.hotelCount} 家
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CalendarDays className="w-3.5 h-3.5" />
-                  {project.period}
-                </span>
+                <span className="flex items-center gap-1.5"><Hotel className="w-3.5 h-3.5" />协议酒店 {project.hotelCount} 家</span>
+                <span className="flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5" />{project.period}</span>
                 {alertCount > 0 && (
                   <span className="flex items-center gap-1.5 text-destructive font-medium">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    {alertCount} 家酒店触发告警
+                    <AlertTriangle className="w-3.5 h-3.5" />{alertCount} 家酒店触发告警
                   </span>
                 )}
               </div>
             </CardContent>
           </Card>
 
-          {/* 指标卡片 */}
-          <div className="grid grid-cols-3 gap-4">
-            <MetricCard
-              title="到店无房率"
-              value={project.noRoomRate}
-              status={project.noRoomStatus}
-              threshold="≤ 2%"
-              icon={<BedDouble className="w-4 h-4" />}
-              trend={project.noRoomTrend}
-              color={project.noRoomStatus === 'success' ? 'hsl(142, 71%, 45%)' : project.noRoomStatus === 'warning' ? 'hsl(45, 93%, 47%)' : 'hsl(0, 84%, 60%)'}
-            />
-            <MetricCard
-              title="拒单率"
-              value={project.rejectRate}
-              status={project.rejectStatus}
-              threshold="≤ 3%"
-              icon={<XCircle className="w-4 h-4" />}
-              trend={project.rejectTrend}
-              color={project.rejectStatus === 'success' ? 'hsl(142, 71%, 45%)' : project.rejectStatus === 'warning' ? 'hsl(45, 93%, 47%)' : 'hsl(0, 84%, 60%)'}
-            />
-            <MetricCard
-              title="价格偏差率"
-              value={project.priceDevRate}
-              status={project.priceDevStatus}
-              threshold="≤ 2%"
-              icon={<TrendingDown className="w-4 h-4" />}
-              trend={project.priceTrend}
-              color={project.priceDevStatus === 'success' ? 'hsl(142, 71%, 45%)' : project.priceDevStatus === 'warning' ? 'hsl(45, 93%, 47%)' : 'hsl(0, 84%, 60%)'}
-            />
+          {/* 6 KPI cards */}
+          <div className="grid grid-cols-6 gap-3">
+            {kpiDefs.map((kpi) => {
+              const data = project.kpis[kpi.key as keyof typeof project.kpis];
+              return (
+                <MetricCard key={kpi.key} kpi={kpi} value={data.value} status={data.status}
+                  trend={project.trends[kpi.key]} />
+              );
+            })}
           </div>
 
-          {/* 酒店列表 */}
+          {/* Hotel table */}
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -303,47 +270,65 @@ export default function EnterpriseComplianceMonitoring() {
                 <Button variant="outline" size="sm">导出报告</Button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-0 pb-2">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>酒店名称</TableHead>
+                    <TableHead className="pl-6">酒店名称</TableHead>
                     <TableHead>城市</TableHead>
+                    <TableHead className="text-right">LRA遵守率</TableHead>
                     <TableHead className="text-right">到店无房率</TableHead>
                     <TableHead className="text-right">拒单率</TableHead>
+                    <TableHead className="text-right">确认超时率</TableHead>
                     <TableHead className="text-right">价格偏差率</TableHead>
-                    <TableHead className="text-center">综合评级</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
+                    <TableHead className="text-right">节省率</TableHead>
+                    <TableHead className="text-right">满意度</TableHead>
+                    <TableHead className="text-center w-[140px]">综合评分</TableHead>
+                    <TableHead className="text-center">状态</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {project.hotels.map((hotel) => (
-                    <TableRow
-                      key={hotel.id}
-                      className={hotel.alert ? 'bg-red-50 dark:bg-red-950/20 hover:bg-red-100/80 dark:hover:bg-red-950/30' : ''}
-                    >
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Building2 className="w-4 h-4 text-muted-foreground" />
-                          <span className="font-medium">{hotel.name}</span>
-                          {hotel.alert && <AlertTriangle className="w-3.5 h-3.5 text-destructive" />}
+                  {project.hotels.map((h) => (
+                    <TableRow key={h.id}
+                      className={cn(h.alert && 'bg-red-50 dark:bg-red-950/20 hover:bg-red-100/80 dark:hover:bg-red-950/30')}>
+                      <TableCell className="pl-2">
+                        <div className="flex items-center gap-0">
+                          {/* left red bar for alert rows */}
+                          <div className={cn('w-1 h-10 rounded-sm mr-3 shrink-0', h.alert ? 'bg-red-500' : 'bg-transparent')} />
+                          <div className="flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-muted-foreground shrink-0" />
+                            <span className="font-medium text-sm">{h.name}</span>
+                          </div>
                         </div>
                       </TableCell>
-                      <TableCell>{hotel.city}</TableCell>
-                      <TableCell className="text-right">
-                        <span className={hotel.noRoom > 2 ? 'text-destructive font-medium' : ''}>{hotel.noRoom}%</span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <span className={hotel.reject > 3 ? 'text-destructive font-medium' : ''}>{hotel.reject}%</span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <span className={hotel.priceDiff > 2 ? 'text-yellow-600 dark:text-yellow-400 font-medium' : ''}>{hotel.priceDiff}%</span>
+                      <TableCell className="text-sm">{h.city}</TableCell>
+                      <TableCell className={cn('text-right text-sm', valueColor(h.lra, true, 92, 85))}>{h.lra}%</TableCell>
+                      <TableCell className={cn('text-right text-sm', valueColor(h.noRoom, false, 2, 3))}>{h.noRoom}%</TableCell>
+                      <TableCell className={cn('text-right text-sm', valueColor(h.reject, false, 3, 5))}>{h.reject}%</TableCell>
+                      <TableCell className={cn('text-right text-sm', valueColor(h.timeout, false, 2, 4))}>{h.timeout}%</TableCell>
+                      <TableCell className={cn('text-right text-sm', valueColor(h.priceDev, false, 2, 4))}>{h.priceDev}%</TableCell>
+                      <TableCell className={cn('text-right text-sm', valueColor(h.saving, true, 15, 12))}>{h.saving}%</TableCell>
+                      <TableCell className="text-right text-sm">{h.satisfaction}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 justify-center">
+                          <span className={cn('text-sm font-bold', h.score >= 85 ? 'text-green-600' : h.score >= 70 ? 'text-blue-600' : h.score >= 60 ? 'text-orange-500' : 'text-red-600')}>
+                            {h.score}
+                          </span>
+                          <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <div className="h-full rounded-full transition-all"
+                              style={{
+                                width: `${h.score}%`,
+                                backgroundColor: h.score >= 85 ? 'hsl(142,71%,45%)' : h.score >= 70 ? 'hsl(217,91%,60%)' : h.score >= 60 ? 'hsl(25,95%,53%)' : 'hsl(0,84%,60%)',
+                              }} />
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell className="text-center">
-                        <Badge className={gradeColors[hotel.grade]}>{hotel.grade}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">详情</Button>
+                        {h.alert ? (
+                          <Badge variant="destructive" className="text-[10px] px-1.5">{h.alertLabel}</Badge>
+                        ) : (
+                          <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-[10px] px-1.5">正常</Badge>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -351,6 +336,12 @@ export default function EnterpriseComplianceMonitoring() {
               </Table>
             </CardContent>
           </Card>
+
+          {/* Scoring formula */}
+          <div className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-4 py-3 border border-border/50">
+            <span className="font-medium text-foreground/70">综合评分权重：</span>
+            LRA遵守率×20% + 到店无房率×20% + 拒单率×15% + 确认超时率×10% + 价格偏差率×15% + 协议价节省率×10% + 员工满意度×10%
+          </div>
         </div>
       </AppLayout>
       <RoleSwitcher />
