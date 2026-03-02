@@ -13,6 +13,8 @@ export interface RoomTypeEntry {
   lra: LRAType;
   cancelPolicy: CancelPolicy;
   season: SeasonType;
+  blackoutDates: string;
+  servicePromises: string[];
   filled: boolean;
 }
 
@@ -20,6 +22,17 @@ export const SEASON_OPTIONS = [
   { value: 'peak', label: '旺季' },
   { value: 'normal', label: '平季' },
   { value: 'low', label: '淡季' },
+];
+
+export const SERVICE_PROMISE_OPTIONS = [
+  { value: 'free_upgrade', label: '免费升房' },
+  { value: 'late_checkout', label: '延迟退房' },
+  { value: 'welcome_fruit', label: '欢迎水果' },
+  { value: 'free_minibar', label: '免费迷你吧' },
+  { value: 'airport_transfer', label: '接送机' },
+  { value: 'meeting_room', label: '免费会议室' },
+  { value: 'laundry', label: '免费洗衣' },
+  { value: 'gym_spa', label: '健身/SPA' },
 ];
 
 export interface HotelBranch {
