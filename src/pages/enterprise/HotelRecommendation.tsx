@@ -78,11 +78,11 @@ interface ReplacementSuggestion {
   replacementScore: number;
 }
 const replacementSuggestions: ReplacementSuggestion[] = [
-  { id: 'r1', hotelName: '北京朝阳某酒店', poiName: '北京总部', city: '北京', issueType: '拒单率高', issueDetail: '近30天拒单率38%', replacementHotel: '北京亮马河希尔顿', replacementScore: 92 },
-  { id: 'r2', hotelName: '深圳福田某酒店', poiName: '深圳研发中心', city: '深圳', issueType: '履约分低', issueDetail: '履约综合分58分', replacementHotel: '深圳南山希尔顿', replacementScore: 90 },
-  { id: 'r3', hotelName: '上海静安某酒店', poiName: '上海分公司', city: '上海', issueType: 'LRA未达标', issueDetail: 'LRA达成率仅52%', replacementHotel: '上海静安瑞吉酒店', replacementScore: 87 },
-  { id: 'r4', hotelName: '成都武侯某酒店', poiName: '成都分公司', city: '成都', issueType: '投诉率高', issueDetail: '季度投诉6次', replacementHotel: '成都天府凯悦', replacementScore: 86 },
-  { id: 'r5', hotelName: '广州越秀某酒店', poiName: '广州办事处', city: '广州', issueType: '响应超时', issueDetail: '平均响应4.2小时', replacementHotel: '广州天河丽思卡尔顿', replacementScore: 94 },
+  { id: 'r1', hotelName: '北京朝阳大悦酒店', poiName: '北京总部', city: '北京', issueType: '拒单率高', issueDetail: '近30天拒单率38%', replacementHotel: '北京亮马河希尔顿', replacementScore: 92 },
+  { id: 'r2', hotelName: '深圳福田皇庭V酒店', poiName: '深圳研发中心', city: '深圳', issueType: '履约分低', issueDetail: '履约综合分58分', replacementHotel: '深圳南山希尔顿', replacementScore: 90 },
+  { id: 'r3', hotelName: '上海静安昆仑大酒店', poiName: '上海分公司', city: '上海', issueType: 'LRA未达标', issueDetail: 'LRA达成率仅52%', replacementHotel: '上海静安瑞吉酒店', replacementScore: 87 },
+  { id: 'r4', hotelName: '成都武侯智选假日', poiName: '成都分公司', city: '成都', issueType: '投诉率高', issueDetail: '季度投诉6次', replacementHotel: '成都天府凯悦', replacementScore: 86 },
+  { id: 'r5', hotelName: '广州越秀国际大酒店', poiName: '广州办事处', city: '广州', issueType: '响应超时', issueDetail: '平均响应4.2小时', replacementHotel: '广州天河丽思卡尔顿', replacementScore: 94 },
 ];
 
 // ─── Mock: Tab 2 - 补充签约建议 ───
@@ -120,8 +120,8 @@ const renewalSuggestions: RenewalSuggestion[] = [
   { id: 'rn2', hotelName: '上海浦东香格里拉', poiName: '上海分公司', city: '上海', expiryDate: '2025-04-20', daysToExpiry: 49, lastYearNights: 1100, complianceScore: 93, suggestedAction: 'renew', reason: '核心POI覆盖，履约良好' },
   { id: 'rn3', hotelName: '深圳蛇口希尔顿南海', poiName: '深圳研发中心', city: '深圳', expiryDate: '2025-03-30', daysToExpiry: 28, lastYearNights: 600, complianceScore: 72, suggestedAction: 'renegotiate', reason: '价格偏高，建议重新议价' },
   { id: 'rn4', hotelName: '成都太古里博舍', poiName: '成都分公司', city: '成都', expiryDate: '2025-05-01', daysToExpiry: 60, lastYearNights: 400, complianceScore: 88, suggestedAction: 'renew', reason: '特色酒店，客户满意度高' },
-  { id: 'rn5', hotelName: '广州越秀某酒店', poiName: '广州办事处', city: '广州', expiryDate: '2025-03-20', daysToExpiry: 18, lastYearNights: 200, complianceScore: 45, suggestedAction: 'no-renew', reason: '履约差，投诉多，建议汰换' },
-  { id: 'rn6', hotelName: '武汉某连锁酒店', poiName: '武汉技术中心', city: '武汉', expiryDate: '2025-04-10', daysToExpiry: 39, lastYearNights: 350, complianceScore: 65, suggestedAction: 'renegotiate', reason: '间夜量尚可但服务需改善' },
+  { id: 'rn5', hotelName: '广州越秀国际大酒店', poiName: '广州办事处', city: '广州', expiryDate: '2025-03-20', daysToExpiry: 18, lastYearNights: 200, complianceScore: 45, suggestedAction: 'no-renew', reason: '履约差，投诉多，建议汰换' },
+  { id: 'rn6', hotelName: '武汉光谷金盾大酒店', poiName: '武汉技术中心', city: '武汉', expiryDate: '2025-04-10', daysToExpiry: 39, lastYearNights: 350, complianceScore: 65, suggestedAction: 'renegotiate', reason: '间夜量尚可但服务需改善' },
 ];
 
 // ─── Helpers ───
@@ -309,8 +309,8 @@ export default function HotelRecommendation() {
         <div className="space-y-4 animate-fade-in">
           {/* Header */}
           <div>
-            <h1 className="text-2xl font-bold">结构优化分析</h1>
-            <p className="text-muted-foreground text-sm">基于项目履约数据的签约酒店结构优化建议</p>
+              <h1 className="text-2xl font-bold">企业协议结构分析</h1>
+              <p className="text-muted-foreground text-sm">基于项目履约数据的协议酒店结构优化建议</p>
           </div>
 
           {/* Project selector card - same style as ComplianceMonitoring */}
