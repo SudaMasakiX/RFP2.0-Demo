@@ -1,3 +1,8 @@
+export interface SeasonPrice {
+  seasonName: string;
+  price: number | null;
+}
+
 export interface OnboardingRoomType {
   id: string;
   name: string;
@@ -6,7 +11,7 @@ export interface OnboardingRoomType {
   wifi: string;
   cancelPolicy: string;
   basePrice: number;
-  seasonPrice: number | null;
+  seasonPrices: SeasonPrice[];
   lra: boolean;
 }
 
@@ -93,7 +98,12 @@ export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
       wifi: '免费WiFi',
       cancelPolicy: '18:00前免费取消',
       basePrice: 458,
-      seasonPrice: 558,
+      seasonPrices: [
+        { seasonName: '旺季', price: 558 },
+        { seasonName: '淡季', price: 388 },
+        { seasonName: '寒假', price: 498 },
+        { seasonName: '暑假', price: 558 },
+      ],
       lra: true,
     },
     {
@@ -104,7 +114,12 @@ export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
       wifi: '免费WiFi',
       cancelPolicy: '18:00前免费取消',
       basePrice: 488,
-      seasonPrice: 598,
+      seasonPrices: [
+        { seasonName: '旺季', price: 618 },
+        { seasonName: '淡季', price: 418 },
+        { seasonName: '寒假', price: 528 },
+        { seasonName: '暑假', price: 618 },
+      ],
       lra: true,
     },
     {
@@ -115,7 +130,12 @@ export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
       wifi: '免费WiFi',
       cancelPolicy: '不可取消',
       basePrice: 788,
-      seasonPrice: null,
+      seasonPrices: [
+        { seasonName: '旺季', price: 928 },
+        { seasonName: '淡季', price: 688 },
+        { seasonName: '寒假', price: null },
+        { seasonName: '暑假', price: 928 },
+      ],
       lra: false,
     },
   ],
