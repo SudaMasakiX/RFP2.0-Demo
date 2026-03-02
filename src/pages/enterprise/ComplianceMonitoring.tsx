@@ -332,7 +332,7 @@ export default function EnterpriseComplianceMonitoring() {
                         )}
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="ghost" size="sm" className="text-primary">查看详情</Button>
+                        <Button size="sm" className="bg-info text-info-foreground hover:bg-info/90 h-7 px-3 text-xs">查看详情</Button>
                       </TableCell>
                     </TableRow>
                   ))}
