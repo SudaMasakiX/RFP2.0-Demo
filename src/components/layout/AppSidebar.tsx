@@ -60,6 +60,7 @@ const hotelNavItems: NavItem[] = [
   { id: 'onboarding', label: '入驻管理', icon: 'building', href: '/onboarding-setup' },
   { id: 'quote', label: '报价管理', icon: 'quote', href: '/bidding', badge: 5 },
   { id: 'group-rfp', label: '集团报价管理', icon: 'clients', href: '/hotel/group-rfp', badge: 3 },
+  { id: 'group-review', label: '集团报价审核', icon: 'analytics', href: '/hotel/group-review' },
   { id: 'template', label: '模版库', icon: 'template', href: '/templates' },
   { id: 'compliance', label: '履约监控', icon: 'compliance', href: '/compliance' },
   { id: 'contract', label: '合同与支付', icon: 'contract', href: '/contracts' },
