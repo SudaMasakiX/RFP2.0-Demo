@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, AlertTriangle, Package, Building2, ArrowLeft, MapPin, Star } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Package, Building2, ArrowLeft, MapPin } from 'lucide-react';
 import { MOCK_ONBOARDING_DATA } from '@/components/bidding/onboarding-form/types';
 import { CountdownBadge } from '@/components/bidding/onboarding-form/CountdownBadge';
 import { ValiditySection } from '@/components/bidding/onboarding-form/ValiditySection';
@@ -11,17 +11,6 @@ import { RoomTable } from '@/components/bidding/onboarding-form/RoomTable';
 import { HotelInfoSection } from '@/components/bidding/onboarding-form/HotelInfoSection';
 import { ErrorReportDialog } from '@/components/bidding/onboarding-form/ErrorReportDialog';
 import { toast } from 'sonner';
-
-const SERVICE_PROMISE_LABELS: Record<string, string> = {
-  free_upgrade: '免费升房',
-  late_checkout: '延迟退房',
-  welcome_fruit: '欢迎水果',
-  free_minibar: '免费迷你吧',
-  airport_transfer: '接送机',
-  meeting_room: '免费会议室',
-  laundry: '免费洗衣',
-  gym_spa: '健身/SPA',
-};
 
 // Mock task data
 const MOCK_TASK = {
@@ -131,32 +120,9 @@ export default function OnboardingPage() {
           </div>
 
           {/* Section B: 核心房型与价格 */}
-          <div className="p-6 border-b border-border">
+          <div className="p-6">
             <RoomTable rooms={MOCK_ONBOARDING_DATA.roomTypes} />
           </div>
-
-          {/* Section D: 服务承诺 */}
-          {MOCK_ONBOARDING_DATA.servicePromises.length > 0 && (
-            <div className="p-6">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-border">
-                  <Star className="w-5 h-5 text-muted-foreground" />
-                  <div>
-                    <h2 className="text-lg font-semibold text-foreground">服务承诺</h2>
-                    <p className="text-sm text-muted-foreground mt-0.5">酒店提供的增值服务项</p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {MOCK_ONBOARDING_DATA.servicePromises.map((key) => (
-                    <Badge key={key} variant="outline" className="text-sm py-1.5 px-3 font-medium bg-primary/5 text-primary border-primary/20">
-                      <Star className="w-3.5 h-3.5 mr-1.5" />
-                      {SERVICE_PROMISE_LABELS[key] || key}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
