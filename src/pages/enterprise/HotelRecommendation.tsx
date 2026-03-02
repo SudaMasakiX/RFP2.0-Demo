@@ -25,9 +25,12 @@ import {
   ArrowRight,
   Star,
   TrendingDown,
+  TrendingUp,
   Clock,
   Building2,
   ChevronRight,
+  BedDouble,
+  DollarSign,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -77,30 +80,64 @@ interface ReplacementSuggestion {
   issueDetail: string;
   replacementHotel: string;
   replacementScore: number;
+  starRating: number;
+  distance: string;
+  lastYearNights: number;
+  avgPrice: number;
+  complianceScore: number;
+  replacementPrice: number;
+  replacementDistance: string;
+  replacementStarRating: number;
 }
 const replacementSuggestions: ReplacementSuggestion[] = [
-  { id: 'r1', hotelName: '北京朝阳大悦酒店', poiName: '北京总部', city: '北京', issueType: '拒单率高', issueDetail: '近30天拒单率38%', replacementHotel: '北京亮马河希尔顿', replacementScore: 92 },
-  { id: 'r2', hotelName: '深圳福田皇庭V酒店', poiName: '深圳研发中心', city: '深圳', issueType: '履约分低', issueDetail: '履约综合分58分', replacementHotel: '深圳南山希尔顿', replacementScore: 90 },
-  { id: 'r3', hotelName: '上海静安昆仑大酒店', poiName: '上海分公司', city: '上海', issueType: 'LRA未达标', issueDetail: 'LRA达成率仅52%', replacementHotel: '上海静安瑞吉酒店', replacementScore: 87 },
-  { id: 'r4', hotelName: '成都武侯智选假日', poiName: '成都分公司', city: '成都', issueType: '投诉率高', issueDetail: '季度投诉6次', replacementHotel: '成都天府凯悦', replacementScore: 86 },
-  { id: 'r5', hotelName: '广州越秀国际大酒店', poiName: '广州办事处', city: '广州', issueType: '响应超时', issueDetail: '平均响应4.2小时', replacementHotel: '广州天河丽思卡尔顿', replacementScore: 94 },
+  { id: 'r1', hotelName: '北京朝阳大悦酒店', poiName: '北京总部', city: '北京', issueType: '拒单率高', issueDetail: '近30天拒单率38%', replacementHotel: '北京亮马河希尔顿', replacementScore: 92, starRating: 4, distance: '1.2km', lastYearNights: 320, avgPrice: 580, complianceScore: 42, replacementPrice: 620, replacementDistance: '0.8km', replacementStarRating: 5 },
+  { id: 'r2', hotelName: '深圳福田皇庭V酒店', poiName: '深圳研发中心', city: '深圳', issueType: '履约分低', issueDetail: '履约综合分58分', replacementHotel: '深圳南山希尔顿', replacementScore: 90, starRating: 4, distance: '2.1km', lastYearNights: 180, avgPrice: 520, complianceScore: 58, replacementPrice: 550, replacementDistance: '1.5km', replacementStarRating: 5 },
+  { id: 'r3', hotelName: '上海静安昆仑大酒店', poiName: '上海分公司', city: '上海', issueType: 'LRA未达标', issueDetail: 'LRA达成率仅52%', replacementHotel: '上海静安瑞吉酒店', replacementScore: 87, starRating: 5, distance: '0.6km', lastYearNights: 450, avgPrice: 780, complianceScore: 65, replacementPrice: 820, replacementDistance: '0.9km', replacementStarRating: 5 },
+  { id: 'r4', hotelName: '成都武侯智选假日', poiName: '成都分公司', city: '成都', issueType: '投诉率高', issueDetail: '季度投诉6次', replacementHotel: '成都天府凯悦', replacementScore: 86, starRating: 3, distance: '3.5km', lastYearNights: 120, avgPrice: 380, complianceScore: 51, replacementPrice: 420, replacementDistance: '2.0km', replacementStarRating: 4 },
+  { id: 'r5', hotelName: '广州越秀国际大酒店', poiName: '广州办事处', city: '广州', issueType: '响应超时', issueDetail: '平均响应4.2小时', replacementHotel: '广州天河丽思卡尔顿', replacementScore: 94, starRating: 4, distance: '1.8km', lastYearNights: 260, avgPrice: 650, complianceScore: 48, replacementPrice: 710, replacementDistance: '1.1km', replacementStarRating: 5 },
 ];
 
 // ─── Mock: Tab 2 - 补充签约建议 ───
+interface SupplementHotelDetail {
+  name: string;
+  starRating: number;
+  distance: string;
+  avgPrice: number;
+  score: number;
+}
 interface SupplementSuggestion {
   id: string;
   city: string;
   area: string;
   gapCount: number;
   poiName: string;
-  recommendedHotels: string[];
+  monthlyDemand: number;
+  currentCoverage: number;
+  recommendedHotels: SupplementHotelDetail[];
 }
 const supplementSuggestions: SupplementSuggestion[] = [
-  { id: 's1', city: '前海', area: '前海自贸区', gapCount: 3, poiName: '前海办公室', recommendedHotels: ['前海华侨城JW万豪', '前海深铁皇冠假日', '前海凯悦'] },
-  { id: 's2', city: '光明', area: '光明科学城', gapCount: 2, poiName: '光明研发中心', recommendedHotels: ['光明希尔顿花园', '光明万枫酒店'] },
-  { id: 's3', city: '成都', area: '天府新区', gapCount: 3, poiName: '成都分公司', recommendedHotels: ['成都天府凯悦', '成都天府万豪', '成都天府希尔顿'] },
-  { id: 's4', city: '武汉', area: '光谷片区', gapCount: 2, poiName: '武汉技术中心', recommendedHotels: ['武汉光谷希尔顿', '武汉光谷皇冠假日'] },
-  { id: 's5', city: '西安', area: '高新区', gapCount: 2, poiName: '西安办事处', recommendedHotels: ['西安高新万豪', '西安高新希尔顿'] },
+  { id: 's1', city: '前海', area: '前海自贸区', gapCount: 3, poiName: '前海办公室', monthlyDemand: 85, currentCoverage: 0, recommendedHotels: [
+    { name: '前海华侨城JW万豪', starRating: 5, distance: '0.8km', avgPrice: 720, score: 93 },
+    { name: '前海深铁皇冠假日', starRating: 4, distance: '1.2km', avgPrice: 480, score: 88 },
+    { name: '前海凯悦', starRating: 5, distance: '1.5km', avgPrice: 680, score: 91 },
+  ]},
+  { id: 's2', city: '光明', area: '光明科学城', gapCount: 2, poiName: '光明研发中心', monthlyDemand: 40, currentCoverage: 0, recommendedHotels: [
+    { name: '光明希尔顿花园', starRating: 4, distance: '1.0km', avgPrice: 420, score: 86 },
+    { name: '光明万枫酒店', starRating: 3, distance: '0.6km', avgPrice: 320, score: 82 },
+  ]},
+  { id: 's3', city: '成都', area: '天府新区', gapCount: 3, poiName: '成都分公司', monthlyDemand: 120, currentCoverage: 56, recommendedHotels: [
+    { name: '成都天府凯悦', starRating: 5, distance: '2.0km', avgPrice: 520, score: 89 },
+    { name: '成都天府万豪', starRating: 5, distance: '2.5km', avgPrice: 580, score: 87 },
+    { name: '成都天府希尔顿', starRating: 5, distance: '3.0km', avgPrice: 500, score: 85 },
+  ]},
+  { id: 's4', city: '武汉', area: '光谷片区', gapCount: 2, poiName: '武汉技术中心', monthlyDemand: 65, currentCoverage: 53, recommendedHotels: [
+    { name: '武汉光谷希尔顿', starRating: 5, distance: '1.8km', avgPrice: 480, score: 90 },
+    { name: '武汉光谷皇冠假日', starRating: 4, distance: '1.2km', avgPrice: 420, score: 84 },
+  ]},
+  { id: 's5', city: '西安', area: '高新区', gapCount: 2, poiName: '西安办事处', monthlyDemand: 55, currentCoverage: 50, recommendedHotels: [
+    { name: '西安高新万豪', starRating: 5, distance: '1.5km', avgPrice: 460, score: 88 },
+    { name: '西安高新希尔顿', starRating: 5, distance: '2.0km', avgPrice: 490, score: 86 },
+  ]},
 ];
 
 // ─── Mock: Tab 3 - 续签优化 ───
@@ -115,14 +152,19 @@ interface RenewalSuggestion {
   complianceScore: number;
   suggestedAction: 'renew' | 'no-renew' | 'renegotiate';
   reason: string;
+  starRating: number;
+  avgPrice: number;
+  priceChange: number;
+  satisfactionRate: number;
+  distance: string;
 }
 const renewalSuggestions: RenewalSuggestion[] = [
-  { id: 'rn1', hotelName: '北京国贸大酒店', poiName: '北京总部', city: '北京', expiryDate: '2025-04-15', daysToExpiry: 44, lastYearNights: 1500, complianceScore: 95, suggestedAction: 'renew', reason: '履约优秀，间夜量大' },
-  { id: 'rn2', hotelName: '上海浦东香格里拉', poiName: '上海分公司', city: '上海', expiryDate: '2025-04-20', daysToExpiry: 49, lastYearNights: 1100, complianceScore: 93, suggestedAction: 'renew', reason: '核心POI覆盖，履约良好' },
-  { id: 'rn3', hotelName: '深圳蛇口希尔顿南海', poiName: '深圳研发中心', city: '深圳', expiryDate: '2025-03-30', daysToExpiry: 28, lastYearNights: 600, complianceScore: 72, suggestedAction: 'renegotiate', reason: '价格偏高，建议重新议价' },
-  { id: 'rn4', hotelName: '成都太古里博舍', poiName: '成都分公司', city: '成都', expiryDate: '2025-05-01', daysToExpiry: 60, lastYearNights: 400, complianceScore: 88, suggestedAction: 'renew', reason: '特色酒店，客户满意度高' },
-  { id: 'rn5', hotelName: '广州越秀国际大酒店', poiName: '广州办事处', city: '广州', expiryDate: '2025-03-20', daysToExpiry: 18, lastYearNights: 200, complianceScore: 45, suggestedAction: 'no-renew', reason: '履约差，投诉多，建议汰换' },
-  { id: 'rn6', hotelName: '武汉光谷金盾大酒店', poiName: '武汉技术中心', city: '武汉', expiryDate: '2025-04-10', daysToExpiry: 39, lastYearNights: 350, complianceScore: 65, suggestedAction: 'renegotiate', reason: '间夜量尚可但服务需改善' },
+  { id: 'rn1', hotelName: '北京国贸大酒店', poiName: '北京总部', city: '北京', expiryDate: '2025-04-15', daysToExpiry: 44, lastYearNights: 1500, complianceScore: 95, suggestedAction: 'renew', reason: '履约优秀，间夜量大', starRating: 5, avgPrice: 850, priceChange: 3.2, satisfactionRate: 96, distance: '0.5km' },
+  { id: 'rn2', hotelName: '上海浦东香格里拉', poiName: '上海分公司', city: '上海', expiryDate: '2025-04-20', daysToExpiry: 49, lastYearNights: 1100, complianceScore: 93, suggestedAction: 'renew', reason: '核心POI覆盖，履约良好', starRating: 5, avgPrice: 920, priceChange: 5.1, satisfactionRate: 94, distance: '0.8km' },
+  { id: 'rn3', hotelName: '深圳蛇口希尔顿南海', poiName: '深圳研发中心', city: '深圳', expiryDate: '2025-03-30', daysToExpiry: 28, lastYearNights: 600, complianceScore: 72, suggestedAction: 'renegotiate', reason: '价格偏高，建议重新议价', starRating: 5, avgPrice: 780, priceChange: 8.5, satisfactionRate: 78, distance: '2.1km' },
+  { id: 'rn4', hotelName: '成都太古里博舍', poiName: '成都分公司', city: '成都', expiryDate: '2025-05-01', daysToExpiry: 60, lastYearNights: 400, complianceScore: 88, suggestedAction: 'renew', reason: '特色酒店，客户满意度高', starRating: 5, avgPrice: 680, priceChange: -2.1, satisfactionRate: 92, distance: '1.5km' },
+  { id: 'rn5', hotelName: '广州越秀国际大酒店', poiName: '广州办事处', city: '广州', expiryDate: '2025-03-20', daysToExpiry: 18, lastYearNights: 200, complianceScore: 45, suggestedAction: 'no-renew', reason: '履约差，投诉多，建议汰换', starRating: 4, avgPrice: 520, priceChange: 12.3, satisfactionRate: 45, distance: '1.8km' },
+  { id: 'rn6', hotelName: '武汉光谷金盾大酒店', poiName: '武汉技术中心', city: '武汉', expiryDate: '2025-04-10', daysToExpiry: 39, lastYearNights: 350, complianceScore: 65, suggestedAction: 'renegotiate', reason: '间夜量尚可但服务需改善', starRating: 4, avgPrice: 420, priceChange: 6.8, satisfactionRate: 68, distance: '1.2km' },
 ];
 
 // ─── Helpers ───
@@ -269,39 +311,74 @@ function CoverageAMap({ pois, selectedPOI, onSelectPOI }: CoverageAMapProps) {
   );
 }
 
+// ─── Star Rating Display ───
+function StarRating({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {Array.from({ length: rating }).map((_, i) => (
+        <Star key={i} className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
+      ))}
+    </span>
+  );
+}
+
 // ─── Replacement Card Row ───
 function ReplacementRow({ item, selected, onToggle }: { item: ReplacementSuggestion; selected: boolean; onToggle: () => void }) {
   return (
     <div className={cn(
-      'group flex items-center gap-3 p-3 rounded-lg border transition-all',
-      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/30'
+      'group rounded-lg border transition-all',
+      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/20'
     )}>
-      <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-          <span className="font-medium text-sm truncate">{item.hotelName}</span>
-          <Badge variant="outline" className="bg-destructive/8 text-destructive border-destructive/20 text-[10px] px-1.5 py-0 shrink-0">
-            <AlertTriangle className="w-2.5 h-2.5 mr-0.5" />
-            {item.issueType}
-          </Badge>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3" />{item.poiName}
-          </span>
-          <span className="text-muted-foreground/50">·</span>
-          <span>{item.issueDetail}</span>
+      <div className="flex items-start gap-3 p-3 pb-2">
+        <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0 mt-1" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-semibold text-sm truncate">{item.hotelName}</span>
+            <StarRating rating={item.starRating} />
+            <Badge variant="outline" className="bg-destructive/8 text-destructive border-destructive/20 text-[10px] px-1.5 py-0 shrink-0">
+              <AlertTriangle className="w-2.5 h-2.5 mr-0.5" />
+              {item.issueType}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
+            <span className="text-muted-foreground/30">|</span>
+            <span>{item.distance}</span>
+            <span className="text-muted-foreground/30">|</span>
+            <span className="text-destructive font-medium">{item.issueDetail}</span>
+          </div>
         </div>
       </div>
-      <div className="shrink-0 flex items-center gap-2 pl-3 border-l border-border/50">
-        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50" />
-        <div className="text-right">
-          <div className="text-xs font-medium text-primary">{item.replacementHotel}</div>
-          <div className="flex items-center justify-end gap-1 mt-0.5">
-            <Star className="w-3 h-3 text-success fill-success" />
-            <span className="text-[11px] font-semibold text-success">{item.replacementScore}</span>
-          </div>
+      {/* Metrics bar */}
+      <div className="mx-3 grid grid-cols-3 gap-2 py-2 px-3 rounded-md bg-muted/40 text-xs">
+        <div className="flex items-center gap-1.5">
+          <BedDouble className="w-3 h-3 text-muted-foreground" />
+          <span className="text-muted-foreground">年间夜</span>
+          <span className="font-semibold">{item.lastYearNights}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <DollarSign className="w-3 h-3 text-muted-foreground" />
+          <span className="text-muted-foreground">均价</span>
+          <span className="font-semibold">¥{item.avgPrice}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-muted-foreground">履约分</span>
+          <span className={cn('font-semibold', item.complianceScore >= 60 ? 'text-warning' : 'text-destructive')}>{item.complianceScore}</span>
+        </div>
+      </div>
+      {/* Replacement suggestion */}
+      <div className="mx-3 my-2 flex items-center gap-2 p-2.5 rounded-md bg-success/[0.04] border border-success/10">
+        <ArrowRight className="w-3.5 h-3.5 text-success shrink-0" />
+        <span className="text-xs text-muted-foreground">推荐替换</span>
+        <span className="text-xs font-semibold text-foreground">{item.replacementHotel}</span>
+        <StarRating rating={item.replacementStarRating} />
+        <span className="text-xs text-muted-foreground ml-auto">{item.replacementDistance}</span>
+        <span className="text-xs text-muted-foreground">·</span>
+        <span className="text-xs text-muted-foreground">¥{item.replacementPrice}/晚</span>
+        <span className="text-xs text-muted-foreground">·</span>
+        <div className="flex items-center gap-0.5">
+          <Star className="w-3 h-3 text-success fill-success" />
+          <span className="text-xs font-bold text-success">{item.replacementScore}</span>
         </div>
       </div>
     </div>
@@ -312,31 +389,53 @@ function ReplacementRow({ item, selected, onToggle }: { item: ReplacementSuggest
 function SupplementRow({ item, selected, onToggle }: { item: SupplementSuggestion; selected: boolean; onToggle: () => void }) {
   return (
     <div className={cn(
-      'group flex items-center gap-3 p-3 rounded-lg border transition-all',
-      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/30'
+      'group rounded-lg border transition-all',
+      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/20'
     )}>
-      <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Target className="w-3.5 h-3.5 text-warning shrink-0" />
-          <span className="font-medium text-sm">{item.area}</span>
-          <Badge variant="outline" className="bg-warning/8 text-warning border-warning/20 text-[10px] px-1.5 py-0">
-            缺口 {item.gapCount} 家
-          </Badge>
+      <div className="flex items-start gap-3 p-3 pb-2">
+        <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0 mt-1" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <Target className="w-3.5 h-3.5 text-warning shrink-0" />
+            <span className="font-semibold text-sm">{item.area}</span>
+            <Badge variant="outline" className="bg-warning/8 text-warning border-warning/20 text-[10px] px-1.5 py-0">
+              缺口 {item.gapCount} 家
+            </Badge>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
+            <span className="text-muted-foreground/30">|</span>
+            <span>{item.city}</span>
+          </div>
         </div>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
-          <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
-          <span className="text-muted-foreground/50">·</span>
-          <span>{item.city}</span>
+        <div className="shrink-0 flex items-center gap-4 text-xs">
+          <div className="text-center">
+            <div className="text-sm font-semibold text-warning">{item.monthlyDemand}</div>
+            <div className="text-[10px] text-muted-foreground">月需求/间夜</div>
+          </div>
+          <div className="text-center">
+            <div className={cn('text-sm font-semibold', item.currentCoverage > 0 ? 'text-warning' : 'text-destructive')}>
+              {item.currentCoverage}%
+            </div>
+            <div className="text-[10px] text-muted-foreground">当前覆盖</div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {item.recommendedHotels.map((h, i) => (
-            <span key={i} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-primary/5 text-primary border border-primary/10">
-              <Building2 className="w-3 h-3" />
-              {h}
-            </span>
-          ))}
-        </div>
+      </div>
+      {/* Recommended hotels detail list */}
+      <div className="mx-3 mb-2 space-y-1">
+        {item.recommendedHotels.map((h, i) => (
+          <div key={i} className="flex items-center gap-3 p-2 rounded-md bg-primary/[0.03] border border-primary/8 text-xs">
+            <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span className="font-medium text-foreground">{h.name}</span>
+            <StarRating rating={h.starRating} />
+            <span className="text-muted-foreground ml-auto">{h.distance}</span>
+            <span className="text-muted-foreground">¥{h.avgPrice}/晚</span>
+            <div className="flex items-center gap-0.5">
+              <Star className="w-3 h-3 text-primary fill-primary" />
+              <span className="font-semibold text-primary">{h.score}</span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -348,47 +447,77 @@ function RenewalRow({ item, selected, onToggle }: { item: RenewalSuggestion; sel
   const ActionIcon = actionConfig.icon;
   return (
     <div className={cn(
-      'group flex items-center gap-3 p-3 rounded-lg border transition-all',
-      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/30'
+      'group rounded-lg border transition-all',
+      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/20'
     )}>
-      <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-          <span className="font-medium text-sm truncate">{item.hotelName}</span>
-          <Badge variant="outline" className={cn('text-[10px] px-1.5 py-0 gap-0.5 shrink-0', actionConfig.className)}>
-            <ActionIcon className="w-2.5 h-2.5" />
-            {actionConfig.label}
-          </Badge>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
-          <span className="text-muted-foreground/50">·</span>
-          <span>{item.reason}</span>
+      <div className="flex items-start gap-3 p-3 pb-2">
+        <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0 mt-1" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-semibold text-sm truncate">{item.hotelName}</span>
+            <StarRating rating={item.starRating} />
+            <Badge variant="outline" className={cn('text-[10px] px-1.5 py-0 gap-0.5 shrink-0', actionConfig.className)}>
+              <ActionIcon className="w-2.5 h-2.5" />
+              {actionConfig.label}
+            </Badge>
+            {item.daysToExpiry <= 30 && (
+              <Badge variant="outline" className="bg-destructive/8 text-destructive border-destructive/20 text-[10px] px-1.5 py-0 animate-pulse shrink-0">
+                <Clock className="w-2.5 h-2.5 mr-0.5" />
+                紧急
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
+            <span className="text-muted-foreground/30">|</span>
+            <span>{item.distance}</span>
+            <span className="text-muted-foreground/30">|</span>
+            <span>{item.reason}</span>
+          </div>
         </div>
       </div>
-      <div className="shrink-0 flex items-center gap-4 pl-3 border-l border-border/50 text-xs">
+      {/* Metrics grid */}
+      <div className="mx-3 mb-2 grid grid-cols-5 gap-2 p-2.5 rounded-md bg-muted/40 text-xs">
         <div className="text-center">
           <div className={cn(
-            'text-sm font-semibold',
+            'text-sm font-bold',
             item.complianceScore >= 80 ? 'text-success' : item.complianceScore >= 60 ? 'text-warning' : 'text-destructive'
           )}>
             {item.complianceScore}
           </div>
-          <div className="text-[10px] text-muted-foreground">履约分</div>
+          <div className="text-[10px] text-muted-foreground mt-0.5">履约分</div>
         </div>
         <div className="text-center">
           <div className={cn(
-            'text-sm font-semibold',
+            'text-sm font-bold',
             item.daysToExpiry <= 30 ? 'text-destructive' : 'text-foreground'
           )}>
-            {item.daysToExpiry}天
+            {item.daysToExpiry}<span className="text-[10px] font-normal">天</span>
           </div>
-          <div className="text-[10px] text-muted-foreground">剩余</div>
+          <div className="text-[10px] text-muted-foreground mt-0.5">到期剩余</div>
         </div>
         <div className="text-center">
-          <div className="text-sm font-semibold text-foreground">{item.lastYearNights}</div>
-          <div className="text-[10px] text-muted-foreground">间夜</div>
+          <div className="text-sm font-bold text-foreground">{item.lastYearNights.toLocaleString()}</div>
+          <div className="text-[10px] text-muted-foreground mt-0.5">年间夜</div>
+        </div>
+        <div className="text-center">
+          <div className="flex items-center justify-center gap-0.5">
+            <span className="text-sm font-bold">¥{item.avgPrice}</span>
+            <span className={cn('text-[10px] flex items-center', item.priceChange > 0 ? 'text-destructive' : 'text-success')}>
+              {item.priceChange > 0 ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
+              {Math.abs(item.priceChange)}%
+            </span>
+          </div>
+          <div className="text-[10px] text-muted-foreground mt-0.5">均价/涨幅</div>
+        </div>
+        <div className="text-center">
+          <div className={cn(
+            'text-sm font-bold',
+            item.satisfactionRate >= 80 ? 'text-success' : item.satisfactionRate >= 60 ? 'text-warning' : 'text-destructive'
+          )}>
+            {item.satisfactionRate}%
+          </div>
+          <div className="text-[10px] text-muted-foreground mt-0.5">满意度</div>
         </div>
       </div>
     </div>
