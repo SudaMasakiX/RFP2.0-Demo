@@ -13,24 +13,27 @@ import {
 import { toast } from '@/hooks/use-toast';
 import {
   MapPin,
-  RefreshCw,
   PlusCircle,
   CalendarClock,
   PackagePlus,
   AlertTriangle,
   ArrowRightLeft,
-  TrendingDown,
   Ban,
   CheckCircle2,
   MessageSquare,
+  FolderKanban,
+  Hotel,
+  CalendarDays,
+  TrendingDown,
+  Target,
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 // ─── Mock: Projects ───
 const projects = [
-  { id: 'proj-1', name: '2025年度全国协议酒店签约项目' },
-  { id: 'proj-2', name: '华南区域补充签约项目' },
+  { id: 'proj-1', name: '2025年度全国协议酒店签约项目', hotelCount: 328, period: '2025.01 - 2025.12', replacementCount: 5, gapCount: 12, renewalCount: 6 },
+  { id: 'proj-2', name: '华南区域补充签约项目', hotelCount: 86, period: '2025.03 - 2025.12', replacementCount: 2, gapCount: 5, renewalCount: 3 },
 ];
 
 // ─── Mock: City coverage data ───
@@ -262,6 +265,7 @@ function CoverageAMap({ cities, selectedCity, onSelectCity }: CoverageAMapProps)
 // ─── Page Component ───
 export default function HotelRecommendation() {
   const [selectedProject, setSelectedProject] = useState(projects[0].id);
+  const currentProject = projects.find(p => p.id === selectedProject) || projects[0];
   const [activeTab, setActiveTab] = useState('replacement');
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
 
@@ -307,22 +311,37 @@ export default function HotelRecommendation() {
       <AppLayout>
         <div className="space-y-4 animate-fade-in">
           {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold">结构优化分析</h1>
-              <p className="text-muted-foreground text-sm">基于项目履约数据的签约酒店结构优化建议</p>
-            </div>
-            <Select value={selectedProject} onValueChange={setSelectedProject}>
-              <SelectTrigger className="w-[320px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map(p => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div>
+            <h1 className="text-2xl font-bold">结构优化分析</h1>
+            <p className="text-muted-foreground text-sm">基于项目履约数据的签约酒店结构优化建议</p>
           </div>
+
+          {/* Project selector card - same style as ComplianceMonitoring */}
+          <Card className="border-primary/20 bg-primary/[0.02]">
+            <CardContent className="py-4">
+              <div className="flex items-center gap-3 mb-3">
+                <FolderKanban className="w-5 h-5 text-primary" />
+                <span className="font-semibold text-sm">选择分析项目</span>
+              </div>
+              <Tabs value={selectedProject} onValueChange={setSelectedProject}>
+                <TabsList className="h-auto flex-wrap gap-1 bg-transparent p-0">
+                  {projects.map((p) => (
+                    <TabsTrigger key={p.id} value={p.id}
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 rounded-md border data-[state=active]:border-primary border-border">
+                      {p.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+              <div className="flex items-center gap-6 mt-3 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5"><Hotel className="w-3.5 h-3.5" />协议酒店 {currentProject.hotelCount} 家</span>
+                <span className="flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5" />{currentProject.period}</span>
+                <span className="flex items-center gap-1.5"><ArrowRightLeft className="w-3.5 h-3.5" />汰换建议 {currentProject.replacementCount} 条</span>
+                <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" />覆盖缺口 {currentProject.gapCount} 处</span>
+                <span className="flex items-center gap-1.5"><CalendarClock className="w-3.5 h-3.5" />待续签 {currentProject.renewalCount} 家</span>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Main layout: left map + right tabs */}
           <div className="grid grid-cols-12 gap-4" style={{ minHeight: '600px' }}>
