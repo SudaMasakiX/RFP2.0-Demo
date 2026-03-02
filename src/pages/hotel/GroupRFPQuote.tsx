@@ -169,7 +169,7 @@ export default function GroupRFPQuote() {
             </Button>
             <div>
               <h1 className="text-xl font-bold">
-                华住集团 — **企业协议报价
+                首旅如家集团 — **企业协议报价
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">
                 集团批量门店RFP报价填报 · 按酒店分组管理房型报价
