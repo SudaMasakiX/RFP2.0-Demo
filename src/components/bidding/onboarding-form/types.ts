@@ -27,6 +27,12 @@ export interface OnboardingFormData {
   blackoutDates: string[];
   checkInTime: string;
   checkOutTime: string;
+  guaranteePolicy: string;        // 担保政策
+  bookingChannels: string[];       // 预订渠道
+  minRoomNights: number;           // 最低保证间夜
+  commissionRate: string;          // 佣金/返佣
+  childrenPolicy: string;          // 儿童政策
+  parkingPolicy: string;           // 停车政策
   
   // 房型与价格
   roomTypes: OnboardingRoomType[];
@@ -72,6 +78,12 @@ export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
   blackoutDates: ['春节 (02-10~02-17)', '国庆 (10-01~10-07)'],
   checkInTime: '14:00',
   checkOutTime: '12:00',
+  guaranteePolicy: '18:00后需信用卡担保，No-Show扣首晚房费',
+  bookingChannels: ['GDS', '邮件', '电话', '在线预订平台'],
+  minRoomNights: 200,
+  commissionRate: '10% (含税)',
+  childrenPolicy: '12岁以下儿童免费加床（限1位）',
+  parkingPolicy: '协议客户免费地下停车，限1辆/间',
   roomTypes: [
     {
       id: '1',
