@@ -1,386 +1,541 @@
 import { useState, useMemo, useCallback } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
-import { ViewModeToggle, type ViewMode } from '@/components/shared/ViewModeToggle';
-import { POISelector, type POI } from '@/components/recommendation/POISelector';
-import { RecommendedHotelCard, type RecommendedHotel } from '@/components/recommendation/RecommendedHotelCard';
-import { CoverageGapPanel, type CoverageGap } from '@/components/recommendation/CoverageGapPanel';
-import { RecommendationMapView } from '@/components/recommendation/RecommendationMapView';
-import { SelectedHotelList } from '@/components/recommendation/SelectedHotelList';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table';
 import { toast } from '@/hooks/use-toast';
 import {
-  Search,
-  Filter,
-  SlidersHorizontal,
   MapPin,
-  Flame,
-  TrendingUp,
-  ShieldAlert,
-  Building2,
-  Target,
+  RefreshCw,
+  PlusCircle,
+  CalendarClock,
+  PackagePlus,
+  AlertTriangle,
+  ArrowRightLeft,
+  TrendingDown,
+  Ban,
+  CheckCircle2,
+  MessageSquare,
 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
-// ─── Mock Data ───
-const pois: POI[] = [
-  { id: 'poi-1', name: '北京总部', city: '北京', address: '朝阳区建国路88号', employeeCount: 1200, currentCoverage: 82, latitude: 39.9087, longitude: 116.4605 },
-  { id: 'poi-2', name: '上海分公司', city: '上海', address: '浦东新区陆家嘴环路1000号', employeeCount: 800, currentCoverage: 75, latitude: 31.2361, longitude: 121.5070 },
-  { id: 'poi-3', name: '深圳研发中心', city: '深圳', address: '南山区科技园南区', employeeCount: 600, currentCoverage: 68, latitude: 22.5350, longitude: 113.9420 },
-  { id: 'poi-4', name: '广州办事处', city: '广州', address: '天河区珠江新城', employeeCount: 300, currentCoverage: 55, latitude: 23.1291, longitude: 113.2644 },
-  { id: 'poi-5', name: '成都分公司', city: '成都', address: '高新区天府大道999号', employeeCount: 400, currentCoverage: 60, latitude: 30.5728, longitude: 104.0668 },
+// ─── Mock: Projects ───
+const projects = [
+  { id: 'proj-1', name: '2025年度全国协议酒店签约项目' },
+  { id: 'proj-2', name: '华南区域补充签约项目' },
 ];
 
-const allRecommendedHotels: RecommendedHotel[] = [
-  // 北京POI
-  { id: 'h1', name: '北京国贸大酒店', brand: '香格里拉', starRating: 5, distance: '0.5km', heatScore: 96, rating: 4.9, price: '¥880', poi: '北京总部', roomCount: 320, potentialNights: 1500, competitiveScore: 92, complianceScore: 95, tags: ['五星', '商务首选', '高频出差'], latitude: 39.9100, longitude: 116.4620 },
-  { id: 'h2', name: '北京柏悦酒店', brand: '凯悦', starRating: 5, distance: '1.2km', heatScore: 91, rating: 4.8, price: '¥1,080', poi: '北京总部', roomCount: 246, potentialNights: 800, competitiveScore: 88, complianceScore: 90, tags: ['五星', '高端商务'], latitude: 39.9150, longitude: 116.4580 },
-  { id: 'h3', name: '北京金茂万丽酒店', brand: '万豪', starRating: 5, distance: '0.8km', heatScore: 87, rating: 4.6, price: '¥620', poi: '北京总部', roomCount: 280, potentialNights: 1200, competitiveScore: 90, complianceScore: 88, tags: ['性价比高', '大型会议'], latitude: 39.9060, longitude: 116.4650 },
-  { id: 'h4', name: '北京亮马河希尔顿', brand: '希尔顿', starRating: 5, distance: '2.0km', heatScore: 82, rating: 4.5, price: '¥550', poi: '北京总部', roomCount: 350, potentialNights: 900, competitiveScore: 85, complianceScore: 92, tags: ['交通便利', '大堂休息区'], latitude: 39.9500, longitude: 116.4680, isReplacement: true, replacesHotel: '北京朝阳某酒店(履约62分)' },
-  // 上海POI
-  { id: 'h5', name: '上海浦东香格里拉', brand: '香格里拉', starRating: 5, distance: '0.8km', heatScore: 95, rating: 4.8, price: '¥680', poi: '上海分公司', roomCount: 375, potentialNights: 1100, competitiveScore: 91, complianceScore: 93, tags: ['江景', '陆家嘴核心'], latitude: 31.2380, longitude: 121.5100 },
-  { id: 'h6', name: '上海外滩华尔道夫', brand: '希尔顿', starRating: 5, distance: '1.5km', heatScore: 92, rating: 4.9, price: '¥1,280', poi: '上海分公司', roomCount: 260, potentialNights: 600, competitiveScore: 86, complianceScore: 91, tags: ['外滩地标', '高端接待'], latitude: 31.2400, longitude: 121.4900 },
-  { id: 'h7', name: '上海静安瑞吉酒店', brand: '万豪', starRating: 5, distance: '3.0km', heatScore: 88, rating: 4.7, price: '¥580', poi: '上海分公司', roomCount: 200, potentialNights: 850, competitiveScore: 89, complianceScore: 87, tags: ['静安核心', '性价比高'], latitude: 31.2290, longitude: 121.4500 },
-  // 深圳POI
-  { id: 'h8', name: '深圳南山希尔顿', brand: '希尔顿', starRating: 5, distance: '0.6km', heatScore: 90, rating: 4.6, price: '¥480', poi: '深圳研发中心', roomCount: 300, potentialNights: 950, competitiveScore: 88, complianceScore: 90, tags: ['科技园', '性价比'], latitude: 22.5370, longitude: 113.9450 },
-  { id: 'h9', name: '深圳蛇口希尔顿南海', brand: '希尔顿', starRating: 5, distance: '2.5km', heatScore: 78, rating: 4.5, price: '¥420', poi: '深圳研发中心', roomCount: 250, potentialNights: 600, competitiveScore: 82, complianceScore: 85, tags: ['海景', '交通便利'], latitude: 22.4900, longitude: 113.9200, isReplacement: true, replacesHotel: '深圳某酒店(履约58分)' },
-  // 广州POI
-  { id: 'h10', name: '广州天河丽思卡尔顿', brand: '万豪', starRating: 5, distance: '0.3km', heatScore: 93, rating: 4.8, price: '¥720', poi: '广州办事处', roomCount: 350, potentialNights: 500, competitiveScore: 90, complianceScore: 94, tags: ['珠江新城', '高端'], latitude: 23.1300, longitude: 113.2660 },
-  // 成都POI
-  { id: 'h11', name: '成都太古里博舍', brand: '瑰丽', starRating: 5, distance: '4.0km', heatScore: 85, rating: 4.7, price: '¥650', poi: '成都分公司', roomCount: 100, potentialNights: 400, competitiveScore: 84, complianceScore: 88, tags: ['设计型', '文艺'], latitude: 30.6500, longitude: 104.0800 },
-  { id: 'h12', name: '成都天府凯悦', brand: '凯悦', starRating: 5, distance: '1.0km', heatScore: 80, rating: 4.5, price: '¥450', poi: '成都分公司', roomCount: 280, potentialNights: 600, competitiveScore: 86, complianceScore: 90, tags: ['天府新区', '性价比'], latitude: 30.5750, longitude: 104.0680 },
+// ─── Mock: City coverage data ───
+interface CityHeatData {
+  id: string;
+  city: string;
+  province: string;
+  agreementCount: number;
+  demandCount: number;
+  coverageRate: number; // 0-100
+  status: 'sufficient' | 'insufficient' | 'gap';
+  // rough position on a simplified China map (percentage)
+  x: number;
+  y: number;
+}
+
+const cityHeatData: CityHeatData[] = [
+  { id: 'c1', city: '北京', province: '北京', agreementCount: 42, demandCount: 45, coverageRate: 93, status: 'sufficient', x: 72, y: 22 },
+  { id: 'c2', city: '上海', province: '上海', agreementCount: 38, demandCount: 40, coverageRate: 95, status: 'sufficient', x: 82, y: 48 },
+  { id: 'c3', city: '深圳', province: '广东', agreementCount: 28, demandCount: 30, coverageRate: 93, status: 'sufficient', x: 75, y: 72 },
+  { id: 'c4', city: '广州', province: '广东', agreementCount: 22, demandCount: 25, coverageRate: 88, status: 'sufficient', x: 72, y: 70 },
+  { id: 'c5', city: '成都', province: '四川', agreementCount: 10, demandCount: 18, coverageRate: 56, status: 'insufficient', x: 45, y: 52 },
+  { id: 'c6', city: '武汉', province: '湖北', agreementCount: 8, demandCount: 15, coverageRate: 53, status: 'insufficient', x: 65, y: 50 },
+  { id: 'c7', city: '杭州', province: '浙江', agreementCount: 18, demandCount: 20, coverageRate: 90, status: 'sufficient', x: 82, y: 46 },
+  { id: 'c8', city: '南京', province: '江苏', agreementCount: 15, demandCount: 18, coverageRate: 83, status: 'sufficient', x: 78, y: 42 },
+  { id: 'c9', city: '前海', province: '广东', agreementCount: 0, demandCount: 8, coverageRate: 0, status: 'gap', x: 73, y: 74 },
+  { id: 'c10', city: '光明', province: '广东', agreementCount: 0, demandCount: 5, coverageRate: 0, status: 'gap', x: 74, y: 73 },
+  { id: 'c11', city: '西安', province: '陕西', agreementCount: 6, demandCount: 12, coverageRate: 50, status: 'insufficient', x: 52, y: 38 },
+  { id: 'c12', city: '重庆', province: '重庆', agreementCount: 7, demandCount: 14, coverageRate: 50, status: 'insufficient', x: 48, y: 52 },
 ];
 
-const coverageGaps: CoverageGap[] = [
-  { id: 'g1', poiName: '广州办事处', city: '广州', gapType: 'no-coverage', description: '3km范围内仅1家协议酒店，建议补充2-3家', suggestedCount: 3 },
-  { id: 'g2', poiName: '深圳研发中心', city: '深圳', gapType: 'low-compliance', description: '当前协议酒店履约得分低于标准', currentHotel: '深圳某酒店', currentScore: 58, suggestedCount: 2 },
-  { id: 'g3', poiName: '成都分公司', city: '成都', gapType: 'expiring', description: '2家协议酒店将于30天内到期', suggestedCount: 2 },
-  { id: 'g4', poiName: '北京总部', city: '北京', gapType: 'low-compliance', description: '1家酒店LRA达成率持续低于70%', currentHotel: '北京朝阳某酒店', currentScore: 62, suggestedCount: 1 },
+// ─── Mock: Tab 1 - 汰换建议 ───
+interface ReplacementSuggestion {
+  id: string;
+  hotelName: string;
+  city: string;
+  issueType: string;
+  issueDetail: string;
+  replacementHotel: string;
+  replacementScore: number;
+}
+const replacementSuggestions: ReplacementSuggestion[] = [
+  { id: 'r1', hotelName: '北京朝阳某酒店', city: '北京', issueType: '拒单率高', issueDetail: '近30天拒单率38%', replacementHotel: '北京亮马河希尔顿', replacementScore: 92 },
+  { id: 'r2', hotelName: '深圳福田某酒店', city: '深圳', issueType: '履约分低', issueDetail: '履约综合分58分', replacementHotel: '深圳南山希尔顿', replacementScore: 90 },
+  { id: 'r3', hotelName: '上海静安某酒店', city: '上海', issueType: 'LRA未达标', issueDetail: 'LRA达成率仅52%', replacementHotel: '上海静安瑞吉酒店', replacementScore: 87 },
+  { id: 'r4', hotelName: '成都武侯某酒店', city: '成都', issueType: '投诉率高', issueDetail: '季度投诉6次', replacementHotel: '成都天府凯悦', replacementScore: 86 },
+  { id: 'r5', hotelName: '广州越秀某酒店', city: '广州', issueType: '响应超时', issueDetail: '平均响应4.2小时', replacementHotel: '广州天河丽思卡尔顿', replacementScore: 94 },
 ];
+
+// ─── Mock: Tab 2 - 补充签约建议 ───
+interface SupplementSuggestion {
+  id: string;
+  city: string;
+  area: string;
+  gapCount: number;
+  poiName: string;
+  recommendedHotels: string[];
+}
+const supplementSuggestions: SupplementSuggestion[] = [
+  { id: 's1', city: '前海', area: '前海自贸区', gapCount: 3, poiName: '前海办公室', recommendedHotels: ['前海华侨城JW万豪', '前海深铁皇冠假日', '前海凯悦'] },
+  { id: 's2', city: '光明', area: '光明科学城', gapCount: 2, poiName: '光明研发中心', recommendedHotels: ['光明希尔顿花园', '光明万枫酒店'] },
+  { id: 's3', city: '成都', area: '天府新区', gapCount: 3, poiName: '成都分公司', recommendedHotels: ['成都天府凯悦', '成都天府万豪', '成都天府希尔顿'] },
+  { id: 's4', city: '武汉', area: '光谷片区', gapCount: 2, poiName: '武汉技术中心', recommendedHotels: ['武汉光谷希尔顿', '武汉光谷皇冠假日'] },
+  { id: 's5', city: '西安', area: '高新区', gapCount: 2, poiName: '西安办事处', recommendedHotels: ['西安高新万豪', '西安高新希尔顿'] },
+];
+
+// ─── Mock: Tab 3 - 续签优化 ───
+interface RenewalSuggestion {
+  id: string;
+  hotelName: string;
+  city: string;
+  expiryDate: string;
+  daysToExpiry: number;
+  lastYearNights: number;
+  complianceScore: number;
+  suggestedAction: 'renew' | 'no-renew' | 'renegotiate';
+  reason: string;
+}
+const renewalSuggestions: RenewalSuggestion[] = [
+  { id: 'rn1', hotelName: '北京国贸大酒店', city: '北京', expiryDate: '2025-04-15', daysToExpiry: 44, lastYearNights: 1500, complianceScore: 95, suggestedAction: 'renew', reason: '履约优秀，间夜量大' },
+  { id: 'rn2', hotelName: '上海浦东香格里拉', city: '上海', expiryDate: '2025-04-20', daysToExpiry: 49, lastYearNights: 1100, complianceScore: 93, suggestedAction: 'renew', reason: '核心POI覆盖，履约良好' },
+  { id: 'rn3', hotelName: '深圳蛇口希尔顿南海', city: '深圳', expiryDate: '2025-03-30', daysToExpiry: 28, lastYearNights: 600, complianceScore: 72, suggestedAction: 'renegotiate', reason: '价格偏高，建议重新议价' },
+  { id: 'rn4', hotelName: '成都太古里博舍', city: '成都', expiryDate: '2025-05-01', daysToExpiry: 60, lastYearNights: 400, complianceScore: 88, suggestedAction: 'renew', reason: '特色酒店，客户满意度高' },
+  { id: 'rn5', hotelName: '广州越秀某酒店', city: '广州', expiryDate: '2025-03-20', daysToExpiry: 18, lastYearNights: 200, complianceScore: 45, suggestedAction: 'no-renew', reason: '履约差，投诉多，建议汰换' },
+  { id: 'rn6', hotelName: '武汉某连锁酒店', city: '武汉', expiryDate: '2025-04-10', daysToExpiry: 39, lastYearNights: 350, complianceScore: 65, suggestedAction: 'renegotiate', reason: '间夜量尚可但服务需改善' },
+];
+
+// ─── Helpers ───
+function getStatusColor(status: 'sufficient' | 'insufficient' | 'gap') {
+  switch (status) {
+    case 'sufficient': return 'hsl(142, 71%, 45%)';
+    case 'insufficient': return 'hsl(38, 92%, 50%)';
+    case 'gap': return 'hsl(0, 84%, 60%)';
+  }
+}
+
+function getActionConfig(action: 'renew' | 'no-renew' | 'renegotiate') {
+  switch (action) {
+    case 'renew': return { label: '续签', icon: CheckCircle2, className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    case 'no-renew': return { label: '不续签', icon: Ban, className: 'bg-rose-50 text-rose-700 border-rose-200' };
+    case 'renegotiate': return { label: '重新议价', icon: MessageSquare, className: 'bg-amber-50 text-amber-700 border-amber-200' };
+  }
+}
 
 // ─── Page Component ───
 export default function HotelRecommendation() {
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
-  const [selectedPOIs, setSelectedPOIs] = useState<string[]>(['poi-1', 'poi-2']);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('recommended');
-  const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
-  const [selectedHotels, setSelectedHotels] = useState<RecommendedHotel[]>([]);
+  const [selectedProject, setSelectedProject] = useState(projects[0].id);
+  const [activeTab, setActiveTab] = useState('replacement');
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
 
-  const handleTogglePOI = useCallback((poiId: string) => {
-    setSelectedPOIs(prev =>
-      prev.includes(poiId) ? prev.filter(id => id !== poiId) : [...prev, poiId]
-    );
-  }, []);
+  // Selections per tab
+  const [selectedReplacements, setSelectedReplacements] = useState<Set<string>>(new Set());
+  const [selectedSupplements, setSelectedSupplements] = useState<Set<string>>(new Set());
+  const [selectedRenewals, setSelectedRenewals] = useState<Set<string>>(new Set());
 
-  const filteredHotels = useMemo(() => {
-    let hotels = allRecommendedHotels;
+  const totalSelected = selectedReplacements.size + selectedSupplements.size + selectedRenewals.size;
 
-    // Filter by selected POIs
-    if (selectedPOIs.length > 0) {
-      const selectedPOINames = pois
-        .filter(p => selectedPOIs.includes(p.id))
-        .map(p => p.name);
-      hotels = hotels.filter(h => selectedPOINames.includes(h.poi));
-    }
-
-    // Filter by search
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      hotels = hotels.filter(h =>
-        h.name.toLowerCase().includes(q) ||
-        h.brand?.toLowerCase().includes(q) ||
-        h.poi.toLowerCase().includes(q)
-      );
-    }
-
-    return hotels;
-  }, [selectedPOIs, searchQuery]);
-
-  const replacementHotels = useMemo(
-    () => filteredHotels.filter(h => h.isReplacement),
-    [filteredHotels]
-  );
-
-  const handleAddToList = useCallback((hotel: RecommendedHotel) => {
-    setSelectedHotels(prev => {
-      if (prev.find(h => h.id === hotel.id)) {
-        toast({ title: '已在清单中', description: `${hotel.name} 已添加过` });
-        return prev;
-      }
-      toast({ title: '已加入清单', description: hotel.name });
-      return [...prev, hotel];
+  const toggleSelection = useCallback((set: Set<string>, setFn: React.Dispatch<React.SetStateAction<Set<string>>>, id: string) => {
+    setFn(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   }, []);
 
-  const handleRemoveFromList = useCallback((hotelId: string) => {
-    setSelectedHotels(prev => prev.filter(h => h.id !== hotelId));
-  }, []);
-
-  const handleSubmit = useCallback(() => {
+  const handleGenerateBatch = useCallback(() => {
     toast({
-      title: '提交成功',
-      description: `已将 ${selectedHotels.length} 家酒店添加到签约项目`,
+      title: '批次创建成功',
+      description: `已将 ${totalSelected} 条建议生成为新批次`,
     });
-    setSelectedHotels([]);
-  }, [selectedHotels]);
+    setSelectedReplacements(new Set());
+    setSelectedSupplements(new Set());
+    setSelectedRenewals(new Set());
+  }, [totalSelected]);
 
-  // Summary stats
-  const stats = useMemo(() => ({
-    total: filteredHotels.length,
-    highHeat: filteredHotels.filter(h => h.heatScore >= 90).length,
-    replacements: replacementHotels.length,
-    avgScore: filteredHotels.length
-      ? Math.round(filteredHotels.reduce((s, h) => s + h.competitiveScore, 0) / filteredHotels.length)
-      : 0,
-  }), [filteredHotels, replacementHotels]);
+  // Filter data by selected city
+  const filteredReplacements = selectedCity
+    ? replacementSuggestions.filter(r => r.city === selectedCity)
+    : replacementSuggestions;
+  const filteredSupplements = selectedCity
+    ? supplementSuggestions.filter(s => s.city === selectedCity)
+    : supplementSuggestions;
+  const filteredRenewals = selectedCity
+    ? renewalSuggestions.filter(r => r.city === selectedCity)
+    : renewalSuggestions;
 
   return (
     <>
       <AppLayout>
-        <div className="space-y-5 animate-fade-in">
+        <div className="space-y-4 animate-fade-in">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold">签约酒店推荐</h1>
-              <p className="text-muted-foreground text-sm">基于企业POI热力分析的智能酒店推荐引擎</p>
+              <h1 className="text-2xl font-bold">结构优化分析</h1>
+              <p className="text-muted-foreground text-sm">基于项目履约数据的签约酒店结构优化建议</p>
             </div>
-            <div className="flex items-center gap-2">
-              <ViewModeToggle mode={viewMode} onModeChange={setViewMode} />
-            </div>
+            <Select value={selectedProject} onValueChange={setSelectedProject}>
+              <SelectTrigger className="w-[320px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.map(p => (
+                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          {/* POI Selector + Search + Filter Bar */}
-          <Card>
-            <CardContent className="pt-5 pb-4">
-              <div className="flex items-center gap-3">
-                <POISelector
-                  pois={pois}
-                  selectedPOIs={selectedPOIs}
-                  onSelectPOI={handleTogglePOI}
-                  onClearAll={() => setSelectedPOIs([])}
-                />
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    placeholder="搜索酒店名称、品牌..."
-                    className="pl-9"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-                <Button variant="outline" size="sm">
-                  <Filter className="w-4 h-4 mr-1.5" />
-                  星级
-                </Button>
-                <Button variant="outline" size="sm">
-                  <SlidersHorizontal className="w-4 h-4 mr-1.5" />
-                  排序
-                </Button>
-              </div>
+          {/* Main layout: left map + right tabs */}
+          <div className="grid grid-cols-12 gap-4" style={{ minHeight: '600px' }}>
+            {/* Left: Map */}
+            <div className="col-span-5">
+              <Card className="h-full">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-primary" />
+                    城市协议覆盖热力图
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  {/* Simplified China map with city dots */}
+                  <div className="relative bg-muted/30 rounded-lg border border-border overflow-hidden" style={{ height: '480px' }}>
+                    {/* China outline placeholder - SVG simplified */}
+                    <svg viewBox="0 0 100 100" className="w-full h-full" style={{ opacity: 0.08 }}>
+                      <path d="M30,15 Q50,5 75,18 Q85,25 82,40 Q88,50 80,60 Q82,70 75,78 Q65,82 55,75 Q45,80 35,75 Q25,70 28,60 Q20,50 25,40 Q18,30 30,15Z" fill="currentColor" />
+                    </svg>
 
-              {/* Selected POI chips */}
-              {selectedPOIs.length > 0 && (
-                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/50">
-                  <span className="text-xs text-muted-foreground shrink-0">已选POI:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {pois
-                      .filter(p => selectedPOIs.includes(p.id))
-                      .map(poi => (
-                        <Badge
-                          key={poi.id}
-                          variant="secondary"
-                          className="text-xs cursor-pointer hover:bg-destructive/10 hover:text-destructive transition-colors"
-                          onClick={() => handleTogglePOI(poi.id)}
+                    {/* City dots */}
+                    {cityHeatData.map(city => (
+                      <button
+                        key={city.id}
+                        className={cn(
+                          'absolute flex flex-col items-center gap-0.5 transition-all duration-200 group',
+                          selectedCity === city.city ? 'z-10 scale-125' : 'z-1 hover:scale-110'
+                        )}
+                        style={{
+                          left: `${city.x}%`,
+                          top: `${city.y}%`,
+                          transform: 'translate(-50%, -50%)',
+                        }}
+                        onClick={() => setSelectedCity(prev => prev === city.city ? null : city.city)}
+                      >
+                        <div
+                          className={cn(
+                            'w-3 h-3 rounded-full border-2 border-white shadow-md transition-all',
+                            selectedCity === city.city && 'ring-2 ring-offset-1',
+                          )}
+                          style={{
+                            backgroundColor: getStatusColor(city.status),
+                          }}
+                        />
+                        <span className={cn(
+                          'text-[10px] font-medium leading-none whitespace-nowrap',
+                          selectedCity === city.city ? 'text-foreground font-semibold' : 'text-muted-foreground'
+                        )}>
+                          {city.city}
+                        </span>
+                        {/* Tooltip on hover */}
+                        <div className="absolute bottom-full mb-2 hidden group-hover:block bg-popover border border-border rounded-lg shadow-lg p-2 min-w-[140px] text-left z-20">
+                          <div className="text-xs font-semibold mb-1">{city.city}</div>
+                          <div className="text-[10px] text-muted-foreground space-y-0.5">
+                            <div>协议酒店: {city.agreementCount}</div>
+                            <div>需求数量: {city.demandCount}</div>
+                            <div className="flex items-center gap-1">
+                              覆盖率:
+                              <span style={{ color: getStatusColor(city.status) }} className="font-medium">
+                                {city.coverageRate}%
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Legend */}
+                  <div className="flex items-center justify-center gap-4 mt-3">
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getStatusColor('sufficient') }} />
+                      <span className="text-muted-foreground">覆盖充足</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getStatusColor('insufficient') }} />
+                      <span className="text-muted-foreground">覆盖不足</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getStatusColor('gap') }} />
+                      <span className="text-muted-foreground">覆盖缺口</span>
+                    </div>
+                  </div>
+
+                  {/* City stats list */}
+                  <div className="mt-3 space-y-1 max-h-[160px] overflow-y-auto">
+                    {cityHeatData
+                      .sort((a, b) => a.coverageRate - b.coverageRate)
+                      .map(city => (
+                        <button
+                          key={city.id}
+                          className={cn(
+                            'w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors',
+                            selectedCity === city.city ? 'bg-primary/5 border border-primary/20' : 'hover:bg-muted/60'
+                          )}
+                          onClick={() => setSelectedCity(prev => prev === city.city ? null : city.city)}
                         >
-                          <MapPin className="w-3 h-3 mr-1" />
-                          {poi.name}
-                          <span className="ml-1 text-muted-foreground">覆盖{poi.currentCoverage}%</span>
-                        </Badge>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="w-2 h-2 rounded-full"
+                              style={{ backgroundColor: getStatusColor(city.status) }}
+                            />
+                            <span className="font-medium">{city.city}</span>
+                          </div>
+                          <div className="flex items-center gap-3 text-muted-foreground">
+                            <span>{city.agreementCount}/{city.demandCount}</span>
+                            <span
+                              className="font-medium min-w-[36px] text-right"
+                              style={{ color: getStatusColor(city.status) }}
+                            >
+                              {city.coverageRate}%
+                            </span>
+                          </div>
+                        </button>
                       ))}
                   </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Stats Summary */}
-          <div className="grid grid-cols-4 gap-4">
-            <div className="stat-card flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <div className="text-xl font-bold">{stats.total}</div>
-                <div className="text-xs text-muted-foreground">推荐酒店</div>
-              </div>
-            </div>
-            <div className="stat-card flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                <Flame className="w-5 h-5 text-destructive" />
-              </div>
-              <div>
-                <div className="text-xl font-bold">{stats.highHeat}</div>
-                <div className="text-xs text-muted-foreground">高热度(≥90)</div>
-              </div>
-            </div>
-            <div className="stat-card flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
-                <Target className="w-5 h-5 text-success" />
-              </div>
-              <div>
-                <div className="text-xl font-bold">{stats.replacements}</div>
-                <div className="text-xs text-muted-foreground">替换推荐</div>
-              </div>
-            </div>
-            <div className="stat-card flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-info/10 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-info" />
-              </div>
-              <div>
-                <div className="text-xl font-bold">{stats.avgScore}</div>
-                <div className="text-xs text-muted-foreground">平均竞争力</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Main Content Area */}
-          <div className="grid grid-cols-12 gap-5">
-            {/* Left: Hotels */}
-            <div className="col-span-8">
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-                <TabsList>
-                  <TabsTrigger value="recommended">
-                    智能推荐
-                    <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5">{filteredHotels.length}</Badge>
-                  </TabsTrigger>
-                  <TabsTrigger value="replacement">
-                    替换建议
-                    <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5">{replacementHotels.length}</Badge>
-                  </TabsTrigger>
-                  <TabsTrigger value="history">历史合作</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="recommended">
-                  {viewMode === 'list' ? (
-                    <div className="grid grid-cols-2 gap-4">
-                      {filteredHotels.map((hotel) => (
-                        <RecommendedHotelCard
-                          key={hotel.id}
-                          hotel={hotel}
-                          isSelected={selectedHotelId === hotel.id}
-                          onAddToList={handleAddToList}
-                          onViewDetail={(h) => setSelectedHotelId(h.id === selectedHotelId ? null : h.id)}
-                        />
-                      ))}
-                      {filteredHotels.length === 0 && (
-                        <div className="col-span-2 p-12 text-center">
-                          <Search className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
-                          <p className="text-sm text-muted-foreground">未找到匹配的酒店推荐</p>
-                          <p className="text-xs text-muted-foreground mt-1">请调整POI选择或搜索条件</p>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <RecommendationMapView
-                      hotels={filteredHotels}
-                      pois={pois}
-                      selectedPOIs={selectedPOIs}
-                      selectedHotelId={selectedHotelId}
-                      onSelectHotel={(h) => setSelectedHotelId(h.id)}
-                    />
-                  )}
-                </TabsContent>
-
-                <TabsContent value="replacement">
-                  {viewMode === 'list' ? (
-                    <div className="grid grid-cols-2 gap-4">
-                      {replacementHotels.map((hotel) => (
-                        <RecommendedHotelCard
-                          key={hotel.id}
-                          hotel={hotel}
-                          isSelected={selectedHotelId === hotel.id}
-                          onAddToList={handleAddToList}
-                          onViewDetail={(h) => setSelectedHotelId(h.id === selectedHotelId ? null : h.id)}
-                        />
-                      ))}
-                      {replacementHotels.length === 0 && (
-                        <div className="col-span-2 p-12 text-center">
-                          <ShieldAlert className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
-                          <p className="text-sm text-muted-foreground">暂无替换建议</p>
-                          <p className="text-xs text-muted-foreground mt-1">所有当前协议酒店履约表现良好</p>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <RecommendationMapView
-                      hotels={replacementHotels}
-                      pois={pois}
-                      selectedPOIs={selectedPOIs}
-                      selectedHotelId={selectedHotelId}
-                      onSelectHotel={(h) => setSelectedHotelId(h.id)}
-                    />
-                  )}
-                </TabsContent>
-
-                <TabsContent value="history">
-                  <Card>
-                    <CardContent className="pt-6">
-                      <div className="text-center p-8">
-                        <Building2 className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
-                        <p className="text-sm text-muted-foreground">历史合作酒店列表</p>
-                        <p className="text-xs text-muted-foreground mt-1">显示过往协议期内合作过的酒店，可快速重新添加</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
-            </div>
-
-            {/* Right: Coverage Gap Analysis */}
-            <div className="col-span-4">
-              <Card className="sticky top-6">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 text-warning" />
-                    覆盖缺口分析
-                  </CardTitle>
-                  <p className="text-xs text-muted-foreground">
-                    基于已选POI识别的覆盖不足区域
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <CoverageGapPanel
-                    gaps={coverageGaps}
-                    onViewSuggestions={(gap) => {
-                      // Focus on the relevant POI
-                      const poi = pois.find(p => p.name === gap.poiName);
-                      if (poi && !selectedPOIs.includes(poi.id)) {
-                        setSelectedPOIs(prev => [...prev, poi.id]);
-                      }
-                      setActiveTab('recommended');
-                      toast({
-                        title: `查看${gap.poiName}推荐`,
-                        description: `已筛选 ${gap.suggestedCount} 个推荐酒店`,
-                      });
-                    }}
-                  />
                 </CardContent>
               </Card>
             </div>
+
+            {/* Right: Tabs */}
+            <div className="col-span-7 flex flex-col">
+              <Card className="flex-1 flex flex-col">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+                  <div className="px-4 pt-4">
+                    <TabsList className="w-full">
+                      <TabsTrigger value="replacement" className="flex-1 gap-1.5">
+                        <ArrowRightLeft className="w-3.5 h-3.5" />
+                        汰换建议
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">{replacementSuggestions.length}</Badge>
+                      </TabsTrigger>
+                      <TabsTrigger value="supplement" className="flex-1 gap-1.5">
+                        <PlusCircle className="w-3.5 h-3.5" />
+                        补充签约
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">{supplementSuggestions.length}</Badge>
+                      </TabsTrigger>
+                      <TabsTrigger value="renewal" className="flex-1 gap-1.5">
+                        <CalendarClock className="w-3.5 h-3.5" />
+                        续签优化
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">{renewalSuggestions.length}</Badge>
+                      </TabsTrigger>
+                    </TabsList>
+                  </div>
+
+                  {selectedCity && (
+                    <div className="px-4 pt-2">
+                      <Badge variant="outline" className="text-xs gap-1">
+                        <MapPin className="w-3 h-3" />
+                        筛选: {selectedCity}
+                        <button className="ml-1 hover:text-destructive" onClick={() => setSelectedCity(null)}>×</button>
+                      </Badge>
+                    </div>
+                  )}
+
+                  {/* Tab 1: 汰换建议 */}
+                  <TabsContent value="replacement" className="flex-1 px-4 pb-4 mt-0">
+                    <div className="rounded-md border border-border overflow-hidden mt-3">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/30">
+                            <TableHead className="w-10"><Checkbox checked={selectedReplacements.size === filteredReplacements.length && filteredReplacements.length > 0} onCheckedChange={(checked) => { if (checked) setSelectedReplacements(new Set(filteredReplacements.map(r => r.id))); else setSelectedReplacements(new Set()); }} /></TableHead>
+                            <TableHead>酒店名称</TableHead>
+                            <TableHead>城市</TableHead>
+                            <TableHead>问题类型</TableHead>
+                            <TableHead>问题详情</TableHead>
+                            <TableHead>推荐替代酒店</TableHead>
+                            <TableHead className="text-center">评分</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredReplacements.map(r => (
+                            <TableRow key={r.id} className={cn(selectedReplacements.has(r.id) && 'bg-primary/5')}>
+                              <TableCell><Checkbox checked={selectedReplacements.has(r.id)} onCheckedChange={() => toggleSelection(selectedReplacements, setSelectedReplacements, r.id)} /></TableCell>
+                              <TableCell className="font-medium">{r.hotelName}</TableCell>
+                              <TableCell>{r.city}</TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="bg-rose-50 text-rose-600 border-rose-200 text-[10px]">
+                                  <AlertTriangle className="w-3 h-3 mr-1" />
+                                  {r.issueType}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-muted-foreground text-xs">{r.issueDetail}</TableCell>
+                              <TableCell>
+                                <span className="text-primary font-medium text-xs">→ {r.replacementHotel}</span>
+                              </TableCell>
+                              <TableCell className="text-center">
+                                <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200 text-[10px]">{r.replacementScore}</Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                          {filteredReplacements.length === 0 && (
+                            <TableRow>
+                              <TableCell colSpan={7} className="text-center py-8 text-muted-foreground text-sm">
+                                该城市暂无汰换建议
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </TabsContent>
+
+                  {/* Tab 2: 补充签约建议 */}
+                  <TabsContent value="supplement" className="flex-1 px-4 pb-4 mt-0">
+                    <div className="rounded-md border border-border overflow-hidden mt-3">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/30">
+                            <TableHead className="w-10"><Checkbox checked={selectedSupplements.size === filteredSupplements.length && filteredSupplements.length > 0} onCheckedChange={(checked) => { if (checked) setSelectedSupplements(new Set(filteredSupplements.map(s => s.id))); else setSelectedSupplements(new Set()); }} /></TableHead>
+                            <TableHead>城市</TableHead>
+                            <TableHead>区域</TableHead>
+                            <TableHead>关联POI</TableHead>
+                            <TableHead className="text-center">缺口数量</TableHead>
+                            <TableHead>推荐酒店</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredSupplements.map(s => (
+                            <TableRow key={s.id} className={cn(selectedSupplements.has(s.id) && 'bg-primary/5')}>
+                              <TableCell><Checkbox checked={selectedSupplements.has(s.id)} onCheckedChange={() => toggleSelection(selectedSupplements, setSelectedSupplements, s.id)} /></TableCell>
+                              <TableCell className="font-medium">{s.city}</TableCell>
+                              <TableCell>{s.area}</TableCell>
+                              <TableCell className="text-xs text-muted-foreground">{s.poiName}</TableCell>
+                              <TableCell className="text-center">
+                                <Badge variant="outline" className="bg-amber-50 text-amber-600 border-amber-200 text-[10px]">{s.gapCount} 家</Badge>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex flex-wrap gap-1">
+                                  {s.recommendedHotels.map((h, i) => (
+                                    <Badge key={i} variant="secondary" className="text-[10px]">{h}</Badge>
+                                  ))}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                          {filteredSupplements.length === 0 && (
+                            <TableRow>
+                              <TableCell colSpan={6} className="text-center py-8 text-muted-foreground text-sm">
+                                该城市暂无补充签约建议
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </TabsContent>
+
+                  {/* Tab 3: 续签优化 */}
+                  <TabsContent value="renewal" className="flex-1 px-4 pb-4 mt-0">
+                    <div className="rounded-md border border-border overflow-hidden mt-3">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-muted/30">
+                            <TableHead className="w-10"><Checkbox checked={selectedRenewals.size === filteredRenewals.length && filteredRenewals.length > 0} onCheckedChange={(checked) => { if (checked) setSelectedRenewals(new Set(filteredRenewals.map(r => r.id))); else setSelectedRenewals(new Set()); }} /></TableHead>
+                            <TableHead>酒店名称</TableHead>
+                            <TableHead>城市</TableHead>
+                            <TableHead>到期时间</TableHead>
+                            <TableHead className="text-center">剩余天数</TableHead>
+                            <TableHead className="text-center">履约分</TableHead>
+                            <TableHead>建议动作</TableHead>
+                            <TableHead>原因</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredRenewals.map(r => {
+                            const actionConfig = getActionConfig(r.suggestedAction);
+                            const ActionIcon = actionConfig.icon;
+                            return (
+                              <TableRow key={r.id} className={cn(selectedRenewals.has(r.id) && 'bg-primary/5')}>
+                                <TableCell><Checkbox checked={selectedRenewals.has(r.id)} onCheckedChange={() => toggleSelection(selectedRenewals, setSelectedRenewals, r.id)} /></TableCell>
+                                <TableCell className="font-medium">{r.hotelName}</TableCell>
+                                <TableCell>{r.city}</TableCell>
+                                <TableCell className="text-xs">{r.expiryDate}</TableCell>
+                                <TableCell className="text-center">
+                                  <Badge variant="outline" className={cn(
+                                    'text-[10px]',
+                                    r.daysToExpiry <= 30 ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-muted text-muted-foreground'
+                                  )}>
+                                    {r.daysToExpiry}天
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="text-center">
+                                  <span className={cn(
+                                    'text-xs font-medium',
+                                    r.complianceScore >= 80 ? 'text-emerald-600' : r.complianceScore >= 60 ? 'text-amber-600' : 'text-rose-600'
+                                  )}>
+                                    {r.complianceScore}
+                                  </span>
+                                </TableCell>
+                                <TableCell>
+                                  <Badge variant="outline" className={cn('text-[10px] gap-1', actionConfig.className)}>
+                                    <ActionIcon className="w-3 h-3" />
+                                    {actionConfig.label}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="text-muted-foreground text-xs max-w-[160px] truncate">{r.reason}</TableCell>
+                              </TableRow>
+                            );
+                          })}
+                          {filteredRenewals.length === 0 && (
+                            <TableRow>
+                              <TableCell colSpan={8} className="text-center py-8 text-muted-foreground text-sm">
+                                该城市暂无续签优化建议
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </Card>
+            </div>
           </div>
+
+          {/* Bottom: Generate batch button */}
+          {totalSelected > 0 && (
+            <div className="sticky bottom-0 bg-background/95 backdrop-blur-sm border-t border-border -mx-6 px-6 py-4 flex items-center justify-between animate-fade-in">
+              <div className="flex items-center gap-3 text-sm">
+                <span className="text-muted-foreground">已选择:</span>
+                {selectedReplacements.size > 0 && (
+                  <Badge variant="secondary" className="text-xs">汰换 {selectedReplacements.size} 条</Badge>
+                )}
+                {selectedSupplements.size > 0 && (
+                  <Badge variant="secondary" className="text-xs">补充 {selectedSupplements.size} 条</Badge>
+                )}
+                {selectedRenewals.size > 0 && (
+                  <Badge variant="secondary" className="text-xs">续签 {selectedRenewals.size} 条</Badge>
+                )}
+              </div>
+              <Button size="lg" onClick={handleGenerateBatch} className="px-8">
+                <PackagePlus className="w-4 h-4 mr-2" />
+                将选中建议生成为新批次 ({totalSelected})
+              </Button>
+            </div>
+          )}
         </div>
       </AppLayout>
-
-      {/* Floating selection cart */}
-      <SelectedHotelList
-        hotels={selectedHotels}
-        onRemove={handleRemoveFromList}
-        onSubmit={handleSubmit}
-      />
 
       <RoleSwitcher />
     </>
