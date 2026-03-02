@@ -10,6 +10,7 @@ export interface RoomTypeEntry {
   roomType: string;
   rackPrice: number;
   agreementPrice: string;
+  discountRate: string;
   breakfast: BreakfastType;
   lra: LRAType;
   cancelPolicy: CancelPolicy;
