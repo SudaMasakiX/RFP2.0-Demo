@@ -22,12 +22,14 @@ import {
   Copy,
   Layers,
   Filter,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { HotelBranchGroup } from '@/components/hotel/group-rfp/HotelBranchGroup';
 import { MOCK_HOTELS } from '@/components/hotel/group-rfp/mockData';
+import { LanyonImportDialog } from '@/components/hotel/group-rfp/LanyonImportDialog';
 import {
   HotelBranch,
   RoomTypeEntry,
@@ -49,6 +51,7 @@ export default function GroupRFPQuote() {
   const [batchBlackout, setBatchBlackout] = useState('');
   const [batchPriceType, setBatchPriceType] = useState('');
   const [batchPromises, setBatchPromises] = useState<string[]>([]);
+  const [importOpen, setImportOpen] = useState(false);
   const [cityFilter, setCityFilter] = useState('all');
 
   const allRooms = hotels.flatMap((h) => h.roomTypes);
@@ -161,6 +164,7 @@ export default function GroupRFPQuote() {
   };
 
   return (
+    <>
     <AppLayout>
       <div className="space-y-4 animate-fade-in">
         {/* Header */}
@@ -183,10 +187,16 @@ export default function GroupRFPQuote() {
               </p>
             </div>
           </div>
-          <Button onClick={handleSubmit} className="gap-1.5">
-            <Send className="w-4 h-4" />
-            批量提交
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => setImportOpen(true)} className="gap-1.5">
+              <FileSpreadsheet className="w-4 h-4" />
+              导入 Lanyon 报价
+            </Button>
+            <Button onClick={handleSubmit} className="gap-1.5">
+              <Send className="w-4 h-4" />
+              批量提交
+            </Button>
+          </div>
         </div>
 
         <div className="flex gap-4" style={{ height: 'calc(100vh - 140px)' }}>
@@ -438,5 +448,13 @@ export default function GroupRFPQuote() {
         </div>
       </div>
     </AppLayout>
+
+    <LanyonImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      existingHotels={hotels}
+      onImport={setHotels}
+    />
+    </>
   );
 }

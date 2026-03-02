@@ -1,0 +1,471 @@
+import { useState, useRef } from 'react';
+import * as XLSX from 'xlsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Upload,
+  FileSpreadsheet,
+  CheckCircle2,
+  AlertTriangle,
+  X,
+  Download,
+} from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { HotelBranch, RoomTypeEntry, BreakfastType, LRAType, CancelPolicy, SeasonType, PriceType } from './types';
+
+interface LanyonImportDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  existingHotels: HotelBranch[];
+  onImport: (hotels: HotelBranch[]) => void;
+}
+
+interface ParsedRow {
+  hotelName: string;
+  city: string;
+  starLevel: string;
+  roomType: string;
+  rackPrice: number;
+  priceType: string;
+  agreementPrice: string;
+  discountRate: string;
+  breakfast: string;
+  lra: string;
+  cancelPolicy: string;
+  season: string;
+  blackoutDates: string;
+  matched: boolean;
+  matchedHotelId?: string;
+  matchedRoomId?: string;
+}
+
+// Map Lanyon field values to our types
+const mapBreakfast = (v: string): BreakfastType => {
+  const lower = (v || '').toLowerCase().trim();
+  if (lower.includes('双早') || lower.includes('double')) return 'double';
+  if (lower.includes('单早') || lower.includes('single')) return 'single';
+  return 'none';
+};
+
+const mapLra = (v: string): LRAType => {
+  const lower = (v || '').toUpperCase().trim();
+  if (lower.includes('NLRA')) return 'nlra';
+  return 'lra';
+};
+
+const mapCancelPolicy = (v: string): CancelPolicy => {
+  const lower = (v || '').trim();
+  if (lower.includes('48')) return 'free_48h';
+  if (lower.includes('不可') || lower.includes('non')) return 'non_refundable';
+  if (lower.includes('弹性') || lower.includes('flex')) return 'flexible';
+  return 'free_24h';
+};
+
+const mapSeason = (v: string): SeasonType => {
+  const lower = (v || '').trim();
+  if (lower.includes('旺') || lower.includes('peak')) return 'peak';
+  if (lower.includes('淡') || lower.includes('low')) return 'low';
+  return 'normal';
+};
+
+const mapPriceType = (v: string): PriceType => {
+  const lower = (v || '').trim();
+  if (lower.includes('折扣') || lower.includes('discount')) return 'discount';
+  return 'fixed';
+};
+
+// Expected Lanyon column headers mapping
+const COLUMN_MAP: Record<string, string> = {
+  '酒店名称': 'hotelName',
+  'Hotel Name': 'hotelName',
+  'Property Name': 'hotelName',
+  '城市': 'city',
+  'City': 'city',
+  '星级': 'starLevel',
+  'Star Level': 'starLevel',
+  'Category': 'starLevel',
+  '房型': 'roomType',
+  'Room Type': 'roomType',
+  '门市价': 'rackPrice',
+  'Rack Rate': 'rackPrice',
+  '价格类型': 'priceType',
+  'Price Type': 'priceType',
+  '协议价': 'agreementPrice',
+  'Negotiated Rate': 'agreementPrice',
+  'Agreement Price': 'agreementPrice',
+  '折扣率': 'discountRate',
+  'Discount Rate': 'discountRate',
+  'Discount': 'discountRate',
+  '早餐': 'breakfast',
+  'Breakfast': 'breakfast',
+  'LRA': 'lra',
+  '取消政策': 'cancelPolicy',
+  'Cancellation Policy': 'cancelPolicy',
+  'Cancel Policy': 'cancelPolicy',
+  '季节': 'season',
+  'Season': 'season',
+  '不适用日期': 'blackoutDates',
+  'Blackout Dates': 'blackoutDates',
+};
+
+export function LanyonImportDialog({
+  open,
+  onOpenChange,
+  existingHotels,
+  onImport,
+}: LanyonImportDialogProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [parsedRows, setParsedRows] = useState<ParsedRow[]>([]);
+  const [fileName, setFileName] = useState('');
+  const [parsing, setParsing] = useState(false);
+  const [step, setStep] = useState<'upload' | 'preview'>('upload');
+
+  const matchedCount = parsedRows.filter((r) => r.matched).length;
+  const unmatchedCount = parsedRows.filter((r) => !r.matched).length;
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setFileName(file.name);
+    setParsing(true);
+
+    try {
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      const jsonRows = XLSX.utils.sheet_to_json<Record<string, any>>(sheet);
+
+      if (jsonRows.length === 0) {
+        toast({ title: '文件为空', description: '未找到有效数据行', variant: 'destructive' });
+        setParsing(false);
+        return;
+      }
+
+      // Map columns
+      const headers = Object.keys(jsonRows[0]);
+      const colMapping: Record<string, string> = {};
+      for (const header of headers) {
+        const trimmed = header.trim();
+        if (COLUMN_MAP[trimmed]) {
+          colMapping[header] = COLUMN_MAP[trimmed];
+        }
+      }
+
+      const parsed: ParsedRow[] = jsonRows.map((row) => {
+        const mapped: Record<string, any> = {};
+        for (const [excelCol, fieldName] of Object.entries(colMapping)) {
+          mapped[fieldName] = row[excelCol] ?? '';
+        }
+
+        const hotelName = String(mapped.hotelName || '').trim();
+        const roomType = String(mapped.roomType || '').trim();
+
+        // Try to match with existing hotels
+        let matched = false;
+        let matchedHotelId: string | undefined;
+        let matchedRoomId: string | undefined;
+
+        for (const hotel of existingHotels) {
+          if (hotel.branchName.includes(hotelName) || hotelName.includes(hotel.branchName)) {
+            for (const room of hotel.roomTypes) {
+              if (room.roomType === roomType) {
+                matched = true;
+                matchedHotelId = hotel.id;
+                matchedRoomId = room.id;
+                break;
+              }
+            }
+            if (!matchedRoomId) {
+              matchedHotelId = hotel.id;
+            }
+            break;
+          }
+        }
+
+        return {
+          hotelName,
+          city: String(mapped.city || '').trim(),
+          starLevel: String(mapped.starLevel || '').trim(),
+          roomType,
+          rackPrice: Number(mapped.rackPrice) || 0,
+          priceType: String(mapped.priceType || '').trim(),
+          agreementPrice: String(mapped.agreementPrice || '').trim(),
+          discountRate: String(mapped.discountRate || '').trim(),
+          breakfast: String(mapped.breakfast || '').trim(),
+          lra: String(mapped.lra || '').trim(),
+          cancelPolicy: String(mapped.cancelPolicy || '').trim(),
+          season: String(mapped.season || '').trim(),
+          blackoutDates: String(mapped.blackoutDates || '').trim(),
+          matched,
+          matchedHotelId,
+          matchedRoomId,
+        };
+      });
+
+      setParsedRows(parsed);
+      setStep('preview');
+    } catch (err) {
+      toast({ title: '文件解析失败', description: '请确认文件格式是否正确 (支持 .xlsx / .xls / .csv)', variant: 'destructive' });
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  const handleConfirmImport = () => {
+    // Apply matched rows to existing hotels
+    const updatedHotels = existingHotels.map((hotel) => {
+      const hotelRows = parsedRows.filter((r) => r.matchedHotelId === hotel.id);
+      if (hotelRows.length === 0) return hotel;
+
+      return {
+        ...hotel,
+        roomTypes: hotel.roomTypes.map((room) => {
+          const matchedRow = hotelRows.find((r) => r.matchedRoomId === room.id);
+          if (!matchedRow) return room;
+
+          const pt = mapPriceType(matchedRow.priceType);
+          return {
+            ...room,
+            priceType: pt,
+            agreementPrice: pt === 'fixed' ? matchedRow.agreementPrice || room.agreementPrice : room.agreementPrice,
+            discountRate: pt === 'discount' ? matchedRow.discountRate || room.discountRate : room.discountRate,
+            breakfast: mapBreakfast(matchedRow.breakfast),
+            lra: mapLra(matchedRow.lra),
+            cancelPolicy: mapCancelPolicy(matchedRow.cancelPolicy),
+            season: mapSeason(matchedRow.season),
+            blackoutDates: matchedRow.blackoutDates || room.blackoutDates,
+            filled: pt === 'discount'
+              ? !!(matchedRow.discountRate || room.discountRate)
+              : !!(matchedRow.agreementPrice || room.agreementPrice),
+          };
+        }),
+      };
+    });
+
+    onImport(updatedHotels);
+    toast({
+      title: '导入成功',
+      description: `已匹配更新 ${matchedCount} 个房型报价，${unmatchedCount} 个未匹配`,
+    });
+    handleClose();
+  };
+
+  const handleClose = () => {
+    setParsedRows([]);
+    setFileName('');
+    setStep('upload');
+    onOpenChange(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleDownloadTemplate = () => {
+    const templateData = [
+      {
+        '酒店名称': '如家·上海南京西路店',
+        '城市': '上海',
+        '星级': '高档',
+        '房型': '标准大床房',
+        '门市价': 680,
+        '价格类型': '固定价',
+        '协议价': 428,
+        '折扣率': '',
+        '早餐': '单早',
+        'LRA': 'LRA',
+        '取消政策': '24h免费取消',
+        '季节': '平季',
+        '不适用日期': '春节/国庆',
+      },
+      {
+        '酒店名称': '如家·上海虹桥店',
+        '城市': '上海',
+        '星级': '中档',
+        '房型': '商务大床房',
+        '门市价': 780,
+        '价格类型': '折扣价',
+        '协议价': '',
+        '折扣率': '85',
+        '早餐': '无早',
+        'LRA': 'NLRA',
+        '取消政策': '24h免费取消',
+        '季节': '平季',
+        '不适用日期': '',
+      },
+    ];
+    const ws = XLSX.utils.json_to_sheet(templateData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Lanyon报价模板');
+    XLSX.writeFile(wb, 'Lanyon报价导入模板.xlsx');
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FileSpreadsheet className="w-5 h-5 text-primary" />
+            导入 Lanyon 报价文件
+          </DialogTitle>
+          <DialogDescription>
+            上传 Lanyon 系统导出的报价文件 (.xlsx / .xls / .csv)，系统将自动匹配门店和房型
+          </DialogDescription>
+        </DialogHeader>
+
+        {step === 'upload' && (
+          <div className="flex-1 flex flex-col items-center justify-center py-12 gap-6">
+            <div
+              className="border-2 border-dashed rounded-xl p-12 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition-colors w-full max-w-lg"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
+              <p className="font-medium text-sm">点击上传或拖拽文件</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                支持 .xlsx / .xls / .csv 格式
+              </p>
+              {parsing && (
+                <div className="mt-4">
+                  <Progress value={50} className="h-1.5" />
+                  <p className="text-xs text-muted-foreground mt-2">正在解析文件...</p>
+                </div>
+              )}
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              className="hidden"
+              onChange={handleFileSelect}
+            />
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={handleDownloadTemplate}>
+              <Download className="w-3.5 h-3.5" />
+              下载导入模板
+            </Button>
+          </div>
+        )}
+
+        {step === 'preview' && (
+          <div className="flex-1 overflow-hidden flex flex-col gap-4">
+            {/* File info + stats */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileSpreadsheet className="w-4 h-4 text-primary" />
+                <span className="text-sm font-medium">{fileName}</span>
+                <Badge variant="secondary" className="text-xs">{parsedRows.length} 行</Badge>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1 text-xs text-emerald-600">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  匹配 {matchedCount}
+                </span>
+                <span className="flex items-center gap-1 text-xs text-amber-600">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  未匹配 {unmatchedCount}
+                </span>
+              </div>
+            </div>
+            <Separator />
+
+            {/* Preview table */}
+            <div className="flex-1 overflow-auto border rounded-lg">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead className="w-8 text-xs">#</TableHead>
+                    <TableHead className="text-xs">状态</TableHead>
+                    <TableHead className="text-xs">酒店名称</TableHead>
+                    <TableHead className="text-xs">城市</TableHead>
+                    <TableHead className="text-xs">房型</TableHead>
+                    <TableHead className="text-xs">价格类型</TableHead>
+                    <TableHead className="text-xs">协议价/折扣率</TableHead>
+                    <TableHead className="text-xs">早餐</TableHead>
+                    <TableHead className="text-xs">LRA</TableHead>
+                    <TableHead className="text-xs">取消政策</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {parsedRows.map((row, idx) => (
+                    <TableRow
+                      key={idx}
+                      className={row.matched ? '' : 'bg-amber-50/50 dark:bg-amber-950/10'}
+                    >
+                      <TableCell className="text-xs text-muted-foreground">{idx + 1}</TableCell>
+                      <TableCell>
+                        {row.matched ? (
+                          <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-300">
+                            <CheckCircle2 className="w-3 h-3 mr-1" />
+                            已匹配
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            未匹配
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm font-medium">{row.hotelName}</TableCell>
+                      <TableCell className="text-sm">{row.city}</TableCell>
+                      <TableCell className="text-sm">{row.roomType}</TableCell>
+                      <TableCell className="text-sm">{row.priceType || '-'}</TableCell>
+                      <TableCell className="text-sm font-medium">
+                        {row.priceType?.includes('折扣') || row.priceType?.toLowerCase().includes('discount')
+                          ? (row.discountRate ? `${row.discountRate}%` : '-')
+                          : (row.agreementPrice ? `¥${row.agreementPrice}` : '-')
+                        }
+                      </TableCell>
+                      <TableCell className="text-sm">{row.breakfast || '-'}</TableCell>
+                      <TableCell className="text-sm">{row.lra || '-'}</TableCell>
+                      <TableCell className="text-sm">{row.cancelPolicy || '-'}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {unmatchedCount > 0 && (
+              <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="text-xs text-amber-800 dark:text-amber-300">
+                  <span className="font-medium">{unmatchedCount} 条记录未匹配到现有门店/房型</span>
+                  <span className="block mt-0.5">未匹配的数据将被跳过，仅导入已匹配的报价数据</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <DialogFooter>
+          {step === 'preview' && (
+            <>
+              <Button variant="outline" onClick={() => { setStep('upload'); setParsedRows([]); setFileName(''); }}>
+                重新上传
+              </Button>
+              <Button onClick={handleConfirmImport} disabled={matchedCount === 0} className="gap-1.5">
+                <CheckCircle2 className="w-4 h-4" />
+                确认导入 ({matchedCount} 条)
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
