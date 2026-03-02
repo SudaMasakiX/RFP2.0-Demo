@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { DEFAULT_CENTER, DEFAULT_ZOOM } from '@/config/amap';
 import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -39,26 +40,25 @@ interface CityHeatData {
   province: string;
   agreementCount: number;
   demandCount: number;
-  coverageRate: number; // 0-100
+  coverageRate: number;
   status: 'sufficient' | 'insufficient' | 'gap';
-  // rough position on a simplified China map (percentage)
-  x: number;
-  y: number;
+  latitude: number;
+  longitude: number;
 }
 
 const cityHeatData: CityHeatData[] = [
-  { id: 'c1', city: '北京', province: '北京', agreementCount: 42, demandCount: 45, coverageRate: 93, status: 'sufficient', x: 72, y: 22 },
-  { id: 'c2', city: '上海', province: '上海', agreementCount: 38, demandCount: 40, coverageRate: 95, status: 'sufficient', x: 82, y: 48 },
-  { id: 'c3', city: '深圳', province: '广东', agreementCount: 28, demandCount: 30, coverageRate: 93, status: 'sufficient', x: 75, y: 72 },
-  { id: 'c4', city: '广州', province: '广东', agreementCount: 22, demandCount: 25, coverageRate: 88, status: 'sufficient', x: 72, y: 70 },
-  { id: 'c5', city: '成都', province: '四川', agreementCount: 10, demandCount: 18, coverageRate: 56, status: 'insufficient', x: 45, y: 52 },
-  { id: 'c6', city: '武汉', province: '湖北', agreementCount: 8, demandCount: 15, coverageRate: 53, status: 'insufficient', x: 65, y: 50 },
-  { id: 'c7', city: '杭州', province: '浙江', agreementCount: 18, demandCount: 20, coverageRate: 90, status: 'sufficient', x: 82, y: 46 },
-  { id: 'c8', city: '南京', province: '江苏', agreementCount: 15, demandCount: 18, coverageRate: 83, status: 'sufficient', x: 78, y: 42 },
-  { id: 'c9', city: '前海', province: '广东', agreementCount: 0, demandCount: 8, coverageRate: 0, status: 'gap', x: 73, y: 74 },
-  { id: 'c10', city: '光明', province: '广东', agreementCount: 0, demandCount: 5, coverageRate: 0, status: 'gap', x: 74, y: 73 },
-  { id: 'c11', city: '西安', province: '陕西', agreementCount: 6, demandCount: 12, coverageRate: 50, status: 'insufficient', x: 52, y: 38 },
-  { id: 'c12', city: '重庆', province: '重庆', agreementCount: 7, demandCount: 14, coverageRate: 50, status: 'insufficient', x: 48, y: 52 },
+  { id: 'c1', city: '北京', province: '北京', agreementCount: 42, demandCount: 45, coverageRate: 93, status: 'sufficient', latitude: 39.9042, longitude: 116.4074 },
+  { id: 'c2', city: '上海', province: '上海', agreementCount: 38, demandCount: 40, coverageRate: 95, status: 'sufficient', latitude: 31.2304, longitude: 121.4737 },
+  { id: 'c3', city: '深圳', province: '广东', agreementCount: 28, demandCount: 30, coverageRate: 93, status: 'sufficient', latitude: 22.5431, longitude: 114.0579 },
+  { id: 'c4', city: '广州', province: '广东', agreementCount: 22, demandCount: 25, coverageRate: 88, status: 'sufficient', latitude: 23.1291, longitude: 113.2644 },
+  { id: 'c5', city: '成都', province: '四川', agreementCount: 10, demandCount: 18, coverageRate: 56, status: 'insufficient', latitude: 30.5728, longitude: 104.0668 },
+  { id: 'c6', city: '武汉', province: '湖北', agreementCount: 8, demandCount: 15, coverageRate: 53, status: 'insufficient', latitude: 30.5928, longitude: 114.3055 },
+  { id: 'c7', city: '杭州', province: '浙江', agreementCount: 18, demandCount: 20, coverageRate: 90, status: 'sufficient', latitude: 30.2741, longitude: 120.1551 },
+  { id: 'c8', city: '南京', province: '江苏', agreementCount: 15, demandCount: 18, coverageRate: 83, status: 'sufficient', latitude: 32.0603, longitude: 118.7969 },
+  { id: 'c9', city: '前海', province: '广东', agreementCount: 0, demandCount: 8, coverageRate: 0, status: 'gap', latitude: 22.5270, longitude: 113.8990 },
+  { id: 'c10', city: '光明', province: '广东', agreementCount: 0, demandCount: 5, coverageRate: 0, status: 'gap', latitude: 22.6490, longitude: 113.9360 },
+  { id: 'c11', city: '西安', province: '陕西', agreementCount: 6, demandCount: 12, coverageRate: 50, status: 'insufficient', latitude: 34.3416, longitude: 108.9398 },
+  { id: 'c12', city: '重庆', province: '重庆', agreementCount: 7, demandCount: 14, coverageRate: 50, status: 'insufficient', latitude: 29.4316, longitude: 106.9123 },
 ];
 
 // ─── Mock: Tab 1 - 汰换建议 ───
@@ -132,6 +132,131 @@ function getActionConfig(action: 'renew' | 'no-renew' | 'renegotiate') {
     case 'no-renew': return { label: '不续签', icon: Ban, className: 'bg-rose-50 text-rose-700 border-rose-200' };
     case 'renegotiate': return { label: '重新议价', icon: MessageSquare, className: 'bg-amber-50 text-amber-700 border-amber-200' };
   }
+}
+
+// ─── AMap Coverage Component ───
+function createCityMarkerContent(city: CityHeatData, isActive: boolean): HTMLElement {
+  const color = getStatusColor(city.status);
+  const el = document.createElement('div');
+  el.style.cssText = `
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    transition: transform 0.2s;
+    transform: ${isActive ? 'scale(1.3)' : 'scale(1)'};
+    z-index: ${isActive ? '10' : '1'};
+  `;
+  el.innerHTML = `
+    <div style="width:${isActive ? 18 : 14}px; height:${isActive ? 18 : 14}px; border-radius:50%; background:${color}; border:2.5px solid white; box-shadow:0 2px 8px ${color}88;"></div>
+    <span style="font-size:10px; font-weight:${isActive ? '700' : '500'}; color:#333; white-space:nowrap; text-shadow:0 1px 2px rgba(255,255,255,0.8);">${city.city}</span>
+  `;
+  return el;
+}
+
+function createCityInfoContent(city: CityHeatData): string {
+  const color = getStatusColor(city.status);
+  const statusLabel = city.status === 'sufficient' ? '覆盖充足' : city.status === 'insufficient' ? '覆盖不足' : '覆盖缺口';
+  return `
+    <div style="min-width:160px; padding:4px;">
+      <div style="font-weight:600; font-size:14px; margin-bottom:6px;">${city.city}</div>
+      <div style="font-size:12px; color:#666; margin-bottom:4px;">${city.province}</div>
+      <div style="display:flex; gap:12px; font-size:12px; margin-bottom:4px;">
+        <span>协议: ${city.agreementCount}</span>
+        <span>需求: ${city.demandCount}</span>
+      </div>
+      <div style="font-size:13px; font-weight:600; color:${color};">
+        覆盖率 ${city.coverageRate}% · ${statusLabel}
+      </div>
+    </div>
+  `;
+}
+
+interface CoverageAMapProps {
+  cities: CityHeatData[];
+  selectedCity: string | null;
+  onSelectCity: (city: string) => void;
+}
+
+function CoverageAMap({ cities, selectedCity, onSelectCity }: CoverageAMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<AMap.Map | null>(null);
+  const markersRef = useRef<AMap.Marker[]>([]);
+  const infoRef = useRef<AMap.InfoWindow | null>(null);
+
+  // Init map
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+    if (typeof window.AMap === 'undefined') return;
+
+    const map = new window.AMap.Map(containerRef.current, {
+      zoom: 4.5,
+      center: [104.0, 35.5], // China center
+      viewMode: '2D',
+      mapStyle: 'amap://styles/light',
+    });
+    map.addControl(new window.AMap.Scale());
+    mapRef.current = map;
+
+    return () => { map.destroy(); mapRef.current = null; };
+  }, []);
+
+  // Update markers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    markersRef.current.forEach(m => map.remove(m));
+    markersRef.current = [];
+    if (infoRef.current) infoRef.current.close();
+
+    const infoWindow = new window.AMap.InfoWindow({
+      isCustom: false, autoMove: true, closeWhenClickMap: true,
+      offset: new window.AMap.Pixel(0, -16),
+    });
+    infoRef.current = infoWindow;
+
+    cities.forEach(city => {
+      const marker = new window.AMap.Marker({
+        position: [city.longitude, city.latitude],
+        content: createCityMarkerContent(city, selectedCity === city.city),
+        offset: new window.AMap.Pixel(-9, -20),
+        zIndex: selectedCity === city.city ? 10 : 1,
+      });
+
+      marker.on('click', () => {
+        onSelectCity(city.city);
+        infoWindow.setContent(createCityInfoContent(city));
+        infoWindow.open(map, [city.longitude, city.latitude]);
+      });
+
+      map.add(marker);
+      markersRef.current.push(marker);
+    });
+  }, [cities, selectedCity, onSelectCity]);
+
+  // Pan to selected city
+  useEffect(() => {
+    if (!selectedCity || !mapRef.current) return;
+    const city = cities.find(c => c.city === selectedCity);
+    if (city) {
+      mapRef.current.setZoomAndCenter(8, [city.longitude, city.latitude], false, 600);
+    }
+  }, [selectedCity, cities]);
+
+  if (typeof window.AMap === 'undefined') {
+    return (
+      <div className="flex items-center justify-center bg-muted/30 rounded-lg border border-dashed border-border" style={{ height: '480px' }}>
+        <div className="text-center">
+          <MapPin className="w-10 h-10 text-muted-foreground/40 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground">地图加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-border overflow-hidden" style={{ height: '480px' }}>
+      <div ref={containerRef} className="w-full h-full" />
+    </div>
+  );
 }
 
 // ─── Page Component ───
@@ -211,60 +336,12 @@ export default function HotelRecommendation() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  {/* Simplified China map with city dots */}
-                  <div className="relative bg-muted/30 rounded-lg border border-border overflow-hidden" style={{ height: '480px' }}>
-                    {/* China outline placeholder - SVG simplified */}
-                    <svg viewBox="0 0 100 100" className="w-full h-full" style={{ opacity: 0.08 }}>
-                      <path d="M30,15 Q50,5 75,18 Q85,25 82,40 Q88,50 80,60 Q82,70 75,78 Q65,82 55,75 Q45,80 35,75 Q25,70 28,60 Q20,50 25,40 Q18,30 30,15Z" fill="currentColor" />
-                    </svg>
-
-                    {/* City dots */}
-                    {cityHeatData.map(city => (
-                      <button
-                        key={city.id}
-                        className={cn(
-                          'absolute flex flex-col items-center gap-0.5 transition-all duration-200 group',
-                          selectedCity === city.city ? 'z-10 scale-125' : 'z-1 hover:scale-110'
-                        )}
-                        style={{
-                          left: `${city.x}%`,
-                          top: `${city.y}%`,
-                          transform: 'translate(-50%, -50%)',
-                        }}
-                        onClick={() => setSelectedCity(prev => prev === city.city ? null : city.city)}
-                      >
-                        <div
-                          className={cn(
-                            'w-3 h-3 rounded-full border-2 border-white shadow-md transition-all',
-                            selectedCity === city.city && 'ring-2 ring-offset-1',
-                          )}
-                          style={{
-                            backgroundColor: getStatusColor(city.status),
-                          }}
-                        />
-                        <span className={cn(
-                          'text-[10px] font-medium leading-none whitespace-nowrap',
-                          selectedCity === city.city ? 'text-foreground font-semibold' : 'text-muted-foreground'
-                        )}>
-                          {city.city}
-                        </span>
-                        {/* Tooltip on hover */}
-                        <div className="absolute bottom-full mb-2 hidden group-hover:block bg-popover border border-border rounded-lg shadow-lg p-2 min-w-[140px] text-left z-20">
-                          <div className="text-xs font-semibold mb-1">{city.city}</div>
-                          <div className="text-[10px] text-muted-foreground space-y-0.5">
-                            <div>协议酒店: {city.agreementCount}</div>
-                            <div>需求数量: {city.demandCount}</div>
-                            <div className="flex items-center gap-1">
-                              覆盖率:
-                              <span style={{ color: getStatusColor(city.status) }} className="font-medium">
-                                {city.coverageRate}%
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                  {/* AMap container */}
+                  <CoverageAMap
+                    cities={cityHeatData}
+                    selectedCity={selectedCity}
+                    onSelectCity={(city) => setSelectedCity(prev => prev === city ? null : city)}
+                  />
 
                   {/* Legend */}
                   <div className="flex items-center justify-center gap-4 mt-3">
