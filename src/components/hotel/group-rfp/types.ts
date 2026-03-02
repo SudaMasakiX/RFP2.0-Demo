@@ -2,6 +2,8 @@ export type BreakfastType = 'none' | 'single' | 'double';
 export type LRAType = 'lra' | 'nlra';
 export type CancelPolicy = 'free_24h' | 'free_48h' | 'non_refundable' | 'flexible';
 
+export type SeasonType = 'peak' | 'normal' | 'low';
+
 export interface RoomTypeEntry {
   id: string;
   roomType: string;
@@ -10,12 +12,15 @@ export interface RoomTypeEntry {
   breakfast: BreakfastType;
   lra: LRAType;
   cancelPolicy: CancelPolicy;
-  blackoutDates: string;
-  minNights: string;
-  commission: string;
-  remark: string;
+  season: SeasonType;
   filled: boolean;
 }
+
+export const SEASON_OPTIONS = [
+  { value: 'peak', label: '旺季' },
+  { value: 'normal', label: '平季' },
+  { value: 'low', label: '淡季' },
+];
 
 export interface HotelBranch {
   id: string;
@@ -32,8 +37,8 @@ export const BREAKFAST_OPTIONS = [
 ];
 
 export const LRA_OPTIONS = [
-  { value: 'lra', label: 'LRA (最低可售价)' },
-  { value: 'nlra', label: 'NLRA (非最低可售价)' },
+  { value: 'lra', label: 'LRA' },
+  { value: 'nlra', label: 'NLRA' },
 ];
 
 export const CANCEL_POLICY_OPTIONS = [
