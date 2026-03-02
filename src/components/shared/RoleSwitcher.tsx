@@ -52,12 +52,6 @@ export function RoleSwitcher() {
           expanded ? 'text-foreground' : 'text-muted-foreground'
         )}
       >
-        {!expanded && (
-          <>
-            {currentConfig.icon}
-            <span className="text-xs">{currentConfig.shortLabel}</span>
-          </>
-        )}
         {expanded ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
       </button>
     </div>
