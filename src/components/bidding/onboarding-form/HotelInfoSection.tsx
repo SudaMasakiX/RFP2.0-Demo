@@ -26,29 +26,29 @@ export function HotelInfoSection({ data }: HotelInfoSectionProps) {
           酒店基础信息
         </h4>
         
-        <div className="grid grid-cols-3 gap-6 p-5 bg-muted/20 rounded-lg border border-border/50">
-          <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-4 p-4 bg-muted/20 rounded-lg border border-border/50">
+          <div className="space-y-1.5">
             <div className="text-sm text-muted-foreground flex items-center gap-1.5">
               <Phone className="w-4 h-4" />
               酒店电话
             </div>
-            <div className="text-base font-semibold">{data.hotelPhone}</div>
+            <div className="text-sm font-semibold">{data.hotelPhone}</div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="text-sm text-muted-foreground flex items-center gap-1.5">
               <Mail className="w-4 h-4" />
               确认单接收邮箱
             </div>
-            <div className="text-base font-semibold">{data.confirmEmail}</div>
+            <div className="text-sm font-semibold">{data.confirmEmail}</div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="text-sm text-muted-foreground flex items-center gap-1.5">
               <Receipt className="w-4 h-4" />
               发票类型
             </div>
-            <div className="text-base font-semibold">{data.invoiceType}</div>
+            <div className="text-sm font-semibold">{data.invoiceType}</div>
           </div>
         </div>
       </div>
@@ -60,31 +60,31 @@ export function HotelInfoSection({ data }: HotelInfoSectionProps) {
           结算与收款
         </h4>
         
-        <div className="p-5 bg-muted/20 rounded-lg border border-border/50 space-y-5">
+        <div className="p-4 bg-muted/20 rounded-lg border border-border/50 space-y-4">
           {/* 收款信息 */}
-          <div className="grid grid-cols-3 gap-6">
-            <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-4">
+            <div className="space-y-1.5">
               <div className="text-sm text-muted-foreground flex items-center gap-1.5">
                 <Building2 className="w-4 h-4" />
                 收款主体
               </div>
-              <div className="text-base font-semibold">{data.payment.payeeName}</div>
+              <div className="text-sm font-semibold">{data.payment.payeeName}</div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="text-sm text-muted-foreground flex items-center gap-1.5">
                 <Landmark className="w-4 h-4" />
                 收款行
               </div>
-              <div className="text-base font-semibold">{data.payment.bankName}</div>
+              <div className="text-sm font-semibold">{data.payment.bankName}</div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="text-sm text-muted-foreground flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4" />
                 收款账号
               </div>
-              <div className="text-base font-semibold font-mono">{data.payment.bankAccount}</div>
+              <div className="text-sm font-semibold font-mono">{data.payment.bankAccount}</div>
             </div>
           </div>
 

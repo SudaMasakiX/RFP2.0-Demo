@@ -38,6 +38,9 @@ export interface OnboardingFormData {
   
   // 结算与收款
   payment: PaymentInfo;
+
+  // 服务承诺
+  servicePromises: string[];
 }
 
 export const SETTLEMENT_METHOD_LABELS: Record<string, string> = {
@@ -109,4 +112,5 @@ export const MOCK_ONBOARDING_DATA: OnboardingFormData = {
     settlementMethod: 'monthly',
     paymentMethods: ['onsite-corporate', 'vcc'],
   },
+  servicePromises: ['free_upgrade', 'late_checkout', 'welcome_fruit', 'gym_spa'],
 };
