@@ -22,6 +22,7 @@ import TemplateLibrary from "./pages/hotel/TemplateLibrary";
 import HotelComplianceMonitoring from "./pages/hotel/ComplianceMonitoring";
 import ContractsPayment from "./pages/hotel/ContractsPayment";
 import AccountManagement from "./pages/hotel/AccountManagement";
+import GroupRFPQuote from "./pages/hotel/GroupRFPQuote";
 import RFPQuotePage from "./pages/bidding/RFPQuotePage";
 import RenewalPage from "./pages/bidding/RenewalPage";
 import OnboardingPage from "./pages/bidding/OnboardingPage";
@@ -66,6 +67,7 @@ const App = () => (
             <Route path="/compliance" element={<HotelComplianceMonitoring />} />
             <Route path="/contracts" element={<ContractsPayment />} />
             <Route path="/account" element={<AccountManagement />} />
+            <Route path="/hotel/group-rfp" element={<GroupRFPQuote />} />
             
             {/* Enterprise Routes */}
             <Route path="/enterprise" element={<EnterpriseDashboard />} />
