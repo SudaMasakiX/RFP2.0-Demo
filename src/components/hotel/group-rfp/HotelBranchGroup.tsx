@@ -35,7 +35,7 @@ export function HotelBranchGroup({
   onUpdateRoom,
 }: HotelBranchGroupProps) {
   const [expanded, setExpanded] = useState(false);
-  const filledCount = hotel.roomTypes.filter((r) => !!r.agreementPrice).length;
+  const filledCount = hotel.roomTypes.filter((r) => r.priceType === 'discount' ? !!r.discountRate : !!r.agreementPrice).length;
   const totalCount = hotel.roomTypes.length;
   const allFilled = filledCount === totalCount;
 
@@ -80,14 +80,14 @@ export function HotelBranchGroup({
       {expanded && (
         <div className="border-t">
           {/* Column Headers */}
-          <div className="grid grid-cols-[160px_repeat(6,1fr)] gap-3 px-6 py-2 bg-muted/40 text-xs text-muted-foreground font-medium border-b">
+          <div className="grid grid-cols-[160px_1fr_repeat(5,1fr)] gap-3 px-6 py-2 bg-muted/40 text-xs text-muted-foreground font-medium border-b">
             <div>房型</div>
-            <div>协议价 (¥)</div>
-            <div>价格类型</div>
+            <div>价格类型 / 报价</div>
             <div>早餐</div>
             <div>LRA</div>
             <div>取消政策</div>
             <div>季节</div>
+            <div></div>
           </div>
           <div className="divide-y">
             {hotel.roomTypes.map((room) => (
@@ -111,7 +111,8 @@ function RoomTypeRow({
   room: RoomTypeEntry;
   onUpdate: (u: Partial<RoomTypeEntry>) => void;
 }) {
-  const isFilled = !!room.agreementPrice;
+  const isDiscount = room.priceType === 'discount';
+  const isFilled = isDiscount ? !!room.discountRate : !!room.agreementPrice;
 
   const togglePromise = (value: string) => {
     const current = room.servicePromises || [];
@@ -128,7 +129,7 @@ function RoomTypeRow({
       }`}
     >
       {/* Row 1: Core fields — aligned grid */}
-      <div className="grid grid-cols-[160px_repeat(6,1fr)] gap-3 items-center">
+      <div className="grid grid-cols-[160px_1fr_repeat(5,1fr)] gap-3 items-center">
         {/* Room type */}
         <div className="flex items-center gap-2">
           <div
@@ -142,31 +143,49 @@ function RoomTypeRow({
           </div>
         </div>
 
-        {/* Agreement Price */}
-        <Input
-          value={room.agreementPrice}
-          onChange={(e) =>
-            onUpdate({ agreementPrice: e.target.value, filled: !!e.target.value })
-          }
-          placeholder="填写协议价"
-          className={`h-9 text-sm ${
-            isFilled
-              ? 'border-emerald-300 dark:border-emerald-800'
-              : 'border-dashed'
-          }`}
-        />
-
-        {/* Price Type */}
-        <Select value={room.priceType} onValueChange={(v) => onUpdate({ priceType: v as any })}>
-          <SelectTrigger className="h-9 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PRICE_TYPE_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {/* Price Type + Price Input combined */}
+        <div className="flex items-center gap-2">
+          <Select value={room.priceType} onValueChange={(v) => onUpdate({ priceType: v as any })}>
+            <SelectTrigger className="h-9 text-xs w-24 shrink-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PRICE_TYPE_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isDiscount ? (
+            <div className="relative flex-1">
+              <Input
+                value={room.discountRate}
+                onChange={(e) =>
+                  onUpdate({ discountRate: e.target.value, filled: !!e.target.value })
+                }
+                placeholder="折扣率"
+                className={`h-9 text-sm pr-6 ${
+                  isFilled
+                    ? 'border-emerald-300 dark:border-emerald-800'
+                    : 'border-dashed'
+                }`}
+              />
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+            </div>
+          ) : (
+            <Input
+              value={room.agreementPrice}
+              onChange={(e) =>
+                onUpdate({ agreementPrice: e.target.value, filled: !!e.target.value })
+              }
+              placeholder="协议价 ¥"
+              className={`h-9 text-sm flex-1 ${
+                isFilled
+                  ? 'border-emerald-300 dark:border-emerald-800'
+                  : 'border-dashed'
+              }`}
+            />
+          )}
+        </div>
 
         {/* Breakfast */}
         <Select value={room.breakfast} onValueChange={(v) => onUpdate({ breakfast: v as any })}>

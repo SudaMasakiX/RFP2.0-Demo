@@ -52,7 +52,7 @@ export default function GroupRFPQuote() {
   const [cityFilter, setCityFilter] = useState('all');
 
   const allRooms = hotels.flatMap((h) => h.roomTypes);
-  const filledRooms = allRooms.filter((r) => !!r.agreementPrice);
+  const filledRooms = allRooms.filter((r) => r.priceType === 'discount' ? !!r.discountRate : !!r.agreementPrice);
   const totalRoomCount = allRooms.length;
   const filledRoomCount = filledRooms.length;
   const progress = Math.round((filledRoomCount / totalRoomCount) * 100);
@@ -111,17 +111,20 @@ export default function GroupRFPQuote() {
         if (!selectedHotelIds.has(h.id)) return h;
         return {
           ...h,
-          roomTypes: h.roomTypes.map((r) => ({
-            ...r,
-            agreementPrice: batchPrice || r.agreementPrice,
-            breakfast: (batchBreakfast as any) || r.breakfast,
-            lra: (batchLra as any) || r.lra,
-            cancelPolicy: (batchCancel as any) || r.cancelPolicy,
-            priceType: (batchPriceType as any) || r.priceType,
-            blackoutDates: batchBlackout || r.blackoutDates,
-            servicePromises: batchPromises.length > 0 ? batchPromises : r.servicePromises,
-            filled: !!(batchPrice || r.agreementPrice),
-          })),
+            roomTypes: h.roomTypes.map((r) => {
+              const pt = (batchPriceType as any) || r.priceType;
+              return {
+                ...r,
+                agreementPrice: batchPrice || r.agreementPrice,
+                breakfast: (batchBreakfast as any) || r.breakfast,
+                lra: (batchLra as any) || r.lra,
+                cancelPolicy: (batchCancel as any) || r.cancelPolicy,
+                priceType: pt,
+                blackoutDates: batchBlackout || r.blackoutDates,
+                servicePromises: batchPromises.length > 0 ? batchPromises : r.servicePromises,
+                filled: pt === 'discount' ? !!(batchPrice || r.discountRate) : !!(batchPrice || r.agreementPrice),
+              };
+            }),
         };
       })
     );
@@ -141,7 +144,7 @@ export default function GroupRFPQuote() {
   };
 
   const handleSubmit = () => {
-    const unfilledRooms = allRooms.filter((r) => !r.agreementPrice);
+    const unfilledRooms = allRooms.filter((r) => r.priceType === 'discount' ? !r.discountRate : !r.agreementPrice);
     if (unfilledRooms.length > 0) {
       toast({
         title: `还有 ${unfilledRooms.length} 个房型未填写价格`,
