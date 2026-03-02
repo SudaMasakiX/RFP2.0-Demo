@@ -34,6 +34,7 @@ import {
   BREAKFAST_OPTIONS,
   LRA_OPTIONS,
   CANCEL_POLICY_OPTIONS,
+  SERVICE_PROMISE_OPTIONS,
 } from '@/components/hotel/group-rfp/types';
 
 export default function GroupRFPQuote() {
@@ -44,6 +45,8 @@ export default function GroupRFPQuote() {
   const [batchBreakfast, setBatchBreakfast] = useState('');
   const [batchLra, setBatchLra] = useState('');
   const [batchCancel, setBatchCancel] = useState('');
+  const [batchBlackout, setBatchBlackout] = useState('');
+  const [batchPromises, setBatchPromises] = useState<string[]>([]);
   const [cityFilter, setCityFilter] = useState('all');
 
   const allRooms = hotels.flatMap((h) => h.roomTypes);
@@ -112,6 +115,8 @@ export default function GroupRFPQuote() {
             breakfast: (batchBreakfast as any) || r.breakfast,
             lra: (batchLra as any) || r.lra,
             cancelPolicy: (batchCancel as any) || r.cancelPolicy,
+            blackoutDates: batchBlackout || r.blackoutDates,
+            servicePromises: batchPromises.length > 0 ? batchPromises : r.servicePromises,
             filled: !!(batchPrice || r.agreementPrice),
           })),
         };
@@ -127,6 +132,8 @@ export default function GroupRFPQuote() {
     setBatchBreakfast('');
     setBatchLra('');
     setBatchCancel('');
+    setBatchBlackout('');
+    setBatchPromises([]);
   };
 
   const handleSubmit = () => {
@@ -309,6 +316,41 @@ export default function GroupRFPQuote() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs text-muted-foreground">不适用日期</label>
+                <Input
+                  placeholder="如: 春节/国庆/展会期"
+                  value={batchBlackout}
+                  onChange={(e) => setBatchBlackout(e.target.value)}
+                  className="h-9"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs text-muted-foreground">服务承诺</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {SERVICE_PROMISE_OPTIONS.map((opt) => {
+                    const active = batchPromises.includes(opt.value);
+                    return (
+                      <Badge
+                        key={opt.value}
+                        variant={active ? 'default' : 'outline'}
+                        className={`cursor-pointer text-xs transition-colors ${
+                          active ? '' : 'opacity-50 hover:opacity-100'
+                        }`}
+                        onClick={() =>
+                          setBatchPromises((prev) =>
+                            prev.includes(opt.value)
+                              ? prev.filter((v) => v !== opt.value)
+                              : [...prev, opt.value]
+                          )
+                        }
+                      >
+                        {opt.label}
+                      </Badge>
+                    );
+                  })}
+                </div>
               </div>
               <Button
                 onClick={handleBatchFill}
