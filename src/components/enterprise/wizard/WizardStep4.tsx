@@ -177,11 +177,11 @@ export function WizardStep4({ formData }: WizardStep4Props) {
                       <QIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                       <span className="flex-1">{q.title}</span>
                       {q.required ? (
-                        <Badge variant="destructive" className="text-[10px] px-1.5 py-0">必填</Badge>
+                        <span className="text-[10px] text-muted-foreground/70">必填</span>
                       ) : (
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">选填</Badge>
+                        <span className="text-[10px] text-muted-foreground/50">选填</span>
                       )}
-                      <Badge variant="outline" className="text-[10px] px-1.5 py-0">{q.type}</Badge>
+                      <span className="text-[10px] text-muted-foreground/50">{q.type}</span>
                     </div>
                   );
                 })}
