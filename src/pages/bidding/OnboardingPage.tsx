@@ -103,7 +103,7 @@ export default function OnboardingPage() {
         {/* Info Alert */}
         <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border border-warning/20 rounded-lg px-4 py-3">
           <p className="text-sm text-muted-foreground">
-            以上信息由 TMC 运营人员代录，请仔细核对。如有误请点击"信息有误，一键报错"按钮退回修改。
+            以上信息由AI解析、TMC 运营人员审核，请仔细核对。如有误请点击"信息有误，一键报错"按钮退回修改。
           </p>
         </div>
 
