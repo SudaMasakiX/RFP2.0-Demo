@@ -80,19 +80,19 @@ const mkTrend = (base: number, variance: number) =>
   }));
 
 const statusColor: Record<MetricStatus, string> = {
-  success: 'hsl(142,71%,45%)',
-  warning: 'hsl(45,93%,47%)',
-  danger: 'hsl(0,84%,60%)',
+  success: 'hsl(152,44%,56%)',
+  warning: 'hsl(38,60%,55%)',
+  danger: 'hsl(0,55%,58%)',
 };
 const statusBar: Record<MetricStatus, string> = {
-  success: 'bg-green-500',
-  warning: 'bg-yellow-500',
-  danger: 'bg-red-500',
+  success: 'bg-emerald-400/70',
+  warning: 'bg-amber-400/70',
+  danger: 'bg-rose-400/70',
 };
 const statusBadge: Record<MetricStatus, { label: string; cls: string }> = {
-  success: { label: '达标', cls: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-  warning: { label: '预警', cls: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' },
-  danger: { label: '超标', cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
+  success: { label: '达标', cls: 'bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30' },
+  warning: { label: '预警', cls: 'bg-amber-50 text-amber-600 border border-amber-100 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30' },
+  danger: { label: '超标', cls: 'bg-rose-50 text-rose-600 border border-rose-100 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30' },
 };
 
 function scoreColor(s: number) {
@@ -104,13 +104,13 @@ function scoreColor(s: number) {
 
 function valueColor(v: number, goodHigh: boolean, warnThreshold: number, alertThreshold: number) {
   if (goodHigh) {
-    if (v >= warnThreshold) return '';
-    if (v >= alertThreshold) return 'text-yellow-600 dark:text-yellow-400 font-medium';
-    return 'text-destructive font-medium';
+    if (v >= warnThreshold) return 'text-muted-foreground';
+    if (v >= alertThreshold) return 'text-amber-500/80 font-medium';
+    return 'text-rose-500/80 font-medium';
   }
-  if (v <= warnThreshold) return '';
-  if (v <= alertThreshold) return 'text-yellow-600 dark:text-yellow-400 font-medium';
-  return 'text-destructive font-medium';
+  if (v <= warnThreshold) return 'text-muted-foreground';
+  if (v <= alertThreshold) return 'text-amber-500/80 font-medium';
+  return 'text-rose-500/80 font-medium';
 }
 
 // ========== Mock data ==========
@@ -193,8 +193,8 @@ function MetricCard({ kpi, value, status, trend }: {
             <AreaChart data={trend} margin={{ top: 2, right: 2, bottom: 0, left: 2 }}>
               <defs>
                 <linearGradient id={`fill-${kpi.key}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-                  <stop offset="100%" stopColor={color} stopOpacity={0.05} />
+                  <stop offset="0%" stopColor={color} stopOpacity={0.15} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} fill={`url(#fill-${kpi.key})`} dot={false} />
@@ -291,48 +291,49 @@ export default function EnterpriseComplianceMonitoring() {
                 <TableBody>
                   {project.hotels.map((h) => (
                     <TableRow key={h.id}
-                      className={cn(h.alert && 'bg-red-50 dark:bg-red-950/20 hover:bg-red-100/80 dark:hover:bg-red-950/30')}>
+                      className={cn(h.alert && 'bg-rose-50/50 dark:bg-rose-950/10 hover:bg-rose-50/80 dark:hover:bg-rose-950/20')}>
                       <TableCell className="pl-2">
                         <div className="flex items-center gap-0">
-                          {/* left red bar for alert rows */}
-                          <div className={cn('w-1 h-10 rounded-sm mr-3 shrink-0', h.alert ? 'bg-red-500' : 'bg-transparent')} />
+                          <div className={cn('w-1 h-10 rounded-sm mr-3 shrink-0', h.alert ? 'bg-rose-400/60' : 'bg-transparent')} />
                           <div className="flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-muted-foreground shrink-0" />
                             <span className="font-medium text-sm">{h.name}</span>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-sm">{h.city}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{h.city}</TableCell>
                       <TableCell className={cn('text-right text-sm', valueColor(h.lra, true, 92, 85))}>{h.lra}%</TableCell>
                       <TableCell className={cn('text-right text-sm', valueColor(h.noRoom, false, 2, 3))}>{h.noRoom}%</TableCell>
                       <TableCell className={cn('text-right text-sm', valueColor(h.reject, false, 3, 5))}>{h.reject}%</TableCell>
                       <TableCell className={cn('text-right text-sm', valueColor(h.timeout, false, 2, 4))}>{h.timeout}%</TableCell>
                       <TableCell className={cn('text-right text-sm', valueColor(h.priceDev, false, 2, 4))}>{h.priceDev}%</TableCell>
                       <TableCell className={cn('text-right text-sm', valueColor(h.saving, true, 15, 12))}>{h.saving}%</TableCell>
-                      <TableCell className="text-right text-sm">{h.satisfaction}</TableCell>
+                      <TableCell className="text-right text-sm text-muted-foreground">{h.satisfaction}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 justify-center">
-                          <span className={cn('text-sm font-bold', h.score >= 85 ? 'text-green-600' : h.score >= 70 ? 'text-blue-600' : h.score >= 60 ? 'text-orange-500' : 'text-red-600')}>
+                          <span className={cn('text-sm font-semibold',
+                            h.score >= 85 ? 'text-emerald-600/80' : h.score >= 70 ? 'text-blue-500/80' : h.score >= 60 ? 'text-amber-500/80' : 'text-rose-500/80'
+                          )}>
                             {h.score}
                           </span>
-                          <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div className="w-14 h-1.5 rounded-full bg-muted/80 overflow-hidden">
                             <div className="h-full rounded-full transition-all"
                               style={{
                                 width: `${h.score}%`,
-                                backgroundColor: h.score >= 85 ? 'hsl(142,71%,45%)' : h.score >= 70 ? 'hsl(217,91%,60%)' : h.score >= 60 ? 'hsl(25,95%,53%)' : 'hsl(0,84%,60%)',
+                                backgroundColor: h.score >= 85 ? 'hsl(152,44%,56%)' : h.score >= 70 ? 'hsl(217,60%,60%)' : h.score >= 60 ? 'hsl(38,60%,55%)' : 'hsl(0,55%,58%)',
                               }} />
                           </div>
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
                         {h.alert ? (
-                          <Badge variant="destructive" className="text-[10px] px-1.5">{h.alertLabel}</Badge>
+                          <Badge className="bg-rose-50 text-rose-500 border border-rose-100 dark:bg-rose-950/20 dark:text-rose-400 text-[10px] px-1.5 font-normal">{h.alertLabel}</Badge>
                         ) : (
-                          <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-[10px] px-1.5">正常</Badge>
+                          <Badge className="bg-emerald-50 text-emerald-500 border border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 text-[10px] px-1.5 font-normal">正常</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button size="sm" className="bg-info text-info-foreground hover:bg-info/90 h-7 px-3 text-xs">查看详情</Button>
+                        <Button variant="outline" size="sm" className="h-7 px-3 text-xs text-muted-foreground hover:text-foreground">查看详情</Button>
                       </TableCell>
                     </TableRow>
                   ))}
