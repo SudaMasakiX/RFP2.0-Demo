@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RoleSwitcher } from '@/components/shared/RoleSwitcher';
@@ -35,6 +36,7 @@ const projects = [
     name: '中国移动2025年RFP项目', 
     year: 2025, 
     status: 'completed' as const,
+    statusLabel: '已完成' as const,
     template: '专业版模板',
     hotels: 312,
     progress: 100,
@@ -55,6 +57,7 @@ const projects = [
     name: '中国移动2026年RFP项目', 
     year: 2026, 
     status: 'in-progress' as const,
+    statusLabel: '进行中' as const,
     template: '快速版模板',
     hotels: 186,
     progress: 35,
@@ -74,6 +77,11 @@ const projects = [
 
 export default function ProjectManagement() {
   const navigate = useNavigate();
+  const [filter, setFilter] = useState<'all' | 'in-progress' | 'completed' | 'cancelled'>('all');
+
+  const filteredProjects = filter === 'all' 
+    ? projects 
+    : projects.filter(p => p.status === filter);
 
   return (
     <>
@@ -85,13 +93,36 @@ export default function ProjectManagement() {
               <h1 className="text-2xl font-bold">项目管理</h1>
               <p className="text-muted-foreground">创建和管理协议签约项目</p>
             </div>
-            <Button onClick={() => navigate('/enterprise/projects/create')}>
-              <Plus className="w-4 h-4 mr-2" />
-              新建项目
-            </Button>
+            <div className="flex items-center gap-3">
+              <Button onClick={() => navigate('/enterprise/projects/create')}>
+                <Plus className="w-4 h-4 mr-2" />
+                新建项目
+              </Button>
+            </div>
           </div>
 
-          {/* Summary Cards */}
+          {/* Filter Tabs */}
+          <div className="flex items-center gap-2">
+            {([
+              { key: 'all', label: '全部' },
+              { key: 'in-progress', label: '进行中' },
+              { key: 'completed', label: '已完成' },
+              { key: 'cancelled', label: '已作废' },
+            ] as const).map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(tab.key)}
+                className={cn(
+                  'px-3.5 py-1.5 rounded-md text-sm font-medium transition-colors',
+                  filter === tab.key
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted'
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-4 gap-4">
             {summaryCards.map(card => {
               const Icon = card.icon;
@@ -116,7 +147,7 @@ export default function ProjectManagement() {
 
           {/* Project List */}
           <div className="space-y-4">
-            {projects.map((project) => (
+            {filteredProjects.map((project) => (
               <Card 
                 key={project.id} 
                 className="hover:border-primary/30 transition-colors"
