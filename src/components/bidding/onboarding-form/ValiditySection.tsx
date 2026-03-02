@@ -1,6 +1,17 @@
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Sun, CalendarX, Clock } from 'lucide-react';
+import { Calendar, Sun, CalendarX, Clock, Star } from 'lucide-react';
 import type { OnboardingFormData } from './types';
+
+const SERVICE_PROMISE_LABELS: Record<string, string> = {
+  free_upgrade: '免费升房',
+  late_checkout: '延迟退房',
+  welcome_fruit: '欢迎水果',
+  free_minibar: '免费迷你吧',
+  airport_transfer: '接送机',
+  meeting_room: '免费会议室',
+  laundry: '免费洗衣',
+  gym_spa: '健身/SPA',
+};
 
 interface ValiditySectionProps {
   data: OnboardingFormData;
@@ -17,11 +28,6 @@ export function ValiditySection({ data }: ValiditySectionProps) {
           <p className="text-sm text-muted-foreground mt-0.5">有效期、旺季与不适用日期</p>
         </div>
       </div>
-      
-      <h4 className="text-base font-semibold flex items-center gap-2 text-foreground sr-only">
-        <Calendar className="w-5 h-5 text-muted-foreground" />
-        协议期与规则
-      </h4>
       
       <div className="grid grid-cols-1 gap-5 p-5 bg-muted/20 rounded-lg border border-border/50">
         {/* 协议有效期 */}
@@ -86,6 +92,23 @@ export function ValiditySection({ data }: ValiditySectionProps) {
             <span className="font-semibold">{data.checkOutTime}</span>
           </div>
         </div>
+
+        {/* 服务承诺 */}
+        {data.servicePromises && data.servicePromises.length > 0 && (
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground flex items-center gap-1.5">
+              <Star className="w-4 h-4" />
+              服务承诺
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {data.servicePromises.map((key) => (
+                <Badge key={key} variant="outline" className="text-sm py-1 px-3 font-medium bg-primary/5 text-primary border-primary/20">
+                  {SERVICE_PROMISE_LABELS[key] || key}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
