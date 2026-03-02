@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import logoYihao from '@/assets/logo-yihao.png';
 import { usePortal } from '@/contexts/PortalContext';
 import { NavItem } from '@/types/portal';
 import { NavLink as RouterNavLink, useLocation } from 'react-router-dom';
@@ -103,9 +104,7 @@ export function AppSidebar() {
       {/* Logo */}
       <div className="h-16 px-5 flex items-center border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg portal-gradient flex items-center justify-center">
-            <span className="text-white font-bold text-sm">SA</span>
-          </div>
+          <img src={logoYihao} alt="YiHao" className="h-8 w-auto" />
           <div>
             <div className="font-semibold text-sm">企业协议签约平台</div>
             <div className="text-xs text-muted-foreground">{portalTitles[currentPortal]}</div>
