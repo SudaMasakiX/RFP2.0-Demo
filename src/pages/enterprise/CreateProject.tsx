@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Check, ChevronRight, ChevronLeft, Rocket, X } from 'lucide-react';
@@ -127,20 +128,22 @@ export default function CreateProject() {
         </div>
 
         {/* Content */}
-        <div className="min-h-[500px]">
-          {currentStep === 1 && (
-            <WizardStep1 formData={formData} updateFormData={updateFormData} />
-          )}
-          {currentStep === 2 && (
-            <WizardStep2 formData={formData} updateFormData={updateFormData} />
-          )}
-          {currentStep === 3 && (
-            <WizardStep3 formData={formData} updateFormData={updateFormData} />
-          )}
-          {currentStep === 4 && (
-            <WizardStep4 formData={formData} updateFormData={updateFormData} />
-          )}
-        </div>
+        <Card className="min-h-[500px]">
+          <CardContent className="pt-6">
+            {currentStep === 1 && (
+              <WizardStep1 formData={formData} updateFormData={updateFormData} />
+            )}
+            {currentStep === 2 && (
+              <WizardStep2 formData={formData} updateFormData={updateFormData} />
+            )}
+            {currentStep === 3 && (
+              <WizardStep3 formData={formData} updateFormData={updateFormData} />
+            )}
+            {currentStep === 4 && (
+              <WizardStep4 formData={formData} updateFormData={updateFormData} />
+            )}
+          </CardContent>
+        </Card>
 
         {/* Footer */}
         <div className="flex items-center justify-between py-4 border-t">
