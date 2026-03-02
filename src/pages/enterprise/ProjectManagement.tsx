@@ -20,12 +20,13 @@ import {
   TrendingUp,
   FileText
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const summaryCards = [
-  { label: '项目总数', value: '2', icon: FolderKanban, sub: '本年度' },
-  { label: '批次总数', value: '4', icon: Layers, sub: '跨项目合计' },
-  { label: '涉及酒店', value: '498', icon: Hotel, sub: '去重后' },
-  { label: '整体完成率', value: '67%', icon: TrendingUp, sub: '加权平均' },
+  { label: '项目总数', value: '2', icon: FolderKanban, sub: '本年度', color: 'text-primary', bg: 'bg-primary/10' },
+  { label: '批次总数', value: '4', icon: Layers, sub: '跨项目合计', color: 'text-amber-600', bg: 'bg-amber-50' },
+  { label: '涉及酒店', value: '498', icon: Hotel, sub: '去重后', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+  { label: '整体完成率', value: '67%', icon: TrendingUp, sub: '加权平均', color: 'text-violet-600', bg: 'bg-violet-50' },
 ];
 
 const projects = [
@@ -100,11 +101,11 @@ export default function ProjectManagement() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">{card.label}</p>
-                        <p className="text-2xl font-bold mt-1">{card.value}</p>
+                        <p className={cn("text-2xl font-bold mt-1", card.color)}>{card.value}</p>
                         <p className="text-xs text-muted-foreground/60 mt-0.5">{card.sub}</p>
                       </div>
-                      <div className="w-10 h-10 rounded-lg bg-muted/60 flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-muted-foreground" />
+                      <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", card.bg)}>
+                        <Icon className={cn("w-5 h-5", card.color)} />
                       </div>
                     </div>
                   </CardContent>
@@ -126,12 +127,12 @@ export default function ProjectManagement() {
                     <div className="flex items-center gap-3">
                       <span className="font-semibold text-base">{project.name}</span>
                       {project.status === 'completed' ? (
-                        <Badge variant="secondary" className="text-xs font-normal gap-1">
+                        <Badge variant="secondary" className="text-xs font-normal gap-1 bg-emerald-50 text-emerald-700 border-emerald-200">
                           <CheckCircle2 className="w-3 h-3" />
                           已完成
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-xs font-normal gap-1">
+                        <Badge variant="outline" className="text-xs font-normal gap-1 bg-primary/5 text-primary border-primary/20">
                           <Clock className="w-3 h-3" />
                           进行中
                         </Badge>
@@ -204,12 +205,12 @@ export default function ProjectManagement() {
                       </div>
                       <div className="h-3 w-px bg-border" />
                       <div className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                         <span className="text-muted-foreground">进行中</span>
                         <span className="font-medium">{project.batches.inProgress}</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         <span className="text-muted-foreground">已完成</span>
                         <span className="font-medium">{project.batches.completed}</span>
                       </div>
