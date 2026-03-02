@@ -5,36 +5,69 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
 import { 
   Plus, 
   Building2,
   ArrowRight,
   Calendar,
-  Users
+  Users,
+  FolderKanban,
+  Layers,
+  CheckCircle2,
+  Clock,
+  Hotel,
+  TrendingUp,
+  FileText
 } from 'lucide-react';
+
+const summaryCards = [
+  { label: '项目总数', value: '2', icon: FolderKanban, sub: '本年度' },
+  { label: '批次总数', value: '4', icon: Layers, sub: '跨项目合计' },
+  { label: '涉及酒店', value: '498', icon: Hotel, sub: '去重后' },
+  { label: '整体完成率', value: '67%', icon: TrendingUp, sub: '加权平均' },
+];
 
 const projects = [
   { 
     id: '1', 
     name: '中国移动2025年RFP项目', 
     year: 2025, 
-    status: 'completed',
+    status: 'completed' as const,
+    template: '专业版模板',
     hotels: 312,
     progress: 100,
     owner: '张三',
+    createDate: '2024-09-15',
     deadline: '2025-06-30',
-    batches: 3,
+    description: '2025年度全国范围酒店协议集中采购项目',
+    batches: {
+      total: 3,
+      completed: 3,
+      inProgress: 0,
+    },
+    redlines: ['必须含早', 'LRA', '免担保'],
+    weights: { price: 40, service: 30, facility: 30 },
   },
   { 
     id: '2', 
     name: '中国移动2026年RFP项目', 
     year: 2026, 
-    status: 'in-progress',
+    status: 'in-progress' as const,
+    template: '快速版模板',
     hotels: 186,
     progress: 35,
     owner: '张三',
+    createDate: '2025-10-20',
     deadline: '2026-03-31',
-    batches: 1,
+    description: '2026年度全国范围酒店协议集中采购项目，覆盖华东、华南、华北三大区域',
+    batches: {
+      total: 1,
+      completed: 0,
+      inProgress: 1,
+    },
+    redlines: ['必须含早', 'LRA'],
+    weights: { price: 40, service: 30, facility: 30 },
   },
 ];
 
@@ -45,6 +78,7 @@ export default function ProjectManagement() {
     <>
       <AppLayout>
         <div className="space-y-6">
+          {/* Header */}
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold">项目管理</h1>
@@ -56,48 +90,153 @@ export default function ProjectManagement() {
             </Button>
           </div>
 
-          <div className="space-y-3">
+          {/* Summary Cards */}
+          <div className="grid grid-cols-4 gap-4">
+            {summaryCards.map(card => {
+              const Icon = card.icon;
+              return (
+                <Card key={card.label}>
+                  <CardContent className="pt-5 pb-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">{card.label}</p>
+                        <p className="text-2xl font-bold mt-1">{card.value}</p>
+                        <p className="text-xs text-muted-foreground/60 mt-0.5">{card.sub}</p>
+                      </div>
+                      <div className="w-10 h-10 rounded-lg bg-muted/60 flex items-center justify-center">
+                        <Icon className="w-5 h-5 text-muted-foreground" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Project List */}
+          <div className="space-y-4">
             {projects.map((project) => (
               <Card 
                 key={project.id} 
-                className="hover:border-primary/30 transition-colors cursor-pointer"
-                onClick={() => navigate(`/enterprise/projects/${project.id}`)}
+                className="hover:border-primary/30 transition-colors"
               >
-                <CardContent className="py-5">
-                  <div className="flex items-center justify-between mb-3">
+                <CardContent className="py-5 space-y-4">
+                  {/* Row 1: Title + Status */}
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <span className="font-semibold text-base">{project.name}</span>
-                      <Badge 
-                        variant={project.status === 'completed' ? 'secondary' : 'outline'} 
-                        className="text-xs font-normal"
-                      >
-                        {project.status === 'completed' ? '已完成' : '进行中'}
-                      </Badge>
+                      {project.status === 'completed' ? (
+                        <Badge variant="secondary" className="text-xs font-normal gap-1">
+                          <CheckCircle2 className="w-3 h-3" />
+                          已完成
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-xs font-normal gap-1">
+                          <Clock className="w-3 h-3" />
+                          进行中
+                        </Badge>
+                      )}
                     </div>
-                    <Button variant="ghost" size="sm" className="text-muted-foreground gap-1">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="gap-1"
+                      onClick={() => navigate(`/enterprise/projects/${project.id}`)}
+                    >
                       进入项目 <ArrowRight className="w-4 h-4" />
                     </Button>
                   </div>
 
-                  <div className="flex items-center gap-6 text-sm text-muted-foreground mb-3">
-                    <span className="flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5" />
-                      {project.hotels} 家酒店
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5" />
-                      {project.owner}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
-                      截止 {project.deadline}
-                    </span>
-                    <span>{project.batches} 个批次</span>
+                  {/* Row 2: Description */}
+                  {project.description && (
+                    <p className="text-sm text-muted-foreground">{project.description}</p>
+                  )}
+
+                  {/* Row 3: Meta Info Grid */}
+                  <div className="grid grid-cols-5 gap-4 text-sm">
+                    <div>
+                      <span className="text-muted-foreground/70 text-xs">负责人</span>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Users className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>{project.owner}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground/70 text-xs">涉及酒店</span>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>{project.hotels} 家</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground/70 text-xs">报价模板</span>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <FileText className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>{project.template}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground/70 text-xs">创建日期</span>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>{project.createDate}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground/70 text-xs">截止日期</span>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>{project.deadline}</span>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <Progress value={project.progress} className="flex-1 h-1.5" />
-                    <span className="text-xs text-muted-foreground w-8">{project.progress}%</span>
+                  <Separator />
+
+                  {/* Row 4: Batch + Progress + Redlines */}
+                  <div className="flex items-center gap-6">
+                    {/* Batch Stats */}
+                    <div className="flex items-center gap-4 text-sm">
+                      <div className="flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-muted-foreground">批次</span>
+                        <span className="font-semibold">{project.batches.total}</span>
+                      </div>
+                      <div className="h-3 w-px bg-border" />
+                      <div className="flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        <span className="text-muted-foreground">进行中</span>
+                        <span className="font-medium">{project.batches.inProgress}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+                        <span className="text-muted-foreground">已完成</span>
+                        <span className="font-medium">{project.batches.completed}</span>
+                      </div>
+                    </div>
+
+                    <div className="h-3 w-px bg-border" />
+
+                    {/* Redlines */}
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-muted-foreground/70">红线:</span>
+                      {project.redlines.map(r => (
+                        <span key={r} className="text-xs text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded">{r}</span>
+                      ))}
+                    </div>
+
+                    <div className="h-3 w-px bg-border" />
+
+                    {/* Weights */}
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
+                      权重: 价格{project.weights.price} / 服务{project.weights.service} / 设施{project.weights.facility}
+                    </div>
+
+                    {/* Progress */}
+                    <div className="flex items-center gap-2 ml-auto">
+                      <Progress value={project.progress} className="w-24 h-1.5" />
+                      <span className="text-xs text-muted-foreground font-medium w-8">{project.progress}%</span>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
