@@ -7,9 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table';
 import { toast } from '@/hooks/use-toast';
 import {
   MapPin,
@@ -24,10 +21,14 @@ import {
   FolderKanban,
   Hotel,
   CalendarDays,
-  TrendingDown,
   Target,
+  ArrowRight,
+  Star,
+  TrendingDown,
+  Clock,
+  Building2,
+  ChevronRight,
 } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 // ─── Mock: Projects ───
@@ -127,23 +128,32 @@ const renewalSuggestions: RenewalSuggestion[] = [
 // ─── Helpers ───
 function getStatusColor(status: 'sufficient' | 'insufficient' | 'gap') {
   switch (status) {
-    case 'sufficient': return 'hsl(142, 71%, 45%)';
-    case 'insufficient': return 'hsl(38, 92%, 50%)';
-    case 'gap': return 'hsl(0, 84%, 60%)';
+    case 'sufficient': return 'hsl(var(--success))';
+    case 'insufficient': return 'hsl(var(--warning))';
+    case 'gap': return 'hsl(var(--destructive))';
+  }
+}
+
+function getStatusBg(status: 'sufficient' | 'insufficient' | 'gap') {
+  switch (status) {
+    case 'sufficient': return 'bg-success/10 text-success';
+    case 'insufficient': return 'bg-warning/10 text-warning';
+    case 'gap': return 'bg-destructive/10 text-destructive';
   }
 }
 
 function getActionConfig(action: 'renew' | 'no-renew' | 'renegotiate') {
   switch (action) {
-    case 'renew': return { label: '续签', icon: CheckCircle2, className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
-    case 'no-renew': return { label: '不续签', icon: Ban, className: 'bg-rose-50 text-rose-700 border-rose-200' };
-    case 'renegotiate': return { label: '重新议价', icon: MessageSquare, className: 'bg-amber-50 text-amber-700 border-amber-200' };
+    case 'renew': return { label: '续签', icon: CheckCircle2, className: 'bg-success/10 text-success border-success/20' };
+    case 'no-renew': return { label: '不续签', icon: Ban, className: 'bg-destructive/10 text-destructive border-destructive/20' };
+    case 'renegotiate': return { label: '重新议价', icon: MessageSquare, className: 'bg-warning/10 text-warning border-warning/20' };
   }
 }
 
 // ─── AMap Coverage Component ───
 function createPOIMarkerContent(poi: POIHeatData, isActive: boolean): HTMLElement {
-  const color = getStatusColor(poi.status);
+  const colorMap = { sufficient: '#22c55e', insufficient: '#f59e0b', gap: '#ef4444' };
+  const color = colorMap[poi.status];
   const typeIcon = poi.type === '总部' ? '🏢' : poi.type === '研发中心' ? '🔬' : poi.type === '驻场处' ? '📍' : '🏠';
   const el = document.createElement('div');
   el.style.cssText = `
@@ -162,7 +172,8 @@ function createPOIMarkerContent(poi: POIHeatData, isActive: boolean): HTMLElemen
 }
 
 function createPOIInfoContent(poi: POIHeatData): string {
-  const color = getStatusColor(poi.status);
+  const colorMap = { sufficient: '#22c55e', insufficient: '#f59e0b', gap: '#ef4444' };
+  const color = colorMap[poi.status];
   const statusLabel = poi.status === 'sufficient' ? '覆盖充足' : poi.status === 'insufficient' ? '覆盖不足' : '覆盖缺口';
   return `
     <div style="min-width:180px; padding:4px;">
@@ -242,7 +253,7 @@ function CoverageAMap({ pois, selectedPOI, onSelectPOI }: CoverageAMapProps) {
 
   if (typeof window.AMap === 'undefined') {
     return (
-      <div className="flex items-center justify-center bg-muted/30 rounded-lg border border-dashed border-border" style={{ height: '480px' }}>
+      <div className="flex items-center justify-center bg-muted/30 rounded-lg border border-dashed border-border" style={{ height: '420px' }}>
         <div className="text-center">
           <MapPin className="w-10 h-10 text-muted-foreground/40 mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">地图加载中...</p>
@@ -252,8 +263,134 @@ function CoverageAMap({ pois, selectedPOI, onSelectPOI }: CoverageAMapProps) {
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden" style={{ height: '480px' }}>
+    <div className="rounded-lg border border-border overflow-hidden" style={{ height: '420px' }}>
       <div ref={containerRef} className="w-full h-full" />
+    </div>
+  );
+}
+
+// ─── Replacement Card Row ───
+function ReplacementRow({ item, selected, onToggle }: { item: ReplacementSuggestion; selected: boolean; onToggle: () => void }) {
+  return (
+    <div className={cn(
+      'group flex items-center gap-3 p-3 rounded-lg border transition-all',
+      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/30'
+    )}>
+      <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+          <span className="font-medium text-sm truncate">{item.hotelName}</span>
+          <Badge variant="outline" className="bg-destructive/8 text-destructive border-destructive/20 text-[10px] px-1.5 py-0 shrink-0">
+            <AlertTriangle className="w-2.5 h-2.5 mr-0.5" />
+            {item.issueType}
+          </Badge>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <MapPin className="w-3 h-3" />{item.poiName}
+          </span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>{item.issueDetail}</span>
+        </div>
+      </div>
+      <div className="shrink-0 flex items-center gap-2 pl-3 border-l border-border/50">
+        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50" />
+        <div className="text-right">
+          <div className="text-xs font-medium text-primary">{item.replacementHotel}</div>
+          <div className="flex items-center justify-end gap-1 mt-0.5">
+            <Star className="w-3 h-3 text-success fill-success" />
+            <span className="text-[11px] font-semibold text-success">{item.replacementScore}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Supplement Card Row ───
+function SupplementRow({ item, selected, onToggle }: { item: SupplementSuggestion; selected: boolean; onToggle: () => void }) {
+  return (
+    <div className={cn(
+      'group flex items-center gap-3 p-3 rounded-lg border transition-all',
+      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/30'
+    )}>
+      <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Target className="w-3.5 h-3.5 text-warning shrink-0" />
+          <span className="font-medium text-sm">{item.area}</span>
+          <Badge variant="outline" className="bg-warning/8 text-warning border-warning/20 text-[10px] px-1.5 py-0">
+            缺口 {item.gapCount} 家
+          </Badge>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
+          <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>{item.city}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {item.recommendedHotels.map((h, i) => (
+            <span key={i} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-primary/5 text-primary border border-primary/10">
+              <Building2 className="w-3 h-3" />
+              {h}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Renewal Card Row ───
+function RenewalRow({ item, selected, onToggle }: { item: RenewalSuggestion; selected: boolean; onToggle: () => void }) {
+  const actionConfig = getActionConfig(item.suggestedAction);
+  const ActionIcon = actionConfig.icon;
+  return (
+    <div className={cn(
+      'group flex items-center gap-3 p-3 rounded-lg border transition-all',
+      selected ? 'border-primary/30 bg-primary/[0.03]' : 'border-border/60 hover:border-border hover:bg-muted/30'
+    )}>
+      <Checkbox checked={selected} onCheckedChange={onToggle} className="shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+          <span className="font-medium text-sm truncate">{item.hotelName}</span>
+          <Badge variant="outline" className={cn('text-[10px] px-1.5 py-0 gap-0.5 shrink-0', actionConfig.className)}>
+            <ActionIcon className="w-2.5 h-2.5" />
+            {actionConfig.label}
+          </Badge>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{item.poiName}</span>
+          <span className="text-muted-foreground/50">·</span>
+          <span>{item.reason}</span>
+        </div>
+      </div>
+      <div className="shrink-0 flex items-center gap-4 pl-3 border-l border-border/50 text-xs">
+        <div className="text-center">
+          <div className={cn(
+            'text-sm font-semibold',
+            item.complianceScore >= 80 ? 'text-success' : item.complianceScore >= 60 ? 'text-warning' : 'text-destructive'
+          )}>
+            {item.complianceScore}
+          </div>
+          <div className="text-[10px] text-muted-foreground">履约分</div>
+        </div>
+        <div className="text-center">
+          <div className={cn(
+            'text-sm font-semibold',
+            item.daysToExpiry <= 30 ? 'text-destructive' : 'text-foreground'
+          )}>
+            {item.daysToExpiry}天
+          </div>
+          <div className="text-[10px] text-muted-foreground">剩余</div>
+        </div>
+        <div className="text-center">
+          <div className="text-sm font-semibold text-foreground">{item.lastYearNights}</div>
+          <div className="text-[10px] text-muted-foreground">间夜</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -265,7 +402,6 @@ export default function HotelRecommendation() {
   const [activeTab, setActiveTab] = useState('replacement');
   const [selectedPOI, setSelectedPOI] = useState<string | null>(null);
 
-  // Selections per tab
   const [selectedReplacements, setSelectedReplacements] = useState<Set<string>>(new Set());
   const [selectedSupplements, setSelectedSupplements] = useState<Set<string>>(new Set());
   const [selectedRenewals, setSelectedRenewals] = useState<Set<string>>(new Set());
@@ -282,26 +418,15 @@ export default function HotelRecommendation() {
   }, []);
 
   const handleGenerateBatch = useCallback(() => {
-    toast({
-      title: '批次创建成功',
-      description: `已将 ${totalSelected} 条建议生成为新批次`,
-    });
+    toast({ title: '批次创建成功', description: `已将 ${totalSelected} 条建议生成为新批次` });
     setSelectedReplacements(new Set());
     setSelectedSupplements(new Set());
     setSelectedRenewals(new Set());
   }, [totalSelected]);
 
-  // Filter data by selected POI
-  const selectedPOIData = selectedPOI ? poiHeatData.find(p => p.name === selectedPOI) : null;
-  const filteredReplacements = selectedPOI
-    ? replacementSuggestions.filter(r => r.poiName === selectedPOI)
-    : replacementSuggestions;
-  const filteredSupplements = selectedPOI
-    ? supplementSuggestions.filter(s => s.poiName === selectedPOI)
-    : supplementSuggestions;
-  const filteredRenewals = selectedPOI
-    ? renewalSuggestions.filter(r => r.poiName === selectedPOI)
-    : renewalSuggestions;
+  const filteredReplacements = selectedPOI ? replacementSuggestions.filter(r => r.poiName === selectedPOI) : replacementSuggestions;
+  const filteredSupplements = selectedPOI ? supplementSuggestions.filter(s => s.poiName === selectedPOI) : supplementSuggestions;
+  const filteredRenewals = selectedPOI ? renewalSuggestions.filter(r => r.poiName === selectedPOI) : renewalSuggestions;
 
   return (
     <>
@@ -309,11 +434,11 @@ export default function HotelRecommendation() {
         <div className="space-y-4 animate-fade-in">
           {/* Header */}
           <div>
-              <h1 className="text-2xl font-bold">企业协议结构分析</h1>
-              <p className="text-muted-foreground text-sm">基于项目履约数据的协议酒店结构优化建议</p>
+            <h1 className="text-2xl font-bold">企业协议结构分析</h1>
+            <p className="text-muted-foreground text-sm">基于项目履约数据的协议酒店结构优化建议</p>
           </div>
 
-          {/* Project selector card - same style as ComplianceMonitoring */}
+          {/* Project selector */}
           <Card className="border-primary/20 bg-primary/[0.02]">
             <CardContent className="py-4">
               <div className="flex items-center gap-3 mb-3">
@@ -340,7 +465,7 @@ export default function HotelRecommendation() {
             </CardContent>
           </Card>
 
-          {/* Main layout: left map + right tabs */}
+          {/* Main layout */}
           <div className="grid grid-cols-12 gap-4" style={{ minHeight: '600px' }}>
             {/* Left: Map */}
             <div className="col-span-5">
@@ -352,7 +477,6 @@ export default function HotelRecommendation() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  {/* AMap container */}
                   <CoverageAMap
                     pois={poiHeatData}
                     selectedPOI={selectedPOI}
@@ -361,22 +485,16 @@ export default function HotelRecommendation() {
 
                   {/* Legend */}
                   <div className="flex items-center justify-center gap-4 mt-3">
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getStatusColor('sufficient') }} />
-                      <span className="text-muted-foreground">覆盖充足</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getStatusColor('insufficient') }} />
-                      <span className="text-muted-foreground">覆盖不足</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getStatusColor('gap') }} />
-                      <span className="text-muted-foreground">覆盖缺口</span>
-                    </div>
+                    {(['sufficient', 'insufficient', 'gap'] as const).map(status => (
+                      <div key={status} className="flex items-center gap-1.5 text-xs">
+                        <span className={cn('w-2.5 h-2.5 rounded-full', getStatusBg(status).split(' ')[0])} style={{ backgroundColor: status === 'sufficient' ? '#22c55e' : status === 'insufficient' ? '#f59e0b' : '#ef4444' }} />
+                        <span className="text-muted-foreground">{status === 'sufficient' ? '覆盖充足' : status === 'insufficient' ? '覆盖不足' : '覆盖缺口'}</span>
+                      </div>
+                    ))}
                   </div>
 
-                  {/* POI stats list */}
-                  <div className="mt-3 space-y-1 max-h-[160px] overflow-y-auto">
+                  {/* POI list */}
+                  <div className="mt-3 space-y-0.5 max-h-[160px] overflow-y-auto">
                     {[...poiHeatData]
                       .sort((a, b) => a.coverageRate - b.coverageRate)
                       .map(poi => (
@@ -389,19 +507,13 @@ export default function HotelRecommendation() {
                           onClick={() => setSelectedPOI(prev => prev === poi.name ? null : poi.name)}
                         >
                           <div className="flex items-center gap-2">
-                            <span
-                              className="w-2 h-2 rounded-full"
-                              style={{ backgroundColor: getStatusColor(poi.status) }}
-                            />
+                            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: poi.status === 'sufficient' ? '#22c55e' : poi.status === 'insufficient' ? '#f59e0b' : '#ef4444' }} />
                             <span className="font-medium">{poi.name}</span>
                             <span className="text-muted-foreground">({poi.type})</span>
                           </div>
                           <div className="flex items-center gap-3 text-muted-foreground">
                             <span>{poi.agreementCount}/{poi.demandCount}</span>
-                            <span
-                              className="font-medium min-w-[36px] text-right"
-                              style={{ color: getStatusColor(poi.status) }}
-                            >
+                            <span className="font-medium min-w-[36px] text-right" style={{ color: poi.status === 'sufficient' ? '#22c55e' : poi.status === 'insufficient' ? '#f59e0b' : '#ef4444' }}>
                               {poi.coverageRate}%
                             </span>
                           </div>
@@ -416,190 +528,93 @@ export default function HotelRecommendation() {
             <div className="col-span-7 flex flex-col">
               <Card className="flex-1 flex flex-col">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-                  <div className="px-4 pt-4">
-                    <TabsList className="w-full">
-                      <TabsTrigger value="replacement" className="flex-1 gap-1.5">
+                  <div className="px-4 pt-4 pb-2 border-b border-border/50">
+                    <TabsList className="w-full bg-muted/40">
+                      <TabsTrigger value="replacement" className="flex-1 gap-1.5 data-[state=active]:shadow-sm">
                         <ArrowRightLeft className="w-3.5 h-3.5" />
                         汰换建议
-                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">{replacementSuggestions.length}</Badge>
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 h-4 min-w-[20px] justify-center">{filteredReplacements.length}</Badge>
                       </TabsTrigger>
-                      <TabsTrigger value="supplement" className="flex-1 gap-1.5">
+                      <TabsTrigger value="supplement" className="flex-1 gap-1.5 data-[state=active]:shadow-sm">
                         <PlusCircle className="w-3.5 h-3.5" />
                         补充签约
-                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">{supplementSuggestions.length}</Badge>
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 h-4 min-w-[20px] justify-center">{filteredSupplements.length}</Badge>
                       </TabsTrigger>
-                      <TabsTrigger value="renewal" className="flex-1 gap-1.5">
+                      <TabsTrigger value="renewal" className="flex-1 gap-1.5 data-[state=active]:shadow-sm">
                         <CalendarClock className="w-3.5 h-3.5" />
                         续签优化
-                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5">{renewalSuggestions.length}</Badge>
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 h-4 min-w-[20px] justify-center">{filteredRenewals.length}</Badge>
                       </TabsTrigger>
                     </TabsList>
                   </div>
 
                   {selectedPOI && (
-                    <div className="px-4 pt-2">
-                      <Badge variant="outline" className="text-xs gap-1">
-                        <MapPin className="w-3 h-3" />
+                    <div className="px-4 pt-3">
+                      <Badge variant="outline" className="text-xs gap-1 bg-primary/5 border-primary/20">
+                        <MapPin className="w-3 h-3 text-primary" />
                         筛选: {selectedPOI}
-                        <button className="ml-1 hover:text-destructive" onClick={() => setSelectedPOI(null)}>×</button>
+                        <button className="ml-1 hover:text-destructive transition-colors" onClick={() => setSelectedPOI(null)}>×</button>
                       </Badge>
                     </div>
                   )}
 
                   {/* Tab 1: 汰换建议 */}
                   <TabsContent value="replacement" className="flex-1 px-4 pb-4 mt-0">
-                    <div className="rounded-md border border-border overflow-hidden mt-3">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-muted/30">
-                            <TableHead className="w-10"><Checkbox checked={selectedReplacements.size === filteredReplacements.length && filteredReplacements.length > 0} onCheckedChange={(checked) => { if (checked) setSelectedReplacements(new Set(filteredReplacements.map(r => r.id))); else setSelectedReplacements(new Set()); }} /></TableHead>
-                            <TableHead>酒店名称</TableHead>
-                            <TableHead>关联POI</TableHead>
-                            <TableHead>问题类型</TableHead>
-                            <TableHead>问题详情</TableHead>
-                            <TableHead>推荐替代酒店</TableHead>
-                            <TableHead className="text-center">评分</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredReplacements.map(r => (
-                            <TableRow key={r.id} className={cn(selectedReplacements.has(r.id) && 'bg-primary/5')}>
-                              <TableCell><Checkbox checked={selectedReplacements.has(r.id)} onCheckedChange={() => toggleSelection(selectedReplacements, setSelectedReplacements, r.id)} /></TableCell>
-                              <TableCell className="font-medium">{r.hotelName}</TableCell>
-                              <TableCell className="text-xs text-muted-foreground">{r.poiName}</TableCell>
-                              <TableCell>
-                                <Badge variant="outline" className="bg-rose-50 text-rose-600 border-rose-200 text-[10px]">
-                                  <AlertTriangle className="w-3 h-3 mr-1" />
-                                  {r.issueType}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-muted-foreground text-xs">{r.issueDetail}</TableCell>
-                              <TableCell>
-                                <span className="text-primary font-medium text-xs">→ {r.replacementHotel}</span>
-                              </TableCell>
-                              <TableCell className="text-center">
-                                <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200 text-[10px]">{r.replacementScore}</Badge>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                          {filteredReplacements.length === 0 && (
-                            <TableRow>
-                              <TableCell colSpan={7} className="text-center py-8 text-muted-foreground text-sm">
-                                该POI暂无汰换建议
-                              </TableCell>
-                            </TableRow>
-                          )}
-                        </TableBody>
-                      </Table>
+                    <div className="space-y-2 mt-3">
+                      {filteredReplacements.map(r => (
+                        <ReplacementRow
+                          key={r.id}
+                          item={r}
+                          selected={selectedReplacements.has(r.id)}
+                          onToggle={() => toggleSelection(selectedReplacements, setSelectedReplacements, r.id)}
+                        />
+                      ))}
+                      {filteredReplacements.length === 0 && (
+                        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                          <ArrowRightLeft className="w-8 h-8 mb-2 opacity-30" />
+                          <span className="text-sm">该POI暂无汰换建议</span>
+                        </div>
+                      )}
                     </div>
                   </TabsContent>
 
-                  {/* Tab 2: 补充签约建议 */}
+                  {/* Tab 2: 补充签约 */}
                   <TabsContent value="supplement" className="flex-1 px-4 pb-4 mt-0">
-                    <div className="rounded-md border border-border overflow-hidden mt-3">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-muted/30">
-                            <TableHead className="w-10"><Checkbox checked={selectedSupplements.size === filteredSupplements.length && filteredSupplements.length > 0} onCheckedChange={(checked) => { if (checked) setSelectedSupplements(new Set(filteredSupplements.map(s => s.id))); else setSelectedSupplements(new Set()); }} /></TableHead>
-                            <TableHead>城市</TableHead>
-                            <TableHead>区域</TableHead>
-                            <TableHead>关联POI</TableHead>
-                            <TableHead className="text-center">缺口数量</TableHead>
-                            <TableHead>推荐酒店</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredSupplements.map(s => (
-                            <TableRow key={s.id} className={cn(selectedSupplements.has(s.id) && 'bg-primary/5')}>
-                              <TableCell><Checkbox checked={selectedSupplements.has(s.id)} onCheckedChange={() => toggleSelection(selectedSupplements, setSelectedSupplements, s.id)} /></TableCell>
-                              <TableCell className="font-medium">{s.city}</TableCell>
-                              <TableCell>{s.area}</TableCell>
-                              <TableCell className="text-xs text-muted-foreground">{s.poiName}</TableCell>
-                              <TableCell className="text-center">
-                                <Badge variant="outline" className="bg-amber-50 text-amber-600 border-amber-200 text-[10px]">{s.gapCount} 家</Badge>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex flex-wrap gap-1">
-                                  {s.recommendedHotels.map((h, i) => (
-                                    <Badge key={i} variant="secondary" className="text-[10px]">{h}</Badge>
-                                  ))}
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                          {filteredSupplements.length === 0 && (
-                            <TableRow>
-                              <TableCell colSpan={6} className="text-center py-8 text-muted-foreground text-sm">
-                                该POI暂无补充签约建议
-                              </TableCell>
-                            </TableRow>
-                          )}
-                        </TableBody>
-                      </Table>
+                    <div className="space-y-2 mt-3">
+                      {filteredSupplements.map(s => (
+                        <SupplementRow
+                          key={s.id}
+                          item={s}
+                          selected={selectedSupplements.has(s.id)}
+                          onToggle={() => toggleSelection(selectedSupplements, setSelectedSupplements, s.id)}
+                        />
+                      ))}
+                      {filteredSupplements.length === 0 && (
+                        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                          <PlusCircle className="w-8 h-8 mb-2 opacity-30" />
+                          <span className="text-sm">该POI暂无补充签约建议</span>
+                        </div>
+                      )}
                     </div>
                   </TabsContent>
 
                   {/* Tab 3: 续签优化 */}
                   <TabsContent value="renewal" className="flex-1 px-4 pb-4 mt-0">
-                    <div className="rounded-md border border-border overflow-hidden mt-3">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="bg-muted/30">
-                            <TableHead className="w-10"><Checkbox checked={selectedRenewals.size === filteredRenewals.length && filteredRenewals.length > 0} onCheckedChange={(checked) => { if (checked) setSelectedRenewals(new Set(filteredRenewals.map(r => r.id))); else setSelectedRenewals(new Set()); }} /></TableHead>
-                            <TableHead>酒店名称</TableHead>
-                            <TableHead>关联POI</TableHead>
-                            <TableHead>到期时间</TableHead>
-                            <TableHead className="text-center">剩余天数</TableHead>
-                            <TableHead className="text-center">履约分</TableHead>
-                            <TableHead>建议动作</TableHead>
-                            <TableHead>原因</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredRenewals.map(r => {
-                            const actionConfig = getActionConfig(r.suggestedAction);
-                            const ActionIcon = actionConfig.icon;
-                            return (
-                              <TableRow key={r.id} className={cn(selectedRenewals.has(r.id) && 'bg-primary/5')}>
-                                <TableCell><Checkbox checked={selectedRenewals.has(r.id)} onCheckedChange={() => toggleSelection(selectedRenewals, setSelectedRenewals, r.id)} /></TableCell>
-                                <TableCell className="font-medium">{r.hotelName}</TableCell>
-                                <TableCell className="text-xs text-muted-foreground">{r.poiName}</TableCell>
-                                <TableCell className="text-xs">{r.expiryDate}</TableCell>
-                                <TableCell className="text-center">
-                                  <Badge variant="outline" className={cn(
-                                    'text-[10px]',
-                                    r.daysToExpiry <= 30 ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-muted text-muted-foreground'
-                                  )}>
-                                    {r.daysToExpiry}天
-                                  </Badge>
-                                </TableCell>
-                                <TableCell className="text-center">
-                                  <span className={cn(
-                                    'text-xs font-medium',
-                                    r.complianceScore >= 80 ? 'text-emerald-600' : r.complianceScore >= 60 ? 'text-amber-600' : 'text-rose-600'
-                                  )}>
-                                    {r.complianceScore}
-                                  </span>
-                                </TableCell>
-                                <TableCell>
-                                  <Badge variant="outline" className={cn('text-[10px] gap-1', actionConfig.className)}>
-                                    <ActionIcon className="w-3 h-3" />
-                                    {actionConfig.label}
-                                  </Badge>
-                                </TableCell>
-                                <TableCell className="text-muted-foreground text-xs max-w-[160px] truncate">{r.reason}</TableCell>
-                              </TableRow>
-                            );
-                          })}
-                          {filteredRenewals.length === 0 && (
-                            <TableRow>
-                              <TableCell colSpan={8} className="text-center py-8 text-muted-foreground text-sm">
-                                该POI暂无续签优化建议
-                              </TableCell>
-                            </TableRow>
-                          )}
-                        </TableBody>
-                      </Table>
+                    <div className="space-y-2 mt-3">
+                      {filteredRenewals.map(r => (
+                        <RenewalRow
+                          key={r.id}
+                          item={r}
+                          selected={selectedRenewals.has(r.id)}
+                          onToggle={() => toggleSelection(selectedRenewals, setSelectedRenewals, r.id)}
+                        />
+                      ))}
+                      {filteredRenewals.length === 0 && (
+                        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                          <CalendarClock className="w-8 h-8 mb-2 opacity-30" />
+                          <span className="text-sm">该POI暂无续签优化建议</span>
+                        </div>
+                      )}
                     </div>
                   </TabsContent>
                 </Tabs>
@@ -607,20 +622,14 @@ export default function HotelRecommendation() {
             </div>
           </div>
 
-          {/* Bottom: Generate batch button */}
+          {/* Bottom: Generate batch */}
           {totalSelected > 0 && (
             <div className="sticky bottom-0 bg-background/95 backdrop-blur-sm border-t border-border -mx-6 px-6 py-4 flex items-center justify-between animate-fade-in">
               <div className="flex items-center gap-3 text-sm">
                 <span className="text-muted-foreground">已选择:</span>
-                {selectedReplacements.size > 0 && (
-                  <Badge variant="secondary" className="text-xs">汰换 {selectedReplacements.size} 条</Badge>
-                )}
-                {selectedSupplements.size > 0 && (
-                  <Badge variant="secondary" className="text-xs">补充 {selectedSupplements.size} 条</Badge>
-                )}
-                {selectedRenewals.size > 0 && (
-                  <Badge variant="secondary" className="text-xs">续签 {selectedRenewals.size} 条</Badge>
-                )}
+                {selectedReplacements.size > 0 && <Badge variant="secondary" className="text-xs">汰换 {selectedReplacements.size} 条</Badge>}
+                {selectedSupplements.size > 0 && <Badge variant="secondary" className="text-xs">补充 {selectedSupplements.size} 条</Badge>}
+                {selectedRenewals.size > 0 && <Badge variant="secondary" className="text-xs">续签 {selectedRenewals.size} 条</Badge>}
               </div>
               <Button size="lg" onClick={handleGenerateBatch} className="px-8">
                 <PackagePlus className="w-4 h-4 mr-2" />
@@ -630,7 +639,6 @@ export default function HotelRecommendation() {
           )}
         </div>
       </AppLayout>
-
       <RoleSwitcher />
     </>
   );
