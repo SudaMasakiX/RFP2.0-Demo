@@ -147,8 +147,8 @@ export function AppSidebar() {
             <span className="text-xs font-medium">管理</span>
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium truncate">运营管理员</div>
-            <div className="text-xs text-muted-foreground truncate">admin@example.com</div>
+            <div className="text-sm font-medium truncate">管理员</div>
+            <div className="text-xs text-muted-foreground truncate">admin@517na.com</div>
           </div>
           <ChevronDown className="w-4 h-4 text-muted-foreground" />
         </div>
