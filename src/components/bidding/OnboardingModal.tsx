@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, AlertTriangle, Package, Building2 } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Package, Building2, Star } from 'lucide-react';
 import type { OnboardingTask } from '@/types/bidding';
 import { MOCK_ONBOARDING_DATA } from './onboarding-form/types';
 import { CountdownBadge } from './onboarding-form/CountdownBadge';
@@ -15,6 +15,17 @@ import { ValiditySection } from './onboarding-form/ValiditySection';
 import { RoomTable } from './onboarding-form/RoomTable';
 import { HotelInfoSection } from './onboarding-form/HotelInfoSection';
 import { ErrorReportDialog } from './onboarding-form/ErrorReportDialog';
+
+const SERVICE_PROMISE_LABELS: Record<string, string> = {
+  free_upgrade: '免费升房',
+  late_checkout: '延迟退房',
+  welcome_fruit: '欢迎水果',
+  free_minibar: '免费迷你吧',
+  airport_transfer: '接送机',
+  meeting_room: '免费会议室',
+  laundry: '免费洗衣',
+  gym_spa: '健身/SPA',
+};
 
 interface OnboardingModalProps {
   open: boolean;
@@ -30,7 +41,7 @@ export function OnboardingModal({ open, onOpenChange, task }: OnboardingModalPro
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 gap-0">
+        <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0 gap-0">
           {/* Sticky Header with Status */}
           <div className="shrink-0 border-b">
             {/* Status Bar */}
@@ -66,14 +77,37 @@ export function OnboardingModal({ open, onOpenChange, task }: OnboardingModalPro
 
           {/* Scrollable Content */}
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-            {/* Section A: 协议期与规则 */}
-            <ValiditySection data={MOCK_ONBOARDING_DATA} />
+            {/* Top: 2-column layout */}
+            <div className="grid grid-cols-2 gap-6">
+              {/* Left: 协议期与规则 */}
+              <ValiditySection data={MOCK_ONBOARDING_DATA} />
+              {/* Right: 酒店基础信息 & 结算收款 */}
+              <HotelInfoSection data={MOCK_ONBOARDING_DATA} />
+            </div>
 
-            {/* Section B: 核心房型与价格 */}
+            {/* Bottom: 房型与价格 */}
             <RoomTable rooms={MOCK_ONBOARDING_DATA.roomTypes} />
 
-            {/* Section C: 酒店基础信息 */}
-            <HotelInfoSection data={MOCK_ONBOARDING_DATA} />
+            {/* Bottom: 服务承诺 */}
+            {MOCK_ONBOARDING_DATA.servicePromises.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-border">
+                  <Star className="w-5 h-5 text-muted-foreground" />
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">服务承诺</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5">酒店提供的增值服务项</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 p-4 bg-muted/20 rounded-lg border border-border/50">
+                  {MOCK_ONBOARDING_DATA.servicePromises.map((key) => (
+                    <Badge key={key} variant="outline" className="text-sm py-1.5 px-3 font-medium bg-primary/5 text-primary border-primary/20">
+                      <Star className="w-3.5 h-3.5 mr-1.5" />
+                      {SERVICE_PROMISE_LABELS[key] || key}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sticky Footer */}
