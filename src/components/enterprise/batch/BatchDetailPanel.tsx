@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   ArrowLeft,
@@ -18,8 +19,6 @@ import {
   Users
 } from 'lucide-react';
 import { ProjectBatch } from '@/types/batch';
-import { BatchAuditTimeline, type AuditStage } from './BatchAuditTimeline';
-import type { AuditSnapshot } from './SnapshotDetailDialog';
 import { HotelAdmission, AdmissionStats, CompletionTask } from '@/types/admission';
 import { AdmissionStatsCards } from '@/components/enterprise/admission/AdmissionStatsCards';
 import { HotelAdmissionTable } from '@/components/enterprise/admission/HotelAdmissionTable';
@@ -147,173 +146,8 @@ const mockCompletionTasks: CompletionTask[] = [
   },
 ];
 
-// Mock audit snapshots
-const mockProjectInitSnapshot: AuditSnapshot = {
-  id: 'SNAP-2026-INIT',
-  createdAt: '2025-01-15 10:30:00',
-  operator: '张三',
-  operatorIP: '192.168.1.100',
-  sections: [
-    {
-      title: '候选酒店名单',
-      icon: 'hotel',
-      entries: [
-        { label: '候选酒店数量', value: '45 家' },
-        { label: '覆盖城市', value: '12 个' },
-        { label: '酒店清单版本', value: 'v1.2', type: 'badge' },
-        { label: '入选酒店', type: 'list', value: '', items: ['北京国贸大酒店', '上海浦东丽思卡尔顿', '深圳福田希尔顿', '广州天河万怡酒店', '...等45家'] },
-      ],
-    },
-    {
-      title: '评选规则',
-      icon: 'shield',
-      entries: [
-        { label: '评分权重', type: 'table', value: '', tableData: [
-          { label: '价格竞争力', value: '40%' },
-          { label: '服务质量', value: '30%' },
-          { label: '设施条件', value: '20%' },
-          { label: '历史合作', value: '10%' },
-        ]},
-        { label: '红线规则', type: 'list', value: '', items: ['必须含早餐', 'LRA保障', '24h免费取消'] },
-      ],
-    },
-    {
-      title: '时间安排',
-      icon: 'calendar',
-      entries: [
-        { label: '项目周期', value: '2025-01-15 ~ 2025-12-31' },
-        { label: '报价截止', value: '2025-03-15' },
-        { label: '签约截止', value: '2025-06-30' },
-      ],
-    },
-  ],
-};
 
-const mockBidConfirmSnapshot: AuditSnapshot = {
-  id: 'SNAP-2026-BID',
-  createdAt: '2025-03-20 14:00:00',
-  operator: '张三',
-  operatorIP: '192.168.1.100',
-  previousSnapshotId: 'SNAP-2026-INIT',
-  sections: [
-    {
-      title: '最终中标名单',
-      icon: 'check',
-      entries: [
-        { label: '中标酒店数', value: '38 家' },
-        { label: '淘汰酒店数', value: '7 家' },
-        { label: '中标酒店', type: 'list', value: '', items: ['北京国贸大酒店', '上海浦东丽思卡尔顿', '广州天河万怡酒店', '...等38家'] },
-      ],
-    },
-    {
-      title: '报价汇总',
-      icon: 'dollar',
-      entries: [
-        { label: '平均协议价', value: '¥680 / 晚' },
-        { label: '最低报价', value: '¥420 / 晚' },
-        { label: '最高报价', value: '¥1,280 / 晚' },
-        { label: '价格对比', type: 'table', value: '', tableData: [
-          { label: '北京国贸大酒店', value: '¥880' },
-          { label: '上海浦东丽思卡尔顿', value: '¥1,020' },
-          { label: '广州天河万怡酒店', value: '¥520' },
-        ]},
-      ],
-    },
-    {
-      title: '议价过程记录',
-      icon: 'file',
-      entries: [
-        { label: '议价轮次', value: '3 轮' },
-        { label: '平均降幅', value: '12.5%' },
-        { label: '最大降幅', value: '18% (上海浦东丽思卡尔顿)' },
-      ],
-    },
-  ],
-};
 
-const mockSigningSnapshot: AuditSnapshot = {
-  id: 'SNAP-2026-SIGN',
-  createdAt: '2025-05-10 09:00:00',
-  operator: '李四',
-  operatorIP: '192.168.1.102',
-  previousSnapshotId: 'SNAP-2026-BID',
-  sections: [
-    {
-      title: '合同信息',
-      icon: 'file',
-      entries: [
-        { label: '合同版本', value: 'AGR-2026-v2.1', type: 'badge' },
-        { label: '签约酒店数', value: '38 家' },
-        { label: '协议有效期', value: '2026-01-01 ~ 2026-12-31' },
-      ],
-    },
-    {
-      title: '签署双方',
-      icon: 'users',
-      entries: [
-        { label: '甲方', value: 'ABC科技集团有限公司' },
-        { label: '甲方签署人', value: '王总 (采购总监)' },
-        { label: '乙方（代表）', value: '北京国贸大酒店 等38家' },
-      ],
-    },
-    {
-      title: '签署时间',
-      icon: 'calendar',
-      entries: [
-        { label: '首家签署', value: '2025-04-20' },
-        { label: '最后一家签署', value: '2025-05-10' },
-        { label: '合同归档编号', value: 'CTR-2026-001' },
-      ],
-    },
-  ],
-};
-
-const getAuditStages = (batchStatus: string): AuditStage[] => [
-  {
-    id: 'project-init',
-    name: '立项确认',
-    description: '候选酒店名单、评选规则、时间安排',
-    auditQuestion: '当时定的评选标准是什么？候选范围有哪些？',
-    status: 'completed',
-    completedAt: '2025-01-15 10:30',
-    operator: '张三',
-    snapshot: mockProjectInitSnapshot,
-  },
-  {
-    id: 'bid-confirm',
-    name: '定标确认',
-    description: '最终中标名单、各家报价、议价过程记录',
-    auditQuestion: '为什么选了这家？价格谈判过程是怎样的？',
-    status: batchStatus === 'in-progress' ? 'current' : batchStatus === 'completed' ? 'completed' : 'upcoming',
-    completedAt: batchStatus === 'completed' ? '2025-03-20 14:00' : undefined,
-    operator: batchStatus === 'completed' ? '张三' : undefined,
-    snapshot: batchStatus === 'completed' || batchStatus === 'in-progress' ? mockBidConfirmSnapshot : undefined,
-  },
-  {
-    id: 'signing',
-    name: '签约完成',
-    description: '合同内容、签署双方、签署时间',
-    auditQuestion: '合同是谁签的？签的什么版本？',
-    status: batchStatus === 'completed' ? 'completed' : 'upcoming',
-    completedAt: batchStatus === 'completed' ? '2025-05-10 09:00' : undefined,
-    operator: batchStatus === 'completed' ? '李四' : undefined,
-    snapshot: batchStatus === 'completed' ? mockSigningSnapshot : undefined,
-  },
-  {
-    id: 'go-live',
-    name: '上架生效',
-    description: '验收报告、上线配置、生效时间',
-    auditQuestion: '酒店什么时候正式上线？验收通过了吗？',
-    status: 'upcoming',
-  },
-  {
-    id: 'termination',
-    name: '项目终止',
-    description: '终止原因、操作人、已通知的酒店记录',
-    auditQuestion: '为什么终止了？酒店都通知到了吗？',
-    status: 'upcoming',
-  },
-];
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   draft: { label: '草稿', className: 'bg-gray-100 text-gray-600' },
@@ -425,7 +259,9 @@ export function BatchDetailPanel({ batch, onBack }: BatchDetailPanelProps) {
     toast.success('已升级为人工介入');
   };
 
-  const auditStages = useMemo(() => getAuditStages(batch.status), [batch.status]);
+  const progress = batch.status === 'completed' ? 100 : 
+                  batch.status === 'in-progress' ? 60 : 
+                  batch.status === 'validated' ? 30 : 10;
 
   return (
     <div className="space-y-6">
@@ -467,42 +303,39 @@ export function BatchDetailPanel({ batch, onBack }: BatchDetailPanelProps) {
         </div>
       </div>
 
-      {/* Batch Overview + Audit Timeline */}
-      <div className="grid grid-cols-12 gap-4">
-        <Card className="col-span-5">
-          <CardContent className="pt-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="text-center p-3 bg-muted/50 rounded-lg">
-                <p className="text-2xl font-bold">{batch.hotelCount}</p>
-                <p className="text-xs text-muted-foreground">总酒店</p>
-              </div>
-              <div className="text-center p-3 bg-amber-50 rounded-lg">
-                <p className="text-2xl font-bold text-amber-600 flex items-center justify-center gap-1">
-                  <Zap className="w-5 h-5" />
-                  {batch.quickTrackCount}
-                </p>
-                <p className="text-xs text-muted-foreground">快速通道</p>
-              </div>
-              <div className="text-center p-3 bg-muted/50 rounded-lg">
-                <p className="text-2xl font-bold">{batch.standardTrackCount}</p>
-                <p className="text-xs text-muted-foreground">标准通道</p>
-              </div>
-              <div className="text-center p-3 bg-muted/50 rounded-lg">
-                <p className="text-xs text-muted-foreground mb-1">清单版本</p>
-                <Badge variant="outline">{batch.listVersion}</Badge>
-              </div>
+      {/* Batch Progress Overview */}
+      <Card>
+        <CardContent className="pt-4">
+          <div className="grid grid-cols-5 gap-4">
+            <div className="text-center p-3 bg-muted/50 rounded-lg">
+              <p className="text-2xl font-bold">{batch.hotelCount}</p>
+              <p className="text-xs text-muted-foreground">总酒店</p>
             </div>
-          </CardContent>
-        </Card>
-        <Card className="col-span-7">
-          <CardHeader className="pb-2 pt-4">
-            <CardTitle className="text-sm">批次进度 · 审计快照</CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <BatchAuditTimeline stages={auditStages} />
-          </CardContent>
-        </Card>
-      </div>
+            <div className="text-center p-3 bg-amber-50 rounded-lg">
+              <p className="text-2xl font-bold text-amber-600 flex items-center justify-center gap-1">
+                <Zap className="w-5 h-5" />
+                {batch.quickTrackCount}
+              </p>
+              <p className="text-xs text-muted-foreground">快速通道</p>
+            </div>
+            <div className="text-center p-3 bg-muted/50 rounded-lg">
+              <p className="text-2xl font-bold">{batch.standardTrackCount}</p>
+              <p className="text-xs text-muted-foreground">标准通道</p>
+            </div>
+            <div className="text-center p-3 bg-muted/50 rounded-lg">
+              <p className="text-xs text-muted-foreground mb-1">清单版本</p>
+              <Badge variant="outline">{batch.listVersion}</Badge>
+            </div>
+            <div className="p-3">
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-muted-foreground">批次进度</span>
+                <span className="font-medium">{progress}%</span>
+              </div>
+              <Progress value={progress} className="h-2" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Stats Cards */}
       <AdmissionStatsCards 
