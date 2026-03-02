@@ -290,11 +290,11 @@ export function WizardStep2({ formData, updateFormData }: WizardStep2Props) {
                         <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
                         <span className="font-medium">{q.title}</span>
                         {q.required ? (
-                          <Badge variant="destructive" className="text-[10px] px-1.5 py-0">必填</Badge>
+                          <span className="text-[10px] px-1.5 py-0 text-muted-foreground/70">必填</span>
                         ) : (
-                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">选填</Badge>
+                          <span className="text-[10px] px-1.5 py-0 text-muted-foreground/50">选填</span>
                         )}
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 ml-auto">{q.type}</Badge>
+                        <span className="text-[10px] px-1.5 py-0 text-muted-foreground/50 ml-auto">{q.type}</span>
                       </div>
 
                       {/* Description */}
@@ -303,10 +303,9 @@ export function WizardStep2({ formData, updateFormData }: WizardStep2Props) {
                       {/* Fields */}
                       <div className="flex flex-wrap gap-1">
                         {q.fields.map(f => (
-                          <Badge key={f} variant="secondary" className="text-xs font-normal gap-1">
-                            <Hash className="w-2.5 h-2.5" />
+                          <span key={f} className="text-[11px] text-muted-foreground/60 bg-muted/50 px-1.5 py-0.5 rounded">
                             {f}
-                          </Badge>
+                          </span>
                         ))}
                       </div>
                     </div>
