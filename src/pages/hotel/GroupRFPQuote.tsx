@@ -182,9 +182,9 @@ export default function GroupRFPQuote() {
           </Button>
         </div>
 
-        <div className="flex gap-4">
+        <div className="flex gap-4" style={{ height: 'calc(100vh - 140px)' }}>
           {/* Left: Project Info Panel */}
-          <div className="w-72 shrink-0 space-y-4">
+          <div className="w-72 shrink-0 space-y-4 overflow-y-auto pr-1">
             <Card className="p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-primary" />
@@ -365,7 +365,7 @@ export default function GroupRFPQuote() {
           </div>
 
           {/* Right: Hotel Groups */}
-          <div className="flex-1 min-w-0 space-y-3">
+          <div className="flex-1 min-w-0 overflow-y-auto space-y-3">
             {/* Toolbar */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
