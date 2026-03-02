@@ -101,6 +101,29 @@ export default function ProjectManagement() {
             </div>
           </div>
 
+          {/* Summary Cards */}
+          <div className="grid grid-cols-4 gap-4">
+            {summaryCards.map(card => {
+              const Icon = card.icon;
+              return (
+                <Card key={card.label}>
+                  <CardContent className="pt-5 pb-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground">{card.label}</p>
+                        <p className={cn("text-2xl font-bold mt-1", card.color)}>{card.value}</p>
+                        <p className="text-xs text-muted-foreground/60 mt-0.5">{card.sub}</p>
+                      </div>
+                      <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", card.bg)}>
+                        <Icon className={cn("w-5 h-5", card.color)} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
           {/* Filter Tabs */}
           <div className="flex items-center gap-2">
             {([
@@ -122,27 +145,6 @@ export default function ProjectManagement() {
                 {tab.label}
               </button>
             ))}
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            {summaryCards.map(card => {
-              const Icon = card.icon;
-              return (
-                <Card key={card.label}>
-                  <CardContent className="pt-5 pb-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">{card.label}</p>
-                        <p className={cn("text-2xl font-bold mt-1", card.color)}>{card.value}</p>
-                        <p className="text-xs text-muted-foreground/60 mt-0.5">{card.sub}</p>
-                      </div>
-                      <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", card.bg)}>
-                        <Icon className={cn("w-5 h-5", card.color)} />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
           </div>
 
           {/* Project List */}
