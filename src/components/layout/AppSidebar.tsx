@@ -68,7 +68,7 @@ const hotelNavItems: NavItem[] = [
 const enterpriseNavItems: NavItem[] = [
   { id: 'dashboard', label: '工作台', icon: 'dashboard', href: '/' },
   { id: 'projects', label: '项目管理', icon: 'projects', href: '/enterprise/projects' },
-  { id: 'recommend', label: '签约酒店推荐', icon: 'map', href: '/recommendations' },
+  { id: 'recommend', label: '企业协议结构分析', icon: 'map', href: '/recommendations' },
   { id: 'signing', label: '签约管理', icon: 'sign', href: '/signing', badge: 3 },
   { id: 'contract', label: '合同管理', icon: 'contract', href: '/enterprise/contracts' },
   { id: 'monitor', label: '履约监控', icon: 'analytics', href: '/monitoring' },
