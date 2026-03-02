@@ -285,6 +285,7 @@ export default function EnterpriseComplianceMonitoring() {
                     <TableHead className="text-right">满意度</TableHead>
                     <TableHead className="text-center w-[140px]">综合评分</TableHead>
                     <TableHead className="text-center">状态</TableHead>
+                    <TableHead className="text-right pr-6">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -329,6 +330,9 @@ export default function EnterpriseComplianceMonitoring() {
                         ) : (
                           <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-[10px] px-1.5">正常</Badge>
                         )}
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <Button variant="ghost" size="sm" className="text-primary">查看详情</Button>
                       </TableCell>
                     </TableRow>
                   ))}
