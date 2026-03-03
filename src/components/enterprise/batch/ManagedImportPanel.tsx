@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +20,12 @@ import {
   RefreshCw,
   Download,
   Eye,
-  Zap
+  Zap,
+  Brain,
+  Sparkles,
+  FileText,
+  FileImage,
+  File
 } from 'lucide-react';
 import { ManagedImportFile, CleaningResult, ManagedHotel } from '@/types/batch';
 import { cn } from '@/lib/utils';
@@ -34,6 +39,23 @@ interface ManagedImportPanelProps {
   onToggleQuickTrack: (id: string, isQuick: boolean) => void;
 }
 
+const FILE_FORMATS = [
+  { icon: FileSpreadsheet, label: 'Excel', ext: '.xlsx / .xls', color: 'text-emerald-600' },
+  { icon: FileText, label: 'PDF', ext: '.pdf', color: 'text-red-500' },
+  { icon: File, label: 'Word', ext: '.docx / .doc', color: 'text-blue-600' },
+  { icon: FileImage, label: '图片', ext: '.jpg / .png', color: 'text-purple-500' },
+];
+
+const AI_STAGES = [
+  { progress: 10, label: '识别文件类型与编码格式...' },
+  { progress: 25, label: 'AI 解析文档结构与表格区域...' },
+  { progress: 40, label: '智能提取酒店、房型、价格字段...' },
+  { progress: 55, label: '匹配系统标准字段映射...' },
+  { progress: 70, label: '校验数据完整性与一致性...' },
+  { progress: 85, label: '生成清洗报告与冲突标记...' },
+  { progress: 100, label: 'AI 分析完成' },
+];
+
 export function ManagedImportPanel({ 
   importFile,
   cleaningResults,
@@ -43,41 +65,133 @@ export function ManagedImportPanel({
   onToggleQuickTrack
 }: ManagedImportPanelProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'failed' | 'hotels'>('overview');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [aiProgress, setAiProgress] = useState(0);
+  const [aiStage, setAiStage] = useState('');
+  const [uploadedFileName, setUploadedFileName] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const failedResults = cleaningResults.filter(r => r.status === 'failed');
-  const conflictResults = cleaningResults.filter(r => r.status === 'conflict');
   const successResults = cleaningResults.filter(r => r.status === 'success');
-
   const quickCount = hotels.filter(h => h.isQuickManagedCandidate).length;
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadedFileName(file.name);
+    setAnalyzing(true);
+    setAiProgress(0);
+    setAiStage(AI_STAGES[0].label);
+
+    for (const stage of AI_STAGES) {
+      await new Promise(r => setTimeout(r, 500 + Math.random() * 400));
+      setAiProgress(stage.progress);
+      setAiStage(stage.label);
+    }
+
+    await new Promise(r => setTimeout(r, 600));
+    setAnalyzing(false);
+    onUpload();
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   return (
     <div className="space-y-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        className="hidden"
+        accept=".xlsx,.xls,.pdf,.doc,.docx,.jpg,.jpeg,.png,.csv"
+        onChange={handleFileSelect}
+      />
+
+      {/* AI Analyzing Overlay */}
+      {analyzing && (
+        <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-background overflow-hidden">
+          <CardContent className="pt-6">
+            <div className="text-center py-6 space-y-5">
+              <div className="relative w-20 h-20 mx-auto">
+                <div className="absolute inset-0 rounded-full bg-primary/10 animate-ping" />
+                <div className="relative w-20 h-20 rounded-full bg-primary/15 flex items-center justify-center">
+                  <Brain className="w-10 h-10 text-primary animate-pulse" />
+                </div>
+              </div>
+              <div>
+                <h3 className="font-semibold text-lg flex items-center justify-center gap-2">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  AI 智能解析中
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  正在分析文件: {uploadedFileName}
+                </p>
+              </div>
+              <div className="max-w-md mx-auto space-y-2">
+                <Progress value={aiProgress} className="h-2.5" />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-primary font-medium">{aiStage}</span>
+                  <span className="text-muted-foreground font-mono">{aiProgress}%</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground pt-2">
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" /> 格式自适应
+                </span>
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" /> OCR 图片识别
+                </span>
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" /> 智能字段映射
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Upload Section */}
-      {!importFile ? (
+      {!importFile && !analyzing && (
         <Card className="border-dashed">
           <CardContent className="pt-6">
             <div className="text-center py-8">
-              <div className="w-16 h-16 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
-                <Upload className="w-8 h-8 text-muted-foreground" />
+              <div className="w-16 h-16 rounded-full bg-primary/10 mx-auto mb-4 flex items-center justify-center">
+                <Brain className="w-8 h-8 text-primary" />
               </div>
-              <h3 className="font-medium mb-2">导入需上架数据</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                支持 Excel 格式，需包含：酒店标识、房型、价格、条款、适用范围、签署主体
+              <h3 className="font-semibold text-lg mb-1">AI 智能导入上架数据</h3>
+              <p className="text-sm text-muted-foreground mb-5">
+                支持多种文件格式，AI 自动识别并提取酒店、房型、价格、条款等关键信息
               </p>
+              
+              {/* Format chips */}
+              <div className="flex items-center justify-center gap-3 mb-6">
+                {FILE_FORMATS.map(f => (
+                  <div key={f.label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted text-xs font-medium">
+                    <f.icon className={cn('w-3.5 h-3.5', f.color)} />
+                    <span>{f.label}</span>
+                    <span className="text-muted-foreground">{f.ext}</span>
+                  </div>
+                ))}
+              </div>
+
               <div className="flex items-center justify-center gap-2">
-                <Button onClick={onUpload}>
-                  <Upload className="w-4 h-4 mr-2" />
-                  选择文件上传
+                <Button onClick={() => fileInputRef.current?.click()} className="gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  选择文件 · AI 解析
                 </Button>
                 <Button variant="outline">
                   <Download className="w-4 h-4 mr-2" />
                   下载模板
                 </Button>
               </div>
+
+              <p className="text-xs text-muted-foreground mt-4">
+                AI 支持自动识别 Lanyon、Cvent、HRS 等主流系统导出格式
+              </p>
             </div>
           </CardContent>
         </Card>
-      ) : (
+      )}
+
+      {importFile && !analyzing && (
         <>
           {/* Import File Info */}
           <Card>
@@ -86,6 +200,9 @@ export function ManagedImportPanel({
                 <CardTitle className="text-base flex items-center gap-2">
                   <FileSpreadsheet className="w-4 h-4" />
                   导入文件
+                  <Badge variant="secondary" className="gap-1 text-xs">
+                    <Brain className="w-3 h-3" /> AI 解析
+                  </Badge>
                 </CardTitle>
                 <Badge variant="outline">版本 {importFile.version}</Badge>
               </div>
@@ -98,7 +215,7 @@ export function ManagedImportPanel({
                     上传于 {importFile.uploadedAt} · 共 {importFile.totalRows} 条数据
                   </p>
                 </div>
-                <Button variant="outline" size="sm" onClick={onReimport}>
+                <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                   <RefreshCw className="w-4 h-4 mr-1" />
                   重新导入
                 </Button>
@@ -113,7 +230,7 @@ export function ManagedImportPanel({
                   </span>
                 </div>
                 <Progress 
-                  value={(successResults.length / cleaningResults.length) * 100} 
+                  value={cleaningResults.length > 0 ? (successResults.length / cleaningResults.length) * 100 : 0} 
                   className="h-2" 
                 />
               </div>
@@ -150,11 +267,7 @@ export function ManagedImportPanel({
                   </div>
                   <p className="text-xs text-muted-foreground">清洗失败</p>
                 </div>
-                <div 
-                  className={cn(
-                    'p-3 rounded-lg border cursor-pointer transition-colors'
-                  )}
-                >
+                <div className="p-3 rounded-lg border">
                   <div className="flex items-center gap-2 mb-1">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                     <span className="text-2xl font-bold text-amber-600">
@@ -173,9 +286,7 @@ export function ManagedImportPanel({
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">清洗失败项</CardTitle>
-                  <Button variant="outline" size="sm">
-                    导出失败清单
-                  </Button>
+                  <Button variant="outline" size="sm">导出失败清单</Button>
                 </div>
               </CardHeader>
               <CardContent>
@@ -194,9 +305,7 @@ export function ManagedImportPanel({
                         <TableRow key={result.id}>
                           <TableCell className="font-medium">{result.hotelName}</TableCell>
                           <TableCell>
-                            <Badge variant="destructive" className="text-xs">
-                              {result.failureType}
-                            </Badge>
+                            <Badge variant="destructive" className="text-xs">{result.failureType}</Badge>
                           </TableCell>
                           <TableCell>
                             <div className="space-y-1">
@@ -210,9 +319,7 @@ export function ManagedImportPanel({
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="sm">
-                              <Eye className="w-4 h-4" />
-                            </Button>
+                            <Button variant="ghost" size="sm"><Eye className="w-4 h-4" /></Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -220,26 +327,22 @@ export function ManagedImportPanel({
                   </Table>
                 </div>
                 <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                  <p className="text-sm text-amber-700">
-                    请修正失败项后重新导入，系统将生成新版本号
-                  </p>
+                  <p className="text-sm text-amber-700">请修正失败项后重新导入，系统将生成新版本号</p>
                 </div>
               </CardContent>
             </Card>
           )}
 
-          {/* Hotels List with Quick Track */}
-          {activeTab === 'hotels' || activeTab === 'overview' && (
+          {/* Hotels List */}
+          {(activeTab === 'hotels' || activeTab === 'overview') && (
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">上架酒店清单</CardTitle>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="gap-1">
-                      <Zap className="w-3 h-3 text-amber-500" />
-                      {quickCount} 家符合快速上架
-                    </Badge>
-                  </div>
+                  <Badge variant="secondary" className="gap-1">
+                    <Zap className="w-3 h-3 text-amber-500" />
+                    {quickCount} 家符合快速上架
+                  </Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -272,9 +375,7 @@ export function ManagedImportPanel({
                             {hotel.signingEntityConfirmed ? (
                               <span className="text-sm">{hotel.signingEntity}</span>
                             ) : (
-                              <Badge variant="outline" className="text-amber-600 border-amber-200">
-                                待确认
-                              </Badge>
+                              <Badge variant="outline" className="text-amber-600 border-amber-200">待确认</Badge>
                             )}
                           </TableCell>
                           <TableCell>
@@ -292,10 +393,7 @@ export function ManagedImportPanel({
                               onClick={() => onToggleQuickTrack(hotel.id, !hotel.isQuickManagedCandidate)}
                             >
                               {hotel.isQuickManagedCandidate ? (
-                                <>
-                                  <Zap className="w-3 h-3" />
-                                  快速上架
-                                </>
+                                <><Zap className="w-3 h-3" />快速上架</>
                               ) : (
                                 <>标准上架</>
                               )}
