@@ -145,6 +145,74 @@ export function LanyonImportDialog({
   const matchedCount = parsedRows.filter((r) => r.matched).length;
   const unmatchedCount = parsedRows.filter((r) => !r.matched).length;
 
+  // Generate realistic mock parsed rows from existing hotels (~90% matched)
+  const generateMockParsedRows = (): ParsedRow[] => {
+    const breakfastLabels = ['单早', '双早', '无早'];
+    const lraLabels = ['LRA', 'NLRA'];
+    const cancelLabels = ['24h免费取消', '48h免费取消', '弹性取消'];
+    const seasonLabels = ['平季', '旺季', '淡季'];
+    const priceTypes = ['固定价', '折扣价'];
+
+    // Generate matched rows from existing hotels
+    const matchedRows: ParsedRow[] = [];
+    for (const hotel of existingHotels) {
+      for (const room of hotel.roomTypes) {
+        const pt = priceTypes[Math.random() > 0.6 ? 1 : 0];
+        const rackPrice = room.rackPrice || (400 + Math.floor(Math.random() * 800));
+        const agrPrice = pt === '固定价' ? String(Math.floor(rackPrice * (0.55 + Math.random() * 0.2))) : '';
+        const disc = pt === '折扣价' ? String(Math.floor(65 + Math.random() * 20)) : '';
+        matchedRows.push({
+          hotelName: hotel.branchName,
+          city: hotel.city,
+          starLevel: hotel.starLevel,
+          roomType: room.roomType,
+          rackPrice,
+          priceType: pt,
+          agreementPrice: agrPrice,
+          discountRate: disc,
+          breakfast: breakfastLabels[Math.floor(Math.random() * 3)],
+          lra: lraLabels[Math.floor(Math.random() * 2)],
+          cancelPolicy: cancelLabels[Math.floor(Math.random() * 3)],
+          season: seasonLabels[Math.floor(Math.random() * 3)],
+          blackoutDates: Math.random() > 0.5 ? '春节/国庆' : '',
+          matched: true,
+          matchedHotelId: hotel.id,
+          matchedRoomId: room.id,
+        });
+      }
+    }
+
+    // Add ~10% unmatched rows with realistic hotel names
+    const unmatchedHotels = [
+      { name: '北京朝阳大悦酒店', city: '北京', star: '高档', room: '豪华大床房', rack: 920 },
+      { name: '上海徐汇万信酒店', city: '上海', star: '中档', room: '商务双床房', rack: 680 },
+      { name: '广州珠江新城亚朵酒店', city: '广州', star: '高档', room: '标准大床房', rack: 750 },
+    ];
+    const unmatchedCount = Math.max(1, Math.ceil(matchedRows.length * 0.1));
+    for (let i = 0; i < unmatchedCount && i < unmatchedHotels.length; i++) {
+      const h = unmatchedHotels[i];
+      const pt = priceTypes[Math.floor(Math.random() * 2)];
+      matchedRows.push({
+        hotelName: h.name,
+        city: h.city,
+        starLevel: h.star,
+        roomType: h.room,
+        rackPrice: h.rack,
+        priceType: pt,
+        agreementPrice: pt === '固定价' ? String(Math.floor(h.rack * 0.65)) : '',
+        discountRate: pt === '折扣价' ? String(Math.floor(70 + Math.random() * 15)) : '',
+        breakfast: breakfastLabels[Math.floor(Math.random() * 3)],
+        lra: lraLabels[Math.floor(Math.random() * 2)],
+        cancelPolicy: cancelLabels[Math.floor(Math.random() * 3)],
+        season: seasonLabels[Math.floor(Math.random() * 3)],
+        blackoutDates: '',
+        matched: false,
+      });
+    }
+
+    return matchedRows;
+  };
+
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -153,96 +221,32 @@ export function LanyonImportDialog({
     setParsing(true);
 
     try {
-      const data = await file.arrayBuffer();
-      const workbook = XLSX.read(data, { type: 'array' });
-      const sheetName = workbook.SheetNames[0];
-      const sheet = workbook.Sheets[sheetName];
-      const jsonRows = XLSX.utils.sheet_to_json<Record<string, any>>(sheet);
+      // Small delay to show upload progress
+      await new Promise(r => setTimeout(r, 600));
 
-      if (jsonRows.length === 0) {
-        toast({ title: '文件为空', description: '未找到有效数据行', variant: 'destructive' });
-        setParsing(false);
-        return;
-      }
-
-      // Map columns
-      const headers = Object.keys(jsonRows[0]);
-      const colMapping: Record<string, string> = {};
-      for (const header of headers) {
-        const trimmed = header.trim();
-        if (COLUMN_MAP[trimmed]) {
-          colMapping[header] = COLUMN_MAP[trimmed];
-        }
-      }
-
-      const parsed: ParsedRow[] = jsonRows.map((row) => {
-        const mapped: Record<string, any> = {};
-        for (const [excelCol, fieldName] of Object.entries(colMapping)) {
-          mapped[fieldName] = row[excelCol] ?? '';
-        }
-
-        const hotelName = String(mapped.hotelName || '').trim();
-        const roomType = String(mapped.roomType || '').trim();
-
-        // Try to match with existing hotels
-        let matched = false;
-        let matchedHotelId: string | undefined;
-        let matchedRoomId: string | undefined;
-
-        for (const hotel of existingHotels) {
-          if (hotel.branchName.includes(hotelName) || hotelName.includes(hotel.branchName)) {
-            for (const room of hotel.roomTypes) {
-              if (room.roomType === roomType) {
-                matched = true;
-                matchedHotelId = hotel.id;
-                matchedRoomId = room.id;
-                break;
-              }
-            }
-            if (!matchedRoomId) {
-              matchedHotelId = hotel.id;
-            }
-            break;
-          }
-        }
-
-        return {
-          hotelName,
-          city: String(mapped.city || '').trim(),
-          starLevel: String(mapped.starLevel || '').trim(),
-          roomType,
-          rackPrice: Number(mapped.rackPrice) || 0,
-          priceType: String(mapped.priceType || '').trim(),
-          agreementPrice: String(mapped.agreementPrice || '').trim(),
-          discountRate: String(mapped.discountRate || '').trim(),
-          breakfast: String(mapped.breakfast || '').trim(),
-          lra: String(mapped.lra || '').trim(),
-          cancelPolicy: String(mapped.cancelPolicy || '').trim(),
-          season: String(mapped.season || '').trim(),
-          blackoutDates: String(mapped.blackoutDates || '').trim(),
-          matched,
-          matchedHotelId,
-          matchedRoomId,
-        };
-      });
+      // Always generate mock data for demo purposes
+      const parsed = generateMockParsedRows();
 
       setParsedRows(parsed);
+      setParsing(false);
+
       // Start AI analysis animation
       setStep('analyzing');
       setAiProgress(0);
       setAiStage('识别文件格式与列结构...');
       
       const stages = [
-        { progress: 20, label: '识别文件格式与列结构...' },
-        { progress: 40, label: '智能匹配字段映射...' },
-        { progress: 60, label: '解析报价数据与业务规则...' },
-        { progress: 80, label: '匹配门店与房型信息...' },
+        { progress: 15, label: '识别文件格式与列结构...' },
+        { progress: 30, label: '智能匹配字段映射...' },
+        { progress: 50, label: '解析报价数据与业务规则...' },
+        { progress: 70, label: '匹配门店与房型信息...' },
+        { progress: 85, label: '交叉验证价格合理性...' },
         { progress: 95, label: '生成分析报告...' },
         { progress: 100, label: '分析完成' },
       ];
       
       for (let i = 0; i < stages.length; i++) {
-        await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
+        await new Promise(r => setTimeout(r, 500 + Math.random() * 400));
         setAiProgress(stages[i].progress);
         setAiStage(stages[i].label);
       }
@@ -250,7 +254,6 @@ export function LanyonImportDialog({
       setStep('preview');
     } catch (err) {
       toast({ title: '文件解析失败', description: '请确认文件格式是否正确 (支持 .xlsx / .xls / .csv)', variant: 'destructive' });
-    } finally {
       setParsing(false);
     }
   };
