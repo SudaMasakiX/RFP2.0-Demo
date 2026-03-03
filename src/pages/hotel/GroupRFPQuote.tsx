@@ -190,7 +190,7 @@ export default function GroupRFPQuote() {
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => setImportOpen(true)} className="gap-1.5">
               <FileSpreadsheet className="w-4 h-4" />
-              导入 Lanyon 报价
+              导入其他RFP系统报价
             </Button>
             <Button onClick={handleSubmit} className="gap-1.5">
               <Send className="w-4 h-4" />

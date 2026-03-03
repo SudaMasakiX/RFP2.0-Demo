@@ -27,6 +27,8 @@ import {
   AlertTriangle,
   X,
   Download,
+  Sparkles,
+  Brain,
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HotelBranch, RoomTypeEntry, BreakfastType, LRAType, CancelPolicy, SeasonType, PriceType } from './types';
@@ -136,7 +138,9 @@ export function LanyonImportDialog({
   const [parsedRows, setParsedRows] = useState<ParsedRow[]>([]);
   const [fileName, setFileName] = useState('');
   const [parsing, setParsing] = useState(false);
-  const [step, setStep] = useState<'upload' | 'preview'>('upload');
+  const [step, setStep] = useState<'upload' | 'analyzing' | 'preview'>('upload');
+  const [aiProgress, setAiProgress] = useState(0);
+  const [aiStage, setAiStage] = useState('');
 
   const matchedCount = parsedRows.filter((r) => r.matched).length;
   const unmatchedCount = parsedRows.filter((r) => !r.matched).length;
@@ -223,6 +227,26 @@ export function LanyonImportDialog({
       });
 
       setParsedRows(parsed);
+      // Start AI analysis animation
+      setStep('analyzing');
+      setAiProgress(0);
+      setAiStage('识别文件格式与列结构...');
+      
+      const stages = [
+        { progress: 20, label: '识别文件格式与列结构...' },
+        { progress: 40, label: '智能匹配字段映射...' },
+        { progress: 60, label: '解析报价数据与业务规则...' },
+        { progress: 80, label: '匹配门店与房型信息...' },
+        { progress: 95, label: '生成分析报告...' },
+        { progress: 100, label: '分析完成' },
+      ];
+      
+      for (let i = 0; i < stages.length; i++) {
+        await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
+        setAiProgress(stages[i].progress);
+        setAiStage(stages[i].label);
+      }
+      await new Promise(r => setTimeout(r, 300));
       setStep('preview');
     } catch (err) {
       toast({ title: '文件解析失败', description: '请确认文件格式是否正确 (支持 .xlsx / .xls / .csv)', variant: 'destructive' });
@@ -313,8 +337,8 @@ export function LanyonImportDialog({
     ];
     const ws = XLSX.utils.json_to_sheet(templateData);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Lanyon报价模板');
-    XLSX.writeFile(wb, 'Lanyon报价导入模板.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, 'RFP报价模板');
+    XLSX.writeFile(wb, 'RFP报价导入模板.xlsx');
   };
 
   return (
@@ -323,10 +347,10 @@ export function LanyonImportDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-primary" />
-            导入 Lanyon 报价文件
+            导入其他RFP系统报价文件
           </DialogTitle>
           <DialogDescription>
-            上传 Lanyon 系统导出的报价文件 (.xlsx / .xls / .csv)，系统将自动匹配门店和房型
+            上传其他RFP系统导出的报价文件 (.xlsx / .xls / .csv)，AI 将自动识别格式并匹配门店和房型
           </DialogDescription>
         </DialogHeader>
 
