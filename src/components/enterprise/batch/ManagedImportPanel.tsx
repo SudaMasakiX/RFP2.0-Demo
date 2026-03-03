@@ -68,7 +68,9 @@ export function ManagedImportPanel({
   const [analyzing, setAnalyzing] = useState(false);
   const [aiProgress, setAiProgress] = useState(0);
   const [aiStage, setAiStage] = useState('');
-  const [uploadedFileName, setUploadedFileName] = useState('');
+  const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
+  const [currentFileIdx, setCurrentFileIdx] = useState(0);
+  const [totalFiles, setTotalFiles] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const failedResults = cleaningResults.filter(r => r.status === 'failed');
@@ -76,20 +78,28 @@ export function ManagedImportPanel({
   const quickCount = hotels.filter(h => h.isQuickManagedCandidate).length;
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadedFileName(file.name);
-    setAnalyzing(true);
-    setAiProgress(0);
-    setAiStage(AI_STAGES[0].label);
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
-    for (const stage of AI_STAGES) {
-      await new Promise(r => setTimeout(r, 500 + Math.random() * 400));
-      setAiProgress(stage.progress);
-      setAiStage(stage.label);
+    const fileNames = Array.from(files).map(f => f.name);
+    setUploadedFiles(fileNames);
+    setTotalFiles(fileNames.length);
+    setAnalyzing(true);
+
+    for (let i = 0; i < fileNames.length; i++) {
+      setCurrentFileIdx(i + 1);
+      setAiProgress(0);
+      setAiStage(AI_STAGES[0].label);
+
+      for (const stage of AI_STAGES) {
+        await new Promise(r => setTimeout(r, (300 + Math.random() * 300) / Math.sqrt(fileNames.length)));
+        setAiProgress(stage.progress);
+        setAiStage(stage.label);
+      }
+      await new Promise(r => setTimeout(r, 300));
     }
 
-    await new Promise(r => setTimeout(r, 600));
+    await new Promise(r => setTimeout(r, 400));
     setAnalyzing(false);
     onUpload();
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -101,6 +111,7 @@ export function ManagedImportPanel({
         ref={fileInputRef}
         type="file"
         className="hidden"
+        multiple
         accept=".xlsx,.xls,.pdf,.doc,.docx,.jpg,.jpeg,.png,.csv"
         onChange={handleFileSelect}
       />
@@ -120,10 +131,29 @@ export function ManagedImportPanel({
                 <h3 className="font-semibold text-lg flex items-center justify-center gap-2">
                   <Sparkles className="w-5 h-5 text-primary" />
                   AI 智能解析中
+                  {totalFiles > 1 && (
+                    <Badge variant="secondary" className="text-xs">
+                      {currentFileIdx}/{totalFiles} 份文件
+                    </Badge>
+                  )}
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  正在分析文件: {uploadedFileName}
+                  正在分析: {uploadedFiles[currentFileIdx - 1] || ''}
                 </p>
+                {totalFiles > 1 && (
+                  <div className="flex flex-wrap justify-center gap-1.5 max-w-sm mx-auto">
+                    {uploadedFiles.map((name, i) => (
+                      <Badge 
+                        key={i} 
+                        variant={i < currentFileIdx ? 'default' : i === currentFileIdx - 1 ? 'default' : 'outline'}
+                        className={cn('text-xs', i < currentFileIdx - 1 && 'opacity-60')}
+                      >
+                        {i < currentFileIdx - 1 ? <CheckCircle2 className="w-3 h-3 mr-1" /> : null}
+                        {name.length > 15 ? name.slice(0, 12) + '...' : name}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="max-w-md mx-auto space-y-2">
                 <Progress value={aiProgress} className="h-2.5" />
