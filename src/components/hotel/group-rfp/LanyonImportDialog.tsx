@@ -416,16 +416,16 @@ export function LanyonImportDialog({
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/50">
-                    <TableHead className="w-8 text-xs">#</TableHead>
-                    <TableHead className="text-xs">状态</TableHead>
-                    <TableHead className="text-xs">酒店名称</TableHead>
-                    <TableHead className="text-xs">城市</TableHead>
-                    <TableHead className="text-xs">房型</TableHead>
-                    <TableHead className="text-xs">价格类型</TableHead>
-                    <TableHead className="text-xs">协议价/折扣率</TableHead>
-                    <TableHead className="text-xs">早餐</TableHead>
-                    <TableHead className="text-xs">LRA</TableHead>
-                    <TableHead className="text-xs">取消政策</TableHead>
+                    <TableHead className="w-8 text-xs whitespace-nowrap">#</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">状态</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap min-w-[160px]">酒店名称</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">城市</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">房型</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">价格类型</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">协议价/折扣率</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">早餐</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">LRA</TableHead>
+                    <TableHead className="text-xs whitespace-nowrap">取消政策</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -434,8 +434,8 @@ export function LanyonImportDialog({
                       key={idx}
                       className={row.matched ? '' : 'bg-amber-50/50 dark:bg-amber-950/10'}
                     >
-                      <TableCell className="text-xs text-muted-foreground">{idx + 1}</TableCell>
-                      <TableCell>
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{idx + 1}</TableCell>
+                      <TableCell className="whitespace-nowrap">
                         {row.matched ? (
                           <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-300">
                             <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -448,19 +448,19 @@ export function LanyonImportDialog({
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm font-medium">{row.hotelName}</TableCell>
-                      <TableCell className="text-sm">{row.city}</TableCell>
-                      <TableCell className="text-sm">{row.roomType}</TableCell>
-                      <TableCell className="text-sm">{row.priceType || '-'}</TableCell>
-                      <TableCell className="text-sm font-medium">
+                      <TableCell className="text-sm font-medium whitespace-nowrap">{row.hotelName}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{row.city}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{row.roomType}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{row.priceType || '-'}</TableCell>
+                      <TableCell className="text-sm font-medium whitespace-nowrap">
                         {row.priceType?.includes('折扣') || row.priceType?.toLowerCase().includes('discount')
                           ? (row.discountRate ? `${row.discountRate}%` : '-')
                           : (row.agreementPrice ? `¥${row.agreementPrice}` : '-')
                         }
                       </TableCell>
-                      <TableCell className="text-sm">{row.breakfast || '-'}</TableCell>
-                      <TableCell className="text-sm">{row.lra || '-'}</TableCell>
-                      <TableCell className="text-sm">{row.cancelPolicy || '-'}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{row.breakfast || '-'}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{row.lra || '-'}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{row.cancelPolicy || '-'}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
